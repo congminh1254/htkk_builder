@@ -347,6 +347,21 @@ public sealed partial class HtkkGuiReferenceAutomation {
   return geometry.Invoke(box,new object[]{index});
  }
 
+ // The real mouse cursor put on client point (x, y) of a control, as a user moves the mouse there, and read back (bounded).
+ // FarPoint's popup message filter (PopupWindowHelperMessageFilter.PreFilterMessage) tests Cursor.Position, not the message's
+ // point, on every mouse-button message while a list is open. Returns false when the cursor did not arrive there.
+ [StructLayout(LayoutKind.Sequential)] private struct DeclarationScreenPoint { public int X; public int Y; }
+ [DllImport("user32.dll",EntryPoint="ClientToScreen")] private static extern bool DeclarationClientToScreen(IntPtr window,ref DeclarationScreenPoint point);
+ [DllImport("user32.dll",EntryPoint="SetCursorPos")] private static extern bool DeclarationSetCursorPos(int x,int y);
+ [DllImport("user32.dll",EntryPoint="GetCursorPos")] private static extern bool DeclarationGetCursorPos(out DeclarationScreenPoint point);
+ private static bool DeclarationPlaceCursor(Control control,int x,int y){
+  DeclarationScreenPoint target=new DeclarationScreenPoint();target.X=x;target.Y=y;
+  if(!DeclarationClientToScreen(control.Handle,ref target)||!DeclarationSetCursorPos(target.X,target.Y))return false;
+  Stopwatch clock=Stopwatch.StartNew();DeclarationScreenPoint now;
+  while(clock.Elapsed.TotalSeconds<1){Application.DoEvents();if(DeclarationGetCursorPos(out now)&&now.X==target.X&&now.Y==target.Y)return true;System.Threading.Thread.Sleep(10);}
+  return false;
+ }
+
  // Items/ItemData/Editable of a ComboBoxCellType cell (read only; 05-1/PBT combo edits). ItemData present for every item
  // marks the list winFpSpread_EnterCell builds with codes (GeneralFunctions.InsertCombobox, dictionary overload).
  private static void DeclarationComboCellItems(object cell,out string[] items,out string[] data,ref int mask){
@@ -396,7 +411,8 @@ public sealed partial class HtkkGuiReferenceAutomation {
  //  20 sheet tab of a combo edit not inside the grid client area   14 combo list without the planned item
  //  15 combo keyboard selection did not reach the item   18 cell/editor lost during the combo keys
  //  21 the arrow key from the neighbour cell did not make the combo cell active (or changed its text)
- //  22 open catalogue list: no single visible popup ListBox with the editor's items, or the planned item not fully inside it
+ //  22 open catalogue list: no single visible popup ListBox with the editor's items, the planned item not fully inside it,
+ //     or the real cursor could not be put on it
  // declarationTickComboMask (last combo edit, value-free): 1 FpCombo editor found, 2 planned name exactly once in the editor
  // list, 4 cell ComboBoxCellType Editable, 8 cell ItemData present for every item (the list winFpSpread_EnterCell builds
  // with codes; the template list of fpSpFormatTableCell has none), 16 keys moved the selection, 32 selection = item before
@@ -651,6 +667,13 @@ public sealed partial class HtkkGuiReferenceAutomation {
     int left=Convert.ToInt32(Get(item,"X")),top=Convert.ToInt32(Get(item,"Y")),width=Convert.ToInt32(Get(item,"Width")),height=Convert.ToInt32(Get(item,"Height")),insideWidth=Convert.ToInt32(Get(inside,"Width")),insideHeight=Convert.ToInt32(Get(inside,"Height"));
     if(left<0||top<0||width<1||height<1||insideWidth<1||insideHeight<1||insideWidth>32767||insideHeight>32767||(long)left+width>insideWidth||(long)top+height>insideHeight){DeclarationTickCombo(mask,list.Length);DeclarationTickFail(22);return;}
     int x=left+width/2,y=top+height/2;IntPtr point=new IntPtr((y<<16)|(x&65535));
+    // Run 46150896739 (E30 code 15, open mask 41987: click posted, list closed; list select mask 0x7F7F): the list closed
+    // without a pick. FarPoint.Win.dll: while a list is open, PopupWindowHelperMessageFilter.PreFilterMessage takes every
+    // mouse-button message (WM_LBUTTONDOWN 513, ...) and tests Cursor.Position against the popup's bounds; outside, it raises
+    // PopupCancel (FpCombo: ShowList(false)) and eats the message, so the ListBox never saw the click. The real cursor is
+    // therefore put on the item first, as a user moves the mouse there (code 22 when it does not arrive), then the click is posted.
+    if(!DeclarationPlaceCursor(popup,x,y)){DeclarationTickCombo(mask,list.Length);DeclarationTickFail(22);return;}
+    if(!Convert.ToBoolean(Get(vendor,"DroppedDown"))||OriginalMessageVisible()){declarationTickComboOpenMask|=DeclarationComboOpenState(grid,sheet,row,column);DeclarationTickCombo(mask,list.Length);DeclarationTickFail(18);return;}
     declarationTickComboOpenMask|=8192;Record();
     if(!PostMessage(popup.Handle,0x0201,new IntPtr(1),point)||!PostMessage(popup.Handle,0x0202,IntPtr.Zero,point))throw new InvalidOperationException();
     Stopwatch closing=Stopwatch.StartNew();

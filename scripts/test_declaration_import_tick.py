@@ -484,6 +484,7 @@ class ComboNothingSelected(unittest.TestCase):
                  'declarationTickListSelectMask=DeclarationColumnOffset(popup.SelectedIndex,planned);',
                  'object item=DeclarationListItemRectangle(popup,planned),inside=Get(popup,"ClientRectangle");',
                  '(long)left+width>insideWidth||(long)top+height>insideHeight){DeclarationTickCombo(mask,list.Length);DeclarationTickFail(22);return;}',
+                 'if(!DeclarationPlaceCursor(popup,x,y)){DeclarationTickCombo(mask,list.Length);DeclarationTickFail(22);return;}',
                  'declarationTickComboOpenMask|=8192;Record();',
                  'PostMessage(popup.Handle,0x0201,new IntPtr(1),point)||!PostMessage(popup.Handle,0x0202,IntPtr.Zero,point)',
                  'DeclarationTickListSelect(vendor,planned);',
@@ -503,6 +504,16 @@ class ComboNothingSelected(unittest.TestCase):
             self.assertIn(required, finder)
         for forbidden in ('SendKeys', 'PostMessage', 'SelectedIndex', '.Focus()', 'Invoke'):
             self.assertNotIn(forbidden, finder)
+        # Run 46150896739 (E30 code 15, open mask 41987): FarPoint's popup message filter tests the real cursor on every mouse-button
+        # message and cancels the list when it is outside; the real cursor is put on the item (and read back) before the click.
+        cursor = ENTRY[ENTRY.index('private static bool DeclarationPlaceCursor('):ENTRY.index(' // Items/ItemData/Editable of a ComboBoxCellType cell')]
+        self.assertLess(ENTRY.index('private static bool DeclarationPlaceCursor('), ENTRY.index(' // ==== Native-case mode web-xml-import-tick-reexport'))
+        for required in ('DeclarationClientToScreen(control.Handle,ref target)', 'DeclarationSetCursorPos(target.X,target.Y)', 'DeclarationGetCursorPos(out now)&&now.X==target.X&&now.Y==target.Y', 'clock.Elapsed.TotalSeconds<1'):
+            self.assertIn(required, cursor)
+        for forbidden in ('PostMessage', 'SendKeys', 'mouse_event', 'SendInput'):
+            self.assertNotIn(forbidden, cursor)
+        self.assertLess(pick.index('if(!DeclarationPlaceCursor(popup,x,y))'), pick.index('if(!Convert.ToBoolean(Get(vendor,"DroppedDown"))||OriginalMessageVisible()){'))
+        self.assertLess(pick.index('if(!Convert.ToBoolean(Get(vendor,"DroppedDown"))||OriginalMessageVisible()){'), pick.index('PostMessage(popup.Handle,0x0201'))
         field = automation['resultFields']['declarationTickListSelectMask']
         self.assertEqual((field['kind'], field['default'], field['minimum'], field['maximum']), ('integer', 0, 0, 65535))
         self.assertEqual(field['activeModes'], [MODE, KHBS_MODE])
