@@ -879,10 +879,9 @@ client), gửi WM_LBUTTONDOWN/UP thật vào tâm như cách bấm thẻ sheet. 
 FpCombo là mục kế hoạch (mã 15); editor còn trên ô thì xác nhận bằng TAB qua chốt đầy đủ; lần chọn đã kết thúc sửa ô thì đọc lại tên
 và mã. Mã mới 22: không có đúng một ListBox popup như vậy, hoặc mục không nằm trọn trong nó. `declarationTickListSelectMask` nay: byte
 thấp = 128 + (SelectedIndex của ListBox popup − kế hoạch) trước khi bấm (kiểm giả thuyết dòng sáng theo con trỏ), byte cao = 128 +
-(chỉ số FpCombo − kế hoạch) sau khi bấm. Open mask 8192 = đã gửi cú bấm. Không ghi tọa độ. Cần chạy lại; nếu vẫn không được trên
-5.8.2 bằng thao tác gốc thì ghi ca này như `01CNKD-PL01-khbs` (KHBS-NATIVE-CASE.md): không đạt được bằng thao tác gốc. Lưu ý:
-Z3 có trong Menu.xml 5.8.3, 5.8.4 và 5.8.5 nhưng FarPoint.Win.dll của cả ba giống hệt 5.8.2 (`fae1320c…`), nên đổi bản HTKK không
-đổi cách danh sách này nhận phím hay chuột.
+(chỉ số FpCombo − kế hoạch) sau khi bấm. Open mask 8192 = đã gửi cú bấm. Không ghi tọa độ. (Z3 có trong Menu.xml 5.8.3, 5.8.4 và
+5.8.5 nhưng FarPoint.Win.dll của cả ba giống hệt 5.8.2, `fae1320c…`, nên đổi bản HTKK không đổi cách danh sách này nhận phím hay
+chuột.)
 
 **Run 46150896739** (job 140997098180, builder 84756f6): E30, mã 15. Open mask 41987 = 1, 2, 1024, 8192, 32768: đã gửi cú bấm, danh
 sách đóng, nhưng `declarationTickListSelectMask` 0x7F7F: ListBox popup trước khi bấm và chỉ số FpCombo sau khi bấm đều −1, không mục
@@ -891,8 +890,13 @@ thông điệp nút chuột (161, 164, 167, 513, 516, 519, ...) và so **`Cursor
 `PopupCancel` (FpCombo: `ShowList(false)`) và nuốt thông điệp. Con trỏ thật của runner không nằm trên danh sách, nên cú bấm gửi tới
 ListBox bị bộ lọc hủy: đúng là danh sách đóng mà không chọn gì. Sửa lần cuối: đặt con trỏ thật lên tâm mục (ClientToScreen,
 SetCursorPos, đọc lại bằng GetCursorPos, có giới hạn; mã 22 nếu con trỏ không tới), như người dùng di chuột tới mục, kiểm danh sách vẫn
-mở, rồi mới gửi cú bấm như trước. Các kiểm tra sau đó không đổi. Nếu run tới vẫn không chọn được thì dừng sửa driver và ghi ca này
-là không đạt bằng thao tác gốc trên HTKK này (ca không chặn phát hành, web giữ `GTGT04_TT89_ANNEX_RELEASED` false).
+mở, rồi mới gửi cú bấm như trước. Các kiểm tra sau đó không đổi.
+
+**Run 46154793213** (release 46152658381, web 7643f854, builder e8e4982): **khớp**. HTKK 5.8.2 nhập XML web, driver chọn lại thuế
+suất E30–E34 (đặt con trỏ lên mục rồi bấm), HTKK tính lại phụ lục và [22]–[32]; kết xuất khớp mọi lá thuế (103), stage
+`declaration-import-tick-exported`. Ca vẫn không chặn phát hành (`releaseGate: false`); không còn sửa driver cho ca này. htkk_web
+giữ tệp gốc byte-identical (`tests/fixtures/htkk-declaration-native-reexport/gtgt04-tt89-reduction-annex-m10-2026-htkk582`) và mở
+phụ lục bằng `GTGT04_TT89_ANNEX_RELEASED = true`.
 
 ## HTKK 5.8.3 — bốn ca quan sát, không chặn phát hành (`htkkVersion` 5.8.3)
 
