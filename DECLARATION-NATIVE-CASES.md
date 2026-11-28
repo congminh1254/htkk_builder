@@ -851,6 +851,18 @@ hiện tên và HTKK ghi mã; danh sách còn mở thì dừng ngay ở thao tá
 mã 10 ở thao tác sau. Open mask 8192 nay là "TAB xác nhận đã gửi", 16384 là "ô hiện tên và có mã". Chỉ nhánh danh sách mục lục bị
 xóa sau nhập (Z3 PL 01-1) đi qua đây; 05-1/PBT và U5 không đổi. Cần chạy lại ca này trên HTKK 5.8.2 để xác nhận.
 
+**Run 46139882019** (job 140963248851, builder 51472c9 có a8370ca, web c4d8eff8): dừng sớm hơn, ở E30, mã 15 (mục đang chọn không
+phải mục kế hoạch trước TAB), 0/5 thao tác. Entry mask 17645 (LEFT từ ô bên phải, lưới có focus, đúng ô E30, editor mở, danh sách
+của dòng có mã), guard mask 16960 (chốt qua). Combo mask 53835 = 1, 2, 8, 64, 512, 4096, 16384, 32768: danh sách 4 mục có mã, mục kế
+hoạch có đúng một lần, không chọn gì lúc vào, danh sách mở; không có 16/32. Open mask 1027 = 1, 2, 1024: F4 mở danh sách, chưa gửi
+TAB (không có 8192). Vậy số phím DOWN cố định, tính từ chỉ số đọc trước F4 (-1 → một phím), không đưa lựa chọn tới mục kế hoạch.
+Đường ENTER cũ không lộ chỗ này vì chỉ đọc chỉ số sau khi xác nhận. Đọc tĩnh FarPoint.Win.dll: khi danh sách mở,
+`FpCombo.SelectNext`/`SelectPrevious` bước từ `SelectedIndex` của ListBox trong danh sách rồi ghi chỉ số mới làm chỉ số của
+FpCombo, nên phím đi từ chỗ danh sách đang đứng. Sửa: mỗi phím được chọn theo chỉ số đọc ngay trước nó (DOWN khi dưới mục kế hoạch,
+UP khi trên), phím phải đổi chỉ số (chờ có giới hạn), tối đa số mục + 1 phím, danh sách phải còn mở trên ô (mã 18 nếu không). Chẩn
+đoán mới `declarationTickListSelectMask` (0..65535, không giá trị): byte thấp = 128 + (chỉ số − kế hoạch) ngay sau khi danh sách
+mở, byte cao = như vậy khi các phím dừng (kẹp 1..255, 0 = chưa tới). Cần chạy lại.
+
 ## HTKK 5.8.3 — bốn ca quan sát, không chặn phát hành (`htkkVersion` 5.8.3)
 
 Theo `HTKK-5.8.3-IMPACT.md` §3. Nhà sản xuất `htkk_web` nhánh `work/htkk-583-phase2` (thiết kế trong

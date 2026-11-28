@@ -1968,6 +1968,7 @@
     "declarationTickRefreshMask",
     "declarationTickRefreshRowOffset",
     "declarationTickGuardMask",
+    "declarationTickListSelectMask",
     "declarationTreeAttributeMask",
     "declarationTreeTextMismatchCount",
     "declarationTreeFirstMismatchOrdinal",
@@ -4219,6 +4220,16 @@
       ]
     },
     "declarationTickGuardMask": {
+      "kind": "integer",
+      "default": 0,
+      "minimum": 0,
+      "maximum": 65535,
+      "activeModes": [
+        "declaration-web-import-inspect",
+        "declaration-amendment-khbs-inspect"
+      ]
+    },
+    "declarationTickListSelectMask": {
       "kind": "integer",
       "default": 0,
       "minimum": 0,

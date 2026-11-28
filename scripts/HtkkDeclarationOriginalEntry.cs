@@ -379,7 +379,7 @@ public sealed partial class HtkkGuiReferenceAutomation {
  private HtkkDeclarationTickPlan declarationTickPlan=null;
  private Stopwatch declarationTickClock=null;
  private bool declarationTickMethodPinsMatched=false,declarationTickEditsMatched=false,declarationTickTicksMatched=false,declarationTickReadbackMatched=false;
- private int declarationTickPlannedCount=0,declarationTickActionCount=0,declarationTickFailureCode=0,declarationTickMethodPinMask=0,declarationTickMismatchMask=0,declarationTickReadbackMask=0,declarationTickComboMask=0,declarationTickComboListCount=0,declarationTickComboOpenMask=0,declarationTickEntryMask=0,declarationTickEntryStartOffset=0,declarationTickEntryKeyOffset=0,declarationTickLockShape=0,declarationTickRefreshMask=0,declarationTickRefreshRowOffset=0,declarationTickGuardMask=0;
+ private int declarationTickPlannedCount=0,declarationTickActionCount=0,declarationTickFailureCode=0,declarationTickMethodPinMask=0,declarationTickMismatchMask=0,declarationTickReadbackMask=0,declarationTickComboMask=0,declarationTickComboListCount=0,declarationTickComboOpenMask=0,declarationTickEntryMask=0,declarationTickEntryStartOffset=0,declarationTickEntryKeyOffset=0,declarationTickLockShape=0,declarationTickRefreshMask=0,declarationTickRefreshRowOffset=0,declarationTickGuardMask=0,declarationTickListSelectMask=0;
  private bool declarationTickPreviousListDropped=false;
  // Failure codes (declarationTickFailureCode), value-free:
  //  1 method pin   3 tick cell not a CheckBoxCellType   7 tick cell locked   12 tick cell already ticked   14 tick row hidden
@@ -437,8 +437,8 @@ public sealed partial class HtkkGuiReferenceAutomation {
   string[] names=new string[]{"declarationTickMethodPinsMatched","declarationTickEditsMatched","declarationTickTicksMatched","declarationTickReadbackMatched"};
   bool[] values=new bool[]{declarationTickMethodPinsMatched,declarationTickEditsMatched,declarationTickTicksMatched,declarationTickReadbackMatched};
   for(int index=0;index<names.Length;index++)json.Append(","+q+names[index]+q+":"+Bool(values[index]));
-  names=new string[]{"declarationTickPlannedCount","declarationTickActionCount","declarationTickFailureCode","declarationTickMethodPinMask","declarationTickMismatchMask","declarationTickReadbackMask","declarationTickComboMask","declarationTickComboListCount","declarationTickComboOpenMask","declarationTickEntryMask","declarationTickEntryStartOffset","declarationTickEntryKeyOffset","declarationTickLockShape","declarationTickRefreshMask","declarationTickRefreshRowOffset","declarationTickGuardMask"};
-  int[] counts=new int[]{declarationTickPlannedCount,declarationTickActionCount,declarationTickFailureCode,declarationTickMethodPinMask,declarationTickMismatchMask,declarationTickReadbackMask,declarationTickComboMask,declarationTickComboListCount,declarationTickComboOpenMask,declarationTickEntryMask,declarationTickEntryStartOffset,declarationTickEntryKeyOffset,declarationTickLockShape,declarationTickRefreshMask,declarationTickRefreshRowOffset,declarationTickGuardMask};
+  names=new string[]{"declarationTickPlannedCount","declarationTickActionCount","declarationTickFailureCode","declarationTickMethodPinMask","declarationTickMismatchMask","declarationTickReadbackMask","declarationTickComboMask","declarationTickComboListCount","declarationTickComboOpenMask","declarationTickEntryMask","declarationTickEntryStartOffset","declarationTickEntryKeyOffset","declarationTickLockShape","declarationTickRefreshMask","declarationTickRefreshRowOffset","declarationTickGuardMask","declarationTickListSelectMask"};
+  int[] counts=new int[]{declarationTickPlannedCount,declarationTickActionCount,declarationTickFailureCode,declarationTickMethodPinMask,declarationTickMismatchMask,declarationTickReadbackMask,declarationTickComboMask,declarationTickComboListCount,declarationTickComboOpenMask,declarationTickEntryMask,declarationTickEntryStartOffset,declarationTickEntryKeyOffset,declarationTickLockShape,declarationTickRefreshMask,declarationTickRefreshRowOffset,declarationTickGuardMask,declarationTickListSelectMask};
   for(int index=0;index<names.Length;index++)json.Append(","+q+names[index]+q+":"+counts[index].ToString(CultureInfo.InvariantCulture));
   return json.ToString();
  }
@@ -618,8 +618,24 @@ public sealed partial class HtkkGuiReferenceAutomation {
    if(Convert.ToBoolean(Get(vendor,"DroppedDown"))){
     mask|=64;
     if((declarationTickComboOpenMask&(512|2048|4096))!=0){DeclarationTickCombo(mask,list.Length);DeclarationTickFail(18);return;}
-    int presses=planned-Convert.ToInt32(Get(vendor,"SelectedIndex"));
-    for(int press=0;press<presses&&press<=list.Length;press++){SendKeys.SendWait("{DOWN}");Application.DoEvents();System.Threading.Thread.Sleep(30);}
+    // Run 46139882019 (E30, code 15, combo mask 53835, open mask 1027): F4 opened the list, then the fixed number of DOWN
+    // presses counted from the closed editor's index (-1 -> one press) did not leave the planned item selected. In the open
+    // list FpCombo.SelectNext/SelectPrevious (FarPoint.Win.dll 5.8.2) step from the popup ListBox's own SelectedIndex and then
+    // store the new index as FpCombo's, so a key moves from wherever the list stands, which need not be the index read before
+    // F4. (The list ENTER used before read the index only after its commit.) So each key is sent only after the index is read:
+    // DOWN below the planned item, UP above it, every key must move the index (bounded wait), at most list length + 1 keys,
+    // and the list must stay open on the active cell. declarationTickListSelectMask (value-free): bits 0-7 = 128 + (index -
+    // planned) right after the list opened, bits 8-15 = the same once the keys stopped (clamped 1..255, 0 = not reached).
+    declarationTickListSelectMask=DeclarationColumnOffset(Convert.ToInt32(Get(vendor,"SelectedIndex")),planned);Record();
+    for(int press=0;press<=list.Length&&Convert.ToInt32(Get(vendor,"SelectedIndex"))!=planned;press++){
+     int before=Convert.ToInt32(Get(vendor,"SelectedIndex"));
+     SendKeys.SendWait(before<planned?"{DOWN}":"{UP}");Stopwatch moving=Stopwatch.StartNew();
+     while(Convert.ToInt32(Get(vendor,"SelectedIndex"))==before&&moving.Elapsed.TotalSeconds<1){Application.DoEvents();System.Threading.Thread.Sleep(10);}
+     if(!Convert.ToBoolean(Get(vendor,"DroppedDown"))||(DeclarationComboOpenState(grid,sheet,row,column)&(256|512|2048|4096))!=0){declarationTickComboOpenMask|=DeclarationComboOpenState(grid,sheet,row,column);DeclarationTickListSelect(vendor,planned);DeclarationTickCombo(mask,list.Length);DeclarationTickFail(18);return;}
+     if(Convert.ToInt32(Get(vendor,"SelectedIndex"))==before)break;
+     mask|=16;
+    }
+    DeclarationTickListSelect(vendor,planned);
     // Releases 44036861361 .. 46123553622 (E30 done, E31 code 10): one second after the list ENTER, FpCombo still reported
     // DroppedDown (open mask 25603, bit 32768 clear), and at E31 the guard found the grid without focus, Form.ActiveForm not the
     // owner, a managed control outside the owner focused, and the editor's FpCombo dropped (guard mask 52744 = 8, 512, 1024,
@@ -757,6 +773,7 @@ public sealed partial class HtkkGuiReferenceAutomation {
   }
   declarationTickGuardMask=sticky|state;Record();return false;
  }
+ private void DeclarationTickListSelect(Control vendor,int planned){declarationTickListSelectMask=(declarationTickListSelectMask&255)|(DeclarationColumnOffset(Convert.ToInt32(Get(vendor,"SelectedIndex")),planned)<<8);Record();}
  private void DeclarationTickCombo(int mask,int count){declarationTickComboMask=mask;declarationTickComboListCount=Math.Min(count,4096);Record();}
  // SPACE on an open, unticked original checkbox: FpSpread.ButtonClicked -> frmWinToKhai.winFpSpread_ButtonClicked
  // -> WinDoWorkEvent.ButtonClick -> ButtonClick_0 (daySangPLGiamThue, capNhatToKhai).

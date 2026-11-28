@@ -250,8 +250,9 @@ class Driver(unittest.TestCase):
         # declarationTickEntryMask, declarationTickEntryStartOffset, declarationTickEntryKeyOffset), plus declarationTickLockShape
         # (the value-free shape of a locked tick cell, 01/CNKD PL 01 bổ sung) and declarationTickRefreshMask, declarationTickRefreshRowOffset (its one refresh),
         # and declarationTickComboOpenMask (how a cleared catalogue list was opened, Z3 PL 01-1), declarationTickGuardMask (the
-        # parts of the guard at the start of a combo edit, Z3 PL 01-1 E31).
-        self.assertEqual(len(names), 20)
+        # parts of the guard at the start of a combo edit, Z3 PL 01-1 E31), declarationTickListSelectMask (where the open list's
+        # selection stood against the planned item, Z3 PL 01-1 E30, run 46139882019).
+        self.assertEqual(len(names), 21)
         for name in names:
             self.assertIn(name, automation['keys'])
             self.assertEqual(fields[name]['activeModes'], [MODE, KHBS_MODE])
@@ -471,8 +472,24 @@ class ComboNothingSelected(unittest.TestCase):
         self.assertIn('if(dropped){declarationTickComboOpenMask|=openIndex==0?2:16;Record();break;}', block)
         self.assertLess(block.index('if(dropped){'), block.index('Get(grid,"EditingControl")==null||!DeclarationEntryGuard(grid)'))
         self.assertIn('if((declarationTickComboOpenMask&(512|2048|4096))!=0)', block)
-        self.assertIn('SendKeys.SendWait("{DOWN}")', block)
         self.assertIn('SendKeys.SendWait(name)', block)
+        # Run 46139882019 (E30 code 15, open mask 1027): DOWN presses counted from the index read before F4 missed the item.
+        # Each key is chosen from the index read just before it, must move it, and the list must stay open on the cell.
+        self.assertNotIn('int presses=', block)
+        step = block[block.index('declarationTickListSelectMask=DeclarationColumnOffset('):block.index('declarationTickComboOpenMask|=8192;')]
+        self.assertIn('for(int press=0;press<=list.Length&&Convert.ToInt32(Get(vendor,"SelectedIndex"))!=planned;press++){', step)
+        self.assertIn('int before=Convert.ToInt32(Get(vendor,"SelectedIndex"));', step)
+        self.assertIn('SendKeys.SendWait(before<planned?"{DOWN}":"{UP}");', step)
+        self.assertIn('if(Convert.ToInt32(Get(vendor,"SelectedIndex"))==before)break;', step)
+        self.assertIn('if(!Convert.ToBoolean(Get(vendor,"DroppedDown"))||(DeclarationComboOpenState(grid,sheet,row,column)&(256|512|2048|4096))!=0)', step)
+        self.assertLess(step.index('DeclarationTickFail(18)'), step.index('==before)break;'))
+        self.assertEqual(step.count('SendKeys'), 1)
+        for forbidden in ('SetPublic(', '"SelectedIndex",', 'DeclarationEntryGuard('):
+            self.assertNotIn(forbidden, step)
+        field = automation['resultFields']['declarationTickListSelectMask']
+        self.assertEqual((field['kind'], field['default'], field['minimum'], field['maximum']), ('integer', 0, 0, 65535))
+        self.assertEqual(field['activeModes'], [MODE, KHBS_MODE])
+        self.assertIn('declarationTickListSelectMask=0;', (ROOT / 'HtkkDeclarationKhbs.cs').read_text(encoding='utf-8'))
         # Releases 44036861361 .. 46123553622 (E31 code 10, guard mask 52744): the list ENTER left the FpCombo list dropped and
         # focused. The open list is committed by TAB (FarPoint's ListBox KeyUp: ShowList(false), Focus, TAB resent), never ENTER.
         self.assertNotIn('SendKeys.SendWait("{ENTER}")', block)

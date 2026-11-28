@@ -283,6 +283,7 @@ function New-HtkkNativeResultDefaults {
   declarationTickRefreshMask=0
   declarationTickRefreshRowOffset=0
   declarationTickGuardMask=0
+  declarationTickListSelectMask=0
   declarationTreeAttributeMask=0
   declarationTreeTextMismatchCount=0
   declarationTreeFirstMismatchOrdinal=0
