@@ -863,6 +863,25 @@ UP khi trên), phím phải đổi chỉ số (chờ có giới hạn), tối đ
 đoán mới `declarationTickListSelectMask` (0..65535, không giá trị): byte thấp = 128 + (chỉ số − kế hoạch) ngay sau khi danh sách
 mở, byte cao = như vậy khi các phím dừng (kẹp 1..255, 0 = chưa tới). Cần chạy lại.
 
+**Run 46147224110** (job 140985838895, builder 4b6e1e2): E30, mã 18, 0/5. `declarationTickListSelectMask` 32639 = 0x7F7F: chỉ số
+FpCombo thấp hơn mục kế hoạch một bậc ngay sau khi mở (−1, không chọn gì) và vẫn vậy sau phím. Open mask 1539 = 1, 2, 512, 1024:
+F4 mở danh sách, rồi **ô hiện hành đã đổi** (512) sau phím DOWN: phím không chọn mục mà di chuyển ô. Combo, entry, guard mask như
+run trước. Đọc tĩnh FarPoint.Win.dll: handler KeyDown của ListBox trong danh sách chuyển mọi phím trừ ENTER, ESC, ALT+UP/DOWN thành
+WM_KEYDOWN gửi `FpCombo.WndProc`, ở đó xử lý phím của editor trong lưới coi UP/DOWN là điều hướng ô, nên `SelectNext` không chạy; ENTER
+đóng danh sách và submit nhưng ở các run trước để lại danh sách thả; handler MouseMove đổi dòng sáng của ListBox theo con trỏ mà không
+đổi chỉ số FpCombo; một cú bấm thật chọn mục (WM_LBUTTONDOWN → SelectedIndexChanged → chỉ số FpCombo) và handler MouseUp đặt chữ của
+editor theo chỉ số đó, đóng danh sách, `OnItemSubmited`, focus lại FpCombo. Kết luận: trên 5.8.2 không phím nào chọn được mục của
+danh sách này; cách người dùng chọn là bấm chuột vào mục.
+
+Sửa (`work/gtgt04-reduction`): bỏ phím trong danh sách mở; tìm đúng một ListBox popup hiện (Form trên cùng chỉ chứa một ListBox, mục
+trùng danh sách của editor), lấy hình chữ nhật công khai của mục kế hoạch (`ListBox.GetItemRectangle`, phải nằm trọn trong vùng
+client), gửi WM_LBUTTONDOWN/UP thật vào tâm như cách bấm thẻ sheet. Chỉ tính khi danh sách đã đóng (mã 18 nếu không) và chỉ số
+FpCombo là mục kế hoạch (mã 15); editor còn trên ô thì xác nhận bằng TAB qua chốt đầy đủ; lần chọn đã kết thúc sửa ô thì đọc lại tên
+và mã. Mã mới 22: không có đúng một ListBox popup như vậy, hoặc mục không nằm trọn trong nó. `declarationTickListSelectMask` nay: byte
+thấp = 128 + (SelectedIndex của ListBox popup − kế hoạch) trước khi bấm (kiểm giả thuyết dòng sáng theo con trỏ), byte cao = 128 +
+(chỉ số FpCombo − kế hoạch) sau khi bấm. Open mask 8192 = đã gửi cú bấm. Không ghi tọa độ. Cần chạy lại; nếu vẫn không được trên
+5.8.2 bằng thao tác gốc thì cân nhắc chuyển ca sang bản HTKK mới hơn có Z3.
+
 ## HTKK 5.8.3 — bốn ca quan sát, không chặn phát hành (`htkkVersion` 5.8.3)
 
 Theo `HTKK-5.8.3-IMPACT.md` §3. Nhà sản xuất `htkk_web` nhánh `work/htkk-583-phase2` (thiết kế trong

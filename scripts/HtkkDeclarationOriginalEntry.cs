@@ -340,6 +340,13 @@ public sealed partial class HtkkGuiReferenceAutomation {
   return geometry.Invoke(grid,new object[]{index});
  }
 
+ // The public rectangle of item `index` of a ListBox (ListBox.GetItemRectangle, read only), as a boxed System.Drawing.Rectangle.
+ // Used by the Z3 PL 01-1 combo edit to click the planned item of the open popup list.
+ private static object DeclarationListItemRectangle(ListBox box,int index){
+  MethodInfo geometry=typeof(ListBox).GetMethod("GetItemRectangle",new Type[]{typeof(int)});if(geometry==null||!geometry.IsPublic)throw new InvalidOperationException();
+  return geometry.Invoke(box,new object[]{index});
+ }
+
  // Items/ItemData/Editable of a ComboBoxCellType cell (read only; 05-1/PBT combo edits). ItemData present for every item
  // marks the list winFpSpread_EnterCell builds with codes (GeneralFunctions.InsertCombobox, dictionary overload).
  private static void DeclarationComboCellItems(object cell,out string[] items,out string[] data,ref int mask){
@@ -389,6 +396,7 @@ public sealed partial class HtkkGuiReferenceAutomation {
  //  20 sheet tab of a combo edit not inside the grid client area   14 combo list without the planned item
  //  15 combo keyboard selection did not reach the item   18 cell/editor lost during the combo keys
  //  21 the arrow key from the neighbour cell did not make the combo cell active (or changed its text)
+ //  22 open catalogue list: no single visible popup ListBox with the editor's items, or the planned item not fully inside it
  // declarationTickComboMask (last combo edit, value-free): 1 FpCombo editor found, 2 planned name exactly once in the editor
  // list, 4 cell ComboBoxCellType Editable, 8 cell ItemData present for every item (the list winFpSpread_EnterCell builds
  // with codes; the template list of fpSpFormatTableCell has none), 16 keys moved the selection, 32 selection = item before
@@ -594,13 +602,12 @@ public sealed partial class HtkkGuiReferenceAutomation {
   // item selected.
   // Run 43827106248 (E30, code 18, open mask 3): F4 opened the list (bit 2) but the full editor guard failed while it was open
   // (bit 4 clear): the dropped list has the focus, not the grid. While the list is open only a narrower guard holds (cell
-  // still active, HTKK window foreground in this process, no original message); the item is chosen in the open list by
-  // DOWN (one press per step from the current index) and committed by TAB (it was ENTER until the releases below left the list
-  // dropped); the edit is complete when the list is closed, the cell shows the name and HTKK wrote the code.
+  // still active, HTKK window foreground in this process, no original message); the item is picked in the open list by a real
+  // click on it (keys do not choose an item of this list: see the runs below), then committed by TAB or read back.
   // declarationTickComboOpenMask (0..65535): 1 F4 sent, 2 open after F4, 4 editor kept after F4, 8 ALT+DOWN sent, 16 open
   // after it, 32 editor kept after it, 64 item typed, 128 typed item selected, 256 no editor after an open key, 512 active
-  // cell moved, 1024 grid without focus, 2048 foreground not HTKK's window, 4096 original message, 8192 list-commit TAB
-  // sent, 16384 cell shows the name and HTKK wrote the code after it, 32768 list closed after it.
+  // cell moved, 1024 grid without focus, 2048 foreground not HTKK's window, 4096 original message, 8192 item click
+  // posted, 16384 planned item selected after it, 32768 list closed after it.
   bool committed=false;
   if(current<0&&current!=planned&&(mask&4)==0){
    mask|=32768|16384;listShown=true;declarationTickComboOpenMask=0;
@@ -618,45 +625,50 @@ public sealed partial class HtkkGuiReferenceAutomation {
    if(Convert.ToBoolean(Get(vendor,"DroppedDown"))){
     mask|=64;
     if((declarationTickComboOpenMask&(512|2048|4096))!=0){DeclarationTickCombo(mask,list.Length);DeclarationTickFail(18);return;}
-    // Run 46139882019 (E30, code 15, combo mask 53835, open mask 1027): F4 opened the list, then the fixed number of DOWN
-    // presses counted from the closed editor's index (-1 -> one press) did not leave the planned item selected. In the open
-    // list FpCombo.SelectNext/SelectPrevious (FarPoint.Win.dll 5.8.2) step from the popup ListBox's own SelectedIndex and then
-    // store the new index as FpCombo's, so a key moves from wherever the list stands, which need not be the index read before
-    // F4. (The list ENTER used before read the index only after its commit.) So each key is sent only after the index is read:
-    // DOWN below the planned item, UP above it, every key must move the index (bounded wait), at most list length + 1 keys,
-    // and the list must stay open on the active cell. declarationTickListSelectMask (value-free): bits 0-7 = 128 + (index -
-    // planned) right after the list opened, bits 8-15 = the same once the keys stopped (clamped 1..255, 0 = not reached).
-    declarationTickListSelectMask=DeclarationColumnOffset(Convert.ToInt32(Get(vendor,"SelectedIndex")),planned);Record();
-    for(int press=0;press<=list.Length&&Convert.ToInt32(Get(vendor,"SelectedIndex"))!=planned;press++){
-     int before=Convert.ToInt32(Get(vendor,"SelectedIndex"));
-     SendKeys.SendWait(before<planned?"{DOWN}":"{UP}");Stopwatch moving=Stopwatch.StartNew();
-     while(Convert.ToInt32(Get(vendor,"SelectedIndex"))==before&&moving.Elapsed.TotalSeconds<1){Application.DoEvents();System.Threading.Thread.Sleep(10);}
-     if(!Convert.ToBoolean(Get(vendor,"DroppedDown"))||(DeclarationComboOpenState(grid,sheet,row,column)&(256|512|2048|4096))!=0){declarationTickComboOpenMask|=DeclarationComboOpenState(grid,sheet,row,column);DeclarationTickListSelect(vendor,planned);DeclarationTickCombo(mask,list.Length);DeclarationTickFail(18);return;}
-     if(Convert.ToInt32(Get(vendor,"SelectedIndex"))==before)break;
-     mask|=16;
-    }
-    DeclarationTickListSelect(vendor,planned);
-    // Releases 44036861361 .. 46123553622 (E30 done, E31 code 10): one second after the list ENTER, FpCombo still reported
-    // DroppedDown (open mask 25603, bit 32768 clear), and at E31 the guard found the grid without focus, Form.ActiveForm not the
-    // owner, a managed control outside the owner focused, and the editor's FpCombo dropped (guard mask 52744 = 8, 512, 1024,
-    // 2048, 16384, 32768): the popup list form kept the focus. FarPoint.Win.dll (5.8.2, fae1320c…4d2a): the popup ListBox
-    // KeyDown handler maps ENTER to ShowList(false) then OnItemSubmited (SpreadView.as: StopCellEditing when the cell type stops
-    // after a list pick, and StartCellEditing again under EditModePermanent), all inside that one key; its KeyUp handler maps TAB to
-    // ShowList(false), FpCombo.Focus() and the TAB resent, which FpCombo.ProcessDialogKey passes on to the grid. So the item is
-    // committed by TAB, FarPoint's own close-refocus-move route, and the edit counts only when the list is closed afterwards,
-    // the cell shows the name and HTKK wrote the code; a list still dropped stops the case here (code 18) instead of at the next
-    // edit. declarationTickComboOpenMask 8192 = list-commit TAB sent.
-    if(Convert.ToInt32(Get(vendor,"SelectedIndex"))!=planned){DeclarationTickCombo(mask,list.Length);DeclarationTickFail(15);return;}
-    declarationTickComboOpenMask|=8192;Record();SendKeys.SendWait("{TAB}");Stopwatch closing=Stopwatch.StartNew();
-    while(Convert.ToBoolean(Get(vendor,"DroppedDown"))&&closing.Elapsed.TotalSeconds<1){Application.DoEvents();System.Threading.Thread.Sleep(10);}
+    // Runs 44036861361 .. 46123553622 (E31 code 10, the list left dropped), 46139882019 (E30 code 15) and 46147224110 (E30 code
+    // 18, open mask 1539 = 512 active cell moved, list select mask 0x7F7F: the index stayed one below the planned item): no key
+    // chooses an item of this open list. FarPoint.Win.dll (5.8.2, fae1320c…4d2a): the popup is a Form holding one ListBox; its
+    // KeyDown handler forwards every key but ENTER, ESC and ALT+UP/DOWN as WM_KEYDOWN to FpCombo.WndProc, where the grid's editor
+    // key handling treats UP/DOWN as cell navigation (the active cell moved), so FpCombo.SelectNext never runs; its MouseMove
+    // handler moves the ListBox highlight under the cursor with SelectedIndexChanged suppressed, so the ListBox selection and
+    // FpCombo.SelectedIndex can differ; a real click selects (WM_LBUTTONDOWN: ListBox SelectedIndexChanged -> FpCombo index) and
+    // its MouseUp handler sets the editor text from that index, ShowList(false), OnItemSubmited, and focuses FpCombo again. So
+    // the item is chosen as a user picks it: a real WM_LBUTTONDOWN/UP posted at the centre of the planned item's public
+    // rectangle (ListBox.GetItemRectangle) in the one visible popup ListBox whose items are the editor's list, as the sheet tab
+    // click does (DeclarationTickActivate). Never SelectedIndex/DroppedDown assignment. The click counts only when the list
+    // closed and FpCombo's index is the planned item; the edit is then committed by TAB through the full guard when the editor
+    // is still on the cell, or read back when the pick already ended it. Geometry is never reported. Failure 22: no single
+    // matching popup ListBox, or the planned item not fully inside it.
+    // declarationTickComboOpenMask 8192 = item click posted, 16384 = FpCombo index is the planned item after it (and, when the
+    // pick ended the edit, the cell and code were read back). declarationTickListSelectMask (value-free): bits 0-7 = 128 +
+    // (popup ListBox SelectedIndex - planned) before the click, bits 8-15 = 128 + (FpCombo SelectedIndex - planned) after it
+    // (clamped 1..255, 0 = not reached).
+    ListBox popup=DeclarationOpenComboList(list);
+    if(popup==null){DeclarationTickCombo(mask,list.Length);DeclarationTickFail(22);return;}
+    declarationTickListSelectMask=DeclarationColumnOffset(popup.SelectedIndex,planned);Record();
+    object item=DeclarationListItemRectangle(popup,planned),inside=Get(popup,"ClientRectangle");
+    if(item==null||inside==null||item.GetType().FullName!="System.Drawing.Rectangle"||inside.GetType().FullName!="System.Drawing.Rectangle")throw new InvalidOperationException();
+    int left=Convert.ToInt32(Get(item,"X")),top=Convert.ToInt32(Get(item,"Y")),width=Convert.ToInt32(Get(item,"Width")),height=Convert.ToInt32(Get(item,"Height")),insideWidth=Convert.ToInt32(Get(inside,"Width")),insideHeight=Convert.ToInt32(Get(inside,"Height"));
+    if(left<0||top<0||width<1||height<1||insideWidth<1||insideHeight<1||insideWidth>32767||insideHeight>32767||(long)left+width>insideWidth||(long)top+height>insideHeight){DeclarationTickCombo(mask,list.Length);DeclarationTickFail(22);return;}
+    int x=left+width/2,y=top+height/2;IntPtr point=new IntPtr((y<<16)|(x&65535));
+    declarationTickComboOpenMask|=8192;Record();
+    if(!PostMessage(popup.Handle,0x0201,new IntPtr(1),point)||!PostMessage(popup.Handle,0x0202,IntPtr.Zero,point))throw new InvalidOperationException();
+    Stopwatch closing=Stopwatch.StartNew();
+    while(Convert.ToBoolean(Get(vendor,"DroppedDown"))&&closing.Elapsed.TotalSeconds<2){Application.DoEvents();if(OriginalMessageVisible())break;System.Threading.Thread.Sleep(10);}
     Application.DoEvents();
     if(!Convert.ToBoolean(Get(vendor,"DroppedDown")))declarationTickComboOpenMask|=32768;
+    DeclarationTickListSelect(vendor,planned);
     if(OriginalMessageVisible()){declarationTickComboOpenMask|=4096;DeclarationTickCombo(mask,list.Length);DeclarationTickFail(17);return;}
     if((declarationTickComboOpenMask&32768)==0){declarationTickComboOpenMask|=DeclarationComboOpenState(grid,sheet,row,column);DeclarationTickCombo(mask,list.Length);DeclarationTickFail(18);return;}
-    Stopwatch written=Stopwatch.StartNew();
-    while(CellText(sheet,code[0],code[1])!=parts[5]&&written.Elapsed.TotalSeconds<2){Application.DoEvents();System.Threading.Thread.Sleep(10);}
-    if(CellText(sheet,row,column)!=name||CellText(sheet,code[0],code[1])!=parts[5]){declarationTickComboOpenMask|=DeclarationComboOpenState(grid,sheet,row,column);DeclarationTickCombo(mask,list.Length);DeclarationTickFail(18);return;}
-    declarationTickComboOpenMask|=16384;committed=true;
+    if(Convert.ToInt32(Get(vendor,"SelectedIndex"))!=planned){DeclarationTickCombo(mask,list.Length);DeclarationTickFail(15);return;}
+    if(Get(grid,"EditingControl")!=null&&DeclarationEntryActive(sheet,row,column)){declarationTickComboOpenMask|=16384;Record();}
+    else{
+     // The pick ended the edit (SpreadView StopCellEditing after a list pick): accepted when HTKK shows the name and wrote the code.
+     Stopwatch written=Stopwatch.StartNew();
+     while(CellText(sheet,code[0],code[1])!=parts[5]&&written.Elapsed.TotalSeconds<2){Application.DoEvents();System.Threading.Thread.Sleep(10);}
+     if(CellText(sheet,row,column)!=name||CellText(sheet,code[0],code[1])!=parts[5]){declarationTickComboOpenMask|=DeclarationComboOpenState(grid,sheet,row,column);DeclarationTickCombo(mask,list.Length);DeclarationTickFail(18);return;}
+     declarationTickComboOpenMask|=16384;committed=true;
+    }
     Record();
    }else{
     declarationTickComboOpenMask|=64;Record();SendKeys.SendWait(name);Stopwatch typing=Stopwatch.StartNew();
@@ -772,6 +784,21 @@ public sealed partial class HtkkGuiReferenceAutomation {
    if(DeclarationEntryGuard(grid)){sticky|=8192;declarationTickGuardMask=sticky|state;Record();return true;}
   }
   declarationTickGuardMask=sticky|state;Record();return false;
+ }
+ // The one visible popup list of the open FpCombo: a visible top-level Form of this process holding exactly one ListBox whose
+ // items are the editor's list (FpCombo.ShowList builds that Form). Read only; null when none or several match.
+ private static ListBox DeclarationOpenComboList(string[] items){
+  ListBox found=null;
+  foreach(Form form in Application.OpenForms){
+   if(form==null||form.IsDisposed||!form.Visible||form.Controls.Count!=1)continue;
+   ListBox box=form.Controls[0] as ListBox;
+   if(box==null||box.GetType()!=typeof(ListBox)||!box.Visible||!box.IsHandleCreated||box.Items.Count!=items.Length)continue;
+   bool same=true;for(int i=0;i<items.Length&&same;i++)same=box.Items[i]!=null&&box.Items[i].ToString()==items[i];
+   if(!same)continue;
+   if(found!=null)return null;
+   found=box;
+  }
+  return found;
  }
  private void DeclarationTickListSelect(Control vendor,int planned){declarationTickListSelectMask=(declarationTickListSelectMask&255)|(DeclarationColumnOffset(Convert.ToInt32(Get(vendor,"SelectedIndex")),planned)<<8);Record();}
  private void DeclarationTickCombo(int mask,int count){declarationTickComboMask=mask;declarationTickComboListCount=Math.Min(count,4096);Record();}

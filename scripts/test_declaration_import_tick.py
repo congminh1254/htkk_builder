@@ -473,35 +473,41 @@ class ComboNothingSelected(unittest.TestCase):
         self.assertLess(block.index('if(dropped){'), block.index('Get(grid,"EditingControl")==null||!DeclarationEntryGuard(grid)'))
         self.assertIn('if((declarationTickComboOpenMask&(512|2048|4096))!=0)', block)
         self.assertIn('SendKeys.SendWait(name)', block)
-        # Run 46139882019 (E30 code 15, open mask 1027): DOWN presses counted from the index read before F4 missed the item.
-        # Each key is chosen from the index read just before it, must move it, and the list must stay open on the cell.
-        self.assertNotIn('int presses=', block)
-        step = block[block.index('declarationTickListSelectMask=DeclarationColumnOffset('):block.index('declarationTickComboOpenMask|=8192;')]
-        self.assertIn('for(int press=0;press<=list.Length&&Convert.ToInt32(Get(vendor,"SelectedIndex"))!=planned;press++){', step)
-        self.assertIn('int before=Convert.ToInt32(Get(vendor,"SelectedIndex"));', step)
-        self.assertIn('SendKeys.SendWait(before<planned?"{DOWN}":"{UP}");', step)
-        self.assertIn('if(Convert.ToInt32(Get(vendor,"SelectedIndex"))==before)break;', step)
-        self.assertIn('if(!Convert.ToBoolean(Get(vendor,"DroppedDown"))||(DeclarationComboOpenState(grid,sheet,row,column)&(256|512|2048|4096))!=0)', step)
-        self.assertLess(step.index('DeclarationTickFail(18)'), step.index('==before)break;'))
-        self.assertEqual(step.count('SendKeys'), 1)
-        for forbidden in ('SetPublic(', '"SelectedIndex",', 'DeclarationEntryGuard('):
-            self.assertNotIn(forbidden, step)
+        # Runs 46139882019 (E30 code 15) and 46147224110 (E30 code 18, open mask 1539: the DOWN moved the active cell, list select
+        # mask 0x7F7F): keys do not choose an item of the open list; the list ENTER (runs to 46123553622) left it dropped. The item is
+        # picked by a real click posted on its public rectangle in the one popup ListBox holding the editor's items.
+        for key in ('"{DOWN}"', '"{UP}"', '"{ENTER}"', '"{TAB}"', 'int presses='):
+            self.assertNotIn(key, block[block.index('if(Convert.ToBoolean(Get(vendor,"DroppedDown"))){'):])
+        pick = block[block.index('if(Convert.ToBoolean(Get(vendor,"DroppedDown"))){'):block.index('declarationTickComboOpenMask|=16384;committed=true;')]
+        order = ['ListBox popup=DeclarationOpenComboList(list);',
+                 'if(popup==null){DeclarationTickCombo(mask,list.Length);DeclarationTickFail(22);return;}',
+                 'declarationTickListSelectMask=DeclarationColumnOffset(popup.SelectedIndex,planned);',
+                 'object item=DeclarationListItemRectangle(popup,planned),inside=Get(popup,"ClientRectangle");',
+                 '(long)left+width>insideWidth||(long)top+height>insideHeight){DeclarationTickCombo(mask,list.Length);DeclarationTickFail(22);return;}',
+                 'declarationTickComboOpenMask|=8192;Record();',
+                 'PostMessage(popup.Handle,0x0201,new IntPtr(1),point)||!PostMessage(popup.Handle,0x0202,IntPtr.Zero,point)',
+                 'DeclarationTickListSelect(vendor,planned);',
+                 'if((declarationTickComboOpenMask&32768)==0){declarationTickComboOpenMask|=DeclarationComboOpenState(grid,sheet,row,column);DeclarationTickCombo(mask,list.Length);DeclarationTickFail(18);return;}',
+                 'if(Convert.ToInt32(Get(vendor,"SelectedIndex"))!=planned){DeclarationTickCombo(mask,list.Length);DeclarationTickFail(15);return;}',
+                 'if(Get(grid,"EditingControl")!=null&&DeclarationEntryActive(sheet,row,column)){declarationTickComboOpenMask|=16384;Record();}',
+                 'if(CellText(sheet,row,column)!=name||CellText(sheet,code[0],code[1])!=parts[5])']
+        at = [pick.index(x) for x in order]
+        self.assertEqual(at, sorted(at))
+        for forbidden in ('SetPublic(', 'SendKeys', '"SelectedIndex",', '"DroppedDown",', 'DeclarationEntryGuard(', 'SelectedIndex=', 'SetSelected'):
+            self.assertNotIn(forbidden, pick)
+        # An edit still open after the pick is committed by the common TAB path, through the full guard.
+        common = body[body.index('if(!committed){'):]
+        self.assertLess(common.index('if(!DeclarationEntryGuard(grid)){DeclarationTickCombo(mask,list.Length);DeclarationTickFail(10);return;}'), common.index('SendKeys.SendWait("{TAB}")'))
+        finder = CODE[CODE.index('private static ListBox DeclarationOpenComboList('):CODE.index('private void DeclarationTickListSelect(')]
+        for required in ('Application.OpenForms', 'form.Controls.Count!=1', 'box.GetType()!=typeof(ListBox)', 'box.Items.Count!=items.Length', 'if(found!=null)return null;'):
+            self.assertIn(required, finder)
+        for forbidden in ('SendKeys', 'PostMessage', 'SelectedIndex', '.Focus()', 'Invoke'):
+            self.assertNotIn(forbidden, finder)
         field = automation['resultFields']['declarationTickListSelectMask']
         self.assertEqual((field['kind'], field['default'], field['minimum'], field['maximum']), ('integer', 0, 0, 65535))
         self.assertEqual(field['activeModes'], [MODE, KHBS_MODE])
         self.assertIn('declarationTickListSelectMask=0;', (ROOT / 'HtkkDeclarationKhbs.cs').read_text(encoding='utf-8'))
-        # Releases 44036861361 .. 46123553622 (E31 code 10, guard mask 52744): the list ENTER left the FpCombo list dropped and
-        # focused. The open list is committed by TAB (FarPoint's ListBox KeyUp: ShowList(false), Focus, TAB resent), never ENTER.
-        self.assertNotIn('SendKeys.SendWait("{ENTER}")', block)
-        tab = block.index('declarationTickComboOpenMask|=8192;Record();SendKeys.SendWait("{TAB}");')
-        self.assertLess(block.index('if(Convert.ToInt32(Get(vendor,"SelectedIndex"))!=planned){DeclarationTickCombo(mask,list.Length);DeclarationTickFail(15);return;}'), tab)
-        # The edit counts only when the list closed, then HTKK shows the name and wrote the code.
-        closed = block.index('if((declarationTickComboOpenMask&32768)==0){declarationTickComboOpenMask|=DeclarationComboOpenState(grid,sheet,row,column);DeclarationTickCombo(mask,list.Length);DeclarationTickFail(18);return;}')
-        readback = block.index('if(CellText(sheet,row,column)!=name||CellText(sheet,code[0],code[1])!=parts[5])')
-        self.assertLess(tab, closed); self.assertLess(closed, readback)
-        self.assertLess(readback, block.index('declarationTickComboOpenMask|=16384;committed=true;'))
-        # The full editor guard is not applied while the list holds the focus (run 43827106248).
-        self.assertNotIn('DeclarationEntryGuard(', block[block.index('if(Convert.ToBoolean(Get(vendor,"DroppedDown"))){'):block.index('declarationTickComboOpenMask|=16384;committed=true;')])
+        self.assertLessEqual(22, automation['resultFields']['declarationTickFailureCode']['maximum'])
         self.assertIn('if(!committed){', body)
         self.assertIn('"declarationTickComboOpenMask"', ENTRY)
         self.assertEqual(automation['resultFields']['declarationTickComboOpenMask']['maximum'], 65535)
