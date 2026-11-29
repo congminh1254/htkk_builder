@@ -168,6 +168,16 @@ CASES.update(gtgt01_tt89.CASES)
 MENUS.update(gtgt01_tt89.MENUS)
 PERIODS.update(gtgt01_tt89.PERIODS)
 GTGT01_TT89_CASES = tuple(gtgt01_tt89.CASES)
+# 01/GTGT TT80 (D1) with phụ lục 01-10/GTGT on this driver (htkk_gtgt01_khbs_annex10_web_cases.py; HTKK 5.8.2).
+_gtgt01_annex10_spec = importlib.util.spec_from_file_location('htkk_gtgt01_khbs_annex10_web_cases_data', pathlib.Path(__file__).with_name('htkk_gtgt01_khbs_annex10_web_cases.py'))
+gtgt01_annex10 = importlib.util.module_from_spec(_gtgt01_annex10_spec)
+_gtgt01_annex10_spec.loader.exec_module(gtgt01_annex10)
+if set(gtgt01_annex10.CASES) & set(CASES) or set(gtgt01_annex10.MENUS) & set(MENUS):
+    raise ValueError('CASE_POLICY')
+CASES.update(gtgt01_annex10.CASES)
+MENUS.update(gtgt01_annex10.MENUS)
+PERIODS.update(gtgt01_annex10.PERIODS)
+GTGT01_ANNEX10_CASES = tuple(gtgt01_annex10.CASES)
 KHBS_FRAGMENTS = ('PL01_KHBS', 'PL01_1_KHBS')
 for _spec in CASES.values():
     _spec.setdefault('khbsParts', KHBS_FRAGMENTS)

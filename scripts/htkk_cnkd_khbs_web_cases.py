@@ -35,6 +35,14 @@ CASES = {
     '01CNKD-PL01-khbs-Q3-2026': {'producerCase': 'cnkd01-pl01-khbs-q3-2026', 'menuId': 'U5', 'soLan': 1, 'web': (11292, 'cab6505ff79e92309122b16efcef51f4c31172600cf95ee91ecf7d0baa6107bd'), 'original': (11292, 'f6ba21ce092b3622aab70ca0e65b5564e38eb32a81320175bd75723d9eeb647c'), 'prior': None, 'leafTarget': 295,
         'annexParts': (PL01,), 'inputMode': IMPORT_TICK,
         'expected': {'lines': [[_GTGT, '10000000'], [_TNCN, '10000000'], [_VAT, '500000'], [_PIT, '200000']], 'total': ['22150000', '22850000']}},
+    # Phụ lục giảm thuế GTGT (annex13, Menu sheet 01-3, XML PLuc/PL_NQ142_GTGT; htkk_web gate KHBS_01CNKD_ANNEX13_RELEASED, off), on both
+    # versions, not yet run. Lần đầu: the plain cases' rows plus one 8% purchase and one mục I sale of group 01 (300tr, reduction 600.000,
+    # tinhCt14_tk takes it off [14]). The 01-3 rows are typed in the annex (no giảm thuế tick on sheet 0, unlike PL 01), so every round
+    # is the plain import. Bổ sung: group 01 and the annex sale 300tr -> 350tr (reduction 700.000): GTGT +400.000, TNCN +250.000. No
+    # 3.1.0 lần đầu with this annex has run natively yet: this case decides both.
+    '01CNKD-annex13-khbs-Q3-2026': {'producerCase': 'cnkd01-annex13-khbs-q3-2026', 'menuId': 'U5', 'soLan': 1, 'web': (10711, '8a832f417bf12c2d53795ae049ee6be15cdfa91211b33dc7bc2c31fe57d21eb6'), 'original': (10711, '3f976cc911f831457b6cb44867fb1ae3ba4e09524cc519ccbf9dcde8755470f9'), 'prior': None, 'leafTarget': 290,
+        'annexParts': ('PL_NQ142_GTGT',),
+        'expected': {'lines': [[_GTGT, '50000000'], [_TNCN, '50000000'], [_VAT, '400000'], [_PIT, '250000'], ['Thuế GTGT được giảm (PL NQ 204/2025/QH15)', '100000']], 'total': ['22900000', '23550000']}},
 }
 for _spec in CASES.values():
     _spec.setdefault('annexParts', ())

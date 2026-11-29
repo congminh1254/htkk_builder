@@ -23,7 +23,9 @@ cnkd = load('htkk_cnkd_khbs_web_cases_test', 'htkk_cnkd_khbs_web_cases.py')
 support = load('ntnn_khbs_test_support_cnkd', 'ntnn_khbs_test_support.py')
 sm = support.pin(load('htkk_ntnn_khbs_web_cases_cnkd_pinned', 'htkk_ntnn_khbs_web_cases.py'))
 registry = load('htkk_native_cases_cnkd', 'htkk_native_cases.py')
-CASES = ('01CNKD-khbs-increase-Q3-2026', '01CNKD-khbs-decrease-Q3-2026', '01CNKD-khbs-lan2-Q3-2026', '01CNKD-PL01-khbs-Q3-2026')
+# The phụ lục giảm thuế GTGT on both versions (htkk_web KHBS_01CNKD_ANNEX13_RELEASED, off): not yet run.
+ANNEX13 = '01CNKD-annex13-khbs-Q3-2026'
+CASES = ('01CNKD-khbs-increase-Q3-2026', '01CNKD-khbs-decrease-Q3-2026', '01CNKD-khbs-lan2-Q3-2026', '01CNKD-PL01-khbs-Q3-2026', ANNEX13)
 LAN2 = '01CNKD-khbs-lan2-Q3-2026'
 PL01 = '01CNKD-PL01-khbs-Q3-2026'
 
@@ -50,7 +52,7 @@ class CnkdKhbsWebCases(unittest.TestCase):
             self.assertEqual(m.manifest_fields(case_id)['exporter'], 'lib/htkk-cnkd01-khbs.ts')
             self.assertEqual(m.names(case_id), (m.ORIGINAL_NAME,) + ((m.PRIOR_NAME,) if case_id == LAN2 else ()) + (m.WEB_NAME, m.MANIFEST_NAME))
             self.assertEqual(m.input_mode(case_id), 'khbs-web-xml-import-tick-reexport' if case_id == PL01 else 'khbs-web-xml-import-reexport')
-            self.assertEqual(c['annexParts'], ('PLuc_01_GiamTNCN_NQ43',) if case_id == PL01 else ())
+            self.assertEqual(c['annexParts'], ('PLuc_01_GiamTNCN_NQ43',) if case_id == PL01 else ('PL_NQ142_GTGT',) if case_id == ANNEX13 else ())
             # No KHBS fragment and no summary step for U5; every other KHBS case keeps both.
             self.assertEqual(c['khbsParts'], ())
             self.assertFalse(m.khbs_summary(case_id))
@@ -61,9 +63,11 @@ class CnkdKhbsWebCases(unittest.TestCase):
             self.assertTrue(m.khbs_summary(case_id))
         # Lần 2 starts from the lần-1 file of the increase case; the three plain cases share one lần đầu.
         self.assertEqual(m.CASES[LAN2]['prior'], m.CASES['01CNKD-khbs-increase-Q3-2026']['web'])
-        self.assertEqual(len({m.CASES[c]['original'] for c in CASES if c != PL01}), 1)
+        self.assertEqual(len({m.CASES[c]['original'] for c in CASES if c not in (PL01, ANNEX13)}), 1)
         self.assertEqual(m.tax_leaf_count(PL01), 295)
-        self.assertEqual({m.tax_leaf_count(c) for c in CASES if c != PL01}, {271})
+        self.assertEqual({m.tax_leaf_count(c) for c in CASES if c not in (PL01, ANNEX13)}, {271})
+        self.assertEqual(m.tax_leaf_count(ANNEX13), 290)
+        self.assertEqual(m.CASES[ANNEX13]['expected']['lines'][-1], ['Thuế GTGT được giảm (PL NQ 204/2025/QH15)', '100000'])
 
     def test_registered_as_observation_cases_without_summary(self):
         for case_id in CASES:
@@ -74,7 +78,7 @@ class CnkdKhbsWebCases(unittest.TestCase):
             self.assertEqual(row['format'], m.manifest_fields(case_id)['format'])
             self.assertEqual(row['unit']['amendmentOrder'], m.CASES[case_id]['soLan'])
             self.assertEqual((row['unit']['menuId'], row['unit']['adapterVersion'], row['unit']['periodType'], row['unit']['periodValue']), ('U5', '3.1.0', 'quarter', '3/2026'))
-            self.assertEqual(row['unit']['annexes'], ['01-4'] if case_id == PL01 else [])
+            self.assertEqual(row['unit']['annexes'], ['01-4'] if case_id == PL01 else ['01-3'] if case_id == ANNEX13 else [])
         self.assertEqual(registry.NTNN_KHBS_NO_SUMMARY_CASES, CASES)
         self.assertIn(PL01, registry.NTNN_KHBS_TICK_CASES)
         self.assertNotIn(PL01, registry.DECLARATION_TICK_CASES)
@@ -114,8 +118,9 @@ class CnkdKhbsDriverWiring(unittest.TestCase):
         body = body[:body.index('\n }\n')]
         self.assertIn('"Validate/01_CNKD_HKD_TT50_310.xsd","c55ba118b03c859ed20f6bcf2cadfde89c2450a9869b00a36e075af917f75aff"', body)
         self.assertNotIn('KHBS_01_CNKD', body.split('return new')[1])
-        self.assertIn('CnkdService,pl01?%d:%d,new string[0],new string[0]' % (m.tax_leaf_count(PL01) + 4, m.tax_leaf_count(CASES[0]) + 4), body)
-        self.assertIn('pl01?new string[]{"PL 01 43/2026/QH16"}:new string[0]', body)
+        self.assertIn('CnkdService,pl01?%d:annex13?%d:%d,new string[0],new string[0]' % (m.tax_leaf_count(PL01) + 4, m.tax_leaf_count(ANNEX13) + 4, m.tax_leaf_count(CASES[0]) + 4), body)
+        self.assertIn('pl01?new string[]{"PL 01 43/2026/QH16"}:annex13?new string[]{annex13Name}:new string[0]', body)
+        self.assertIn('bool annex13=caseId=="01CNKD-annex13-khbs-Q3-2026";const string annex13Name="PL 142/2024/QH15-174/2024/QH15-204/2025/QH15";', body)
         self.assertIn('caseId=="01CNKD-PL01-khbs-Q3-2026"?ImportTick("01CNKD-TT50-310-pl01-three-groups-Q3-2026")', plans)
         for case_id in CASES:
             self.assertIn('case "%s":' % case_id, plans)
