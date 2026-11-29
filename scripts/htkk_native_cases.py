@@ -250,6 +250,11 @@ TRUSTED_ADAPTERS={
  # exists from 5.8.4; the adapter and its case are on 5.8.5 (htkk_web applies the 5.8.5 Header B155/B158/B235/B237). htkk_web
  # gtgt01-tt89-pl018-5pct-m10-2026.
  '01-gtgt-tt89-3.0.9-pl018-5pct':{**_declaration('Z5','3.0.9',{'month':('10/2026',)},['01_9']),'htkkVersion':'5.8.5'},
+ # U9 BCTC năm TT99/2025 3.0.5 (non-gating, HTKK 5.8.5 oracle; Menu.xml U9, BctcTt99Nckt305, StartDate 01/01/2026; sources the
+ # same in 5.8.1 to 5.8.5). KieuKy 26 = SetLayoutToKhaiNamTuNgayDenNgayBCTC, which shows the going-concern choice for '78,58' and
+ # 'U9'; CheckChonPlBctc (0395, 0475) and cmdExport_Click (0478) need KQHĐKD and exactly one LCTT. Menu.xml sheet IDs 01-1..01-3.
+ '99-bctc-3.0.5-lcttgt':{**_declaration('U9','3.0.5',{'year':('2026',)},['01-1','01-3']),'htkkVersion':'5.8.5'},
+ '99-bctc-3.0.5-lctttt':{**_declaration('U9','3.0.5',{'year':('2026',)},['01-1','01-2']),'htkkVersion':'5.8.5'},
  # The xuất khẩu (Menu 01_8 = workbook 01_8_1) and giải thể (Menu 01_10 = workbook 01_8_3) sheets, the same driver and oracle.
  '01-gtgt-tt89-3.0.9-pl018-xk':{**_declaration('Z5','3.0.9',{'month':('10/2026',)},['01_8']),'htkkVersion':'5.8.5'},
  '01-gtgt-tt89-3.0.9-pl018-gt':{**_declaration('Z5','3.0.9',{'month':('10/2026',)},['01_10']),'htkkVersion':'5.8.5'},
