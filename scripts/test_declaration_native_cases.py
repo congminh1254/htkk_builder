@@ -810,7 +810,9 @@ class WorkflowAndProbe(unittest.TestCase):
         # B9: the original import adds every sheet (cmdImportXML_Click → AddFullPLImportXML, run 42231692177).
         self.assertIn('if(HtkkDeclarationCasePlans.ImportAddsAllAnnexes(plan))all=true;', hidden)
         self.assertIn('"~B8~37~33~B9~N7~W1~".IndexOf("~"+plan.MenuId+"~",StringComparison.Ordinal)>=0', plans)
-        self.assertIn('1+(HtkkDeclarationCasePlans.ImportAddsAllAnnexes(declarationPlan)?0:declarationPlan.Annexes.Length)', driver)
+        # The sheet count of a round counts that round's annexes (RoundPlan: none in round 0 of a bổ sung that adds its phụ lục).
+        self.assertIn('1+(HtkkDeclarationCasePlans.ImportAddsAllAnnexes(declarationPlan)?0:HtkkDeclarationCasePlans.RoundPlan(declarationPlan,DeclarationKhbsMode()?declarationKhbsRound:-1).Annexes.Length)', driver)
+        self.assertIn('HtkkDeclarationCasePlan plan=HtkkDeclarationCasePlans.RoundPlan(declarationPlan,DeclarationKhbsMode()?declarationKhbsRound:-1);bool[] found=new bool[plan.Annexes.Length];', driver)
         # A modal original refusal of the period confirmation is reported by catalogue ID only.
         block = driver[driver.index('Form periodMessage;'):driver.index('if(forms.Count!=1){SetStage(HtkkAutomationStage.DeclarationSheetWaiting)')]
         self.assertIn('int periodMessageId=OriginalMessageCatalogueId(periodText);', block)

@@ -33,7 +33,10 @@ PRIOR_OF = {LAN2_INCREASE: INCREASE, LAN2_DECREASE: DECREASE}
 QUARTER, QUARTER_LAN2 = '01GTGT-TT89-khbs-increase-Q4-2026', '01GTGT-TT89-khbs-lan2-increase-Q4-2026'
 OTHER_PROVINCE = '01GTGT-TT89-khbs-other-province-M10-2026'
 NEW = (QUARTER, QUARTER_LAN2, OTHER_PROVINCE)
-ALL = CASES + NEW
+# Not yet run: PL 204/2025/QH15 on both versions (month, quarter) and added by the bổ sung (htkk_web GTGT01_TT89_KHBS_NQ204_*, off).
+NQ204_INCREASE, NQ204_QUARTER, NQ204_ADD = '01GTGT-TT89-khbs-nq204-increase-M10-2026', '01GTGT-TT89-khbs-nq204-Q4-2026', '01GTGT-TT89-khbs-nq204-add-annex-M10-2026'
+NQ204 = (NQ204_INCREASE, NQ204_QUARTER, NQ204_ADD)
+ALL = CASES + NEW + NQ204
 Q4 = ('Q', '4/2026', '01/10/2026', '31/12/2026')
 
 
@@ -98,6 +101,25 @@ class Gtgt01Tt89KhbsWebCases(unittest.TestCase):
         self.assertEqual(m.CASES[OTHER_PROVINCE]['expected']['rows'], m.CASES[INCREASE]['expected']['rows'])
         self.assertNotEqual(m.CASES[OTHER_PROVINCE]['original'], m.CASES[INCREASE]['original'])
         self.assertEqual([m.tax_leaf_count(c) for c in NEW], [330, 304, 304])
+
+    def test_nq204_cases(self):
+        for case_id in NQ204:
+            c, row = m.CASES[case_id], registry.CASES[case_id]
+            self.assertEqual((m.producer(case_id), m.manifest_fields(case_id)['htkkVersion'], m.input_mode(case_id)), ('scripts/generate-htkk-web-gtgt01-tt89-khbs-reference.mjs', '5.8.4', 'khbs-web-xml-import-reexport'))
+            self.assertEqual((c['annexParts'], c['khbsParts'], c['soLan'], c['prior']), (('PL_NQ142_GTGT',), ('PL01_KHBS', 'PL01_1_KHBS'), 1, None))
+            self.assertEqual(m.validate_manifest(manifest(case_id, m))['caseId'], case_id)
+            self.assertEqual(set(c['expected']), {'rows', 'annexRows', 'subitems', 'tongCong7', 'tongCong8', 'ct10', 'ct3a_1', 'ct3a_2', 'ct3b'})
+            self.assertIs(row['releaseGate'], False)
+            self.assertEqual(row['adapterId'], '01-gtgt-tt89-3.0.9-khbs-nq204-add' if case_id == NQ204_ADD else '01-gtgt-tt89-3.0.9-khbs-nq204')
+            self.assertEqual(row['unit']['annexes'], ['01_11'])
+            self.assertEqual((registry.htkk_version(case_id), registry.driver(case_id)), ('5.8.4', 'declaration-amendment-khbs-inspect'))
+        # Both versions carry PL 204, except the lần đầu of the add case; the add case writes all five PL 204 rows.
+        self.assertNotIn('originalAnnexParts', m.CASES[NQ204_INCREASE])
+        self.assertEqual(m.CASES[NQ204_ADD]['originalAnnexParts'], ())
+        self.assertEqual(m.CASES[NQ204_INCREASE]['expected']['annexRows'], ['(3)', '(6)', '[09]'])
+        self.assertEqual(m.CASES[NQ204_ADD]['expected']['annexRows'], ['(3)', '(4)', '(3)', '(6)', '[09]'])
+        self.assertEqual(m.period_of(m.CASES[NQ204_QUARTER]), Q4)
+        self.assertEqual([m.tax_leaf_count(c) for c in NQ204], [363, 363, 345])
 
     def test_another_oracle_in_the_manifest_is_refused(self):
         value = manifest(INCREASE, m)
@@ -175,7 +197,10 @@ class Gtgt01Tt89KhbsNativeRetention(unittest.TestCase):
                      'Thuế giá trị gia tăng còn phải nộp trong kỳ ([40]=[40a]-[40b])',
                      'Thuế giá trị gia tăng hàng sản xuất, kinh doanh trong nước (gồm cả dịch vụ trong lĩnh vực dầu khí)'):
             self.assertIn(text, extra)
-        self.assertEqual(len([t for t in z5.CATALOGUE_TEXTS if re.fullmatch(r'\[[0-9]{2}[ab]?\]', t)]), 30)
+        # The 30 main-sheet codes and [09] of PL 204/2025/QH15.
+        self.assertEqual(len([t for t in z5.CATALOGUE_TEXTS if re.fullmatch(r'\[[0-9]{2}[ab]?\]', t)]), 31)
+        for text in ('PL 142/2024/QH15-174/2024/QH15-204/2025/QH15', '002609', '(3)', '(4)', '(6)', 'Tổng cộng thuế GTGT của hàng hóa, dịch vụ bán ra được giảm'):
+            self.assertIn(text, extra)
         self.assertNotIn('0026', m.catalogue_texts('05KK-khbs-increase-Q3-2026', [], frozenset()))
 
 
@@ -204,7 +229,12 @@ class Gtgt01Tt89KhbsDriverWiring(unittest.TestCase):
         for pin in ('"InterfaceTemplates/excel/01_GTGT_TT89_309.xls","5370eb12c05cc2770e85ccc1bee7e6a7dc6138065f4c0fc4e0a418d3d9ee4585"', '"InterfaceTemplates/xml/01_GTGT_TT89_309.xml","ba96834481a4b5b8a1c803572d10fafb669538402ed06f80a504c3212488638a"'):
             self.assertIn(pin, first)
             self.assertIn(pin, body)
-        self.assertIn('new string[0],new string[]{"01|Tờ khai"},', body)
+        self.assertIn('nq204?new string[]{"PL 204/2025/QH15"}:new string[0],nq204?new string[]{"01|Tờ khai","01_10|PL 204/2025/QH15"}:new string[]{"01|Tờ khai"},', body)
+        self.assertIn('bool nq204=caseId.StartsWith("01GTGT-TT89-khbs-nq204-",StringComparison.Ordinal);', body)
+        self.assertIn('if(nq204)leaves=caseId=="%s"?%d:%d;' % (NQ204_ADD, m.tax_leaf_count(NQ204_ADD) + 4, m.tax_leaf_count(NQ204_INCREASE) + 4), body)
+        self.assertEqual(m.tax_leaf_count(NQ204_QUARTER), m.tax_leaf_count(NQ204_INCREASE))
+        # Round 0 of the add case opens without the annex (RoundPlan), every bổ sung round with it.
+        self.assertRegex(plans, r'KhbsAnnexAddedCaseIds=new string\[\]\{[^}]*"%s"' % NQ204_ADD)
         for case_id in ALL:
             self.assertIn('case "%s":' % case_id, plans)
 
