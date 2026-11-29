@@ -98,6 +98,8 @@ def khbs_fixture(case):
 def case_manifest(body,case,producer_sha='c'*64):
  """Exact manifest shape of the registered producer for one fixed case."""
  if w.declaration.is_case(case):return dfx.declaration_manifest(body,case,producer_sha)
+ if w.refusal.is_case(case):
+  value=manifest(body);value.update(format=w.CASES[case],caseId=case,producerSha256=producer_sha,htkkVersion=w.case_registry.htkk_version(case),**w.refusal.manifest_fields(case));return value
  value=manifest(body);value.update(format=w.CASES[case],caseId=case,producerSha256=producer_sha)
  if w.ntnn.is_case(case):
   c=w.ntnn.case(case);value.update(w.ntnn.manifest_fields(case),originalBytes=c['original'][0],originalXmlSha256=c['original'][1])
@@ -115,6 +117,8 @@ def case_manifest(body,case,producer_sha='c'*64):
  return value
 def sale_fixture(case="01GTGT-sale10-M10-2026"):
  if w.declaration.is_case(case):return dfx.declaration_fixture(case)
+ # An expected-refusal case: the exact app refusal record of its period (htkk_period_refusal_cases.expected_record).
+ if w.refusal.is_case(case):return w.refusal.expected_record(case)
  if w.ntnn.is_case(case):return ntnn_fx.synthetic(w.ntnn,case,'web')
  if w.annex12.is_case(case):return annex_fixture(case)
  if w.annex10.is_case(case):return annex10_fixture(case)

@@ -220,6 +220,7 @@ function New-HtkkNativeResultDefaults {
   declarationServiceIdentityMatched=$false
   declarationCreationDateValid=$false
   declarationTreeMatched=$false
+  declarationPeriodRefusalTextMatched=$false
   declarationPeriodRejectedMessageId=0
   declarationPeriodInfoMessageId=0
   declarationAnnexSelectedCount=0

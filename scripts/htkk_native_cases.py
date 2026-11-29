@@ -47,7 +47,13 @@ ENTRY_MODE='original-entry-export'
 # The original import, then fixed original edits and checkbox ticks for grid-only inputs the XML cannot carry
 # (HtkkDeclarationCasePlans.ImportTick), then the original export. Used by U5 3.1.0 (NQ 43 reduction tick AJ).
 IMPORT_TICK_MODE='web-xml-import-tick-reexport'
+# Expected-refusal cases (htkk_period_refusal_cases.py): the profile, menu and period dialog as usual, then the original Đồng ý must
+# be refused by one modal message with the reviewed catalogue id and exact text before any sheet opens. No import, no export, no
+# retained output. The web input is the app's own refusal record of the same period (period-refusal.xml), not a declaration.
+REFUSAL_MODE='period-refusal-observe'
+REFUSAL_PRODUCER='scripts/generate-htkk-period-refusal-reference.mjs'
 def _declaration(menu,version,periods,annexes,mode=IMPORT_MODE):return {'producer':DECLARATION_PRODUCER,'privacyValidator':'declaration-v1','annexes':annexes,'driver':DECLARATION_DRIVER,'menuId':menu,'xmlVersion':version,'periods':periods,'mode':mode}
+def _refusal(menu,version,periods,annexes):return {**_declaration(menu,version,periods,annexes,REFUSAL_MODE),'producer':REFUSAL_PRODUCER,'privacyValidator':'period-refusal-v1','htkkVersion':'5.8.5'}
 TRUSTED_ADAPTERS={
  '01-gtgt-2.8.3':{'producer':'scripts/generate-htkk-web-reference.mjs','privacyValidator':'gtgt-v1','annexes':[],**_d1},
  '01-gtgt-2.8.3-annex12':{'producer':'scripts/generate-htkk-web-annex12-reference.mjs','privacyValidator':'gtgt-annex12-v1','annexes':['01-2/GTGT'],**_d1},
@@ -79,11 +85,14 @@ TRUSTED_ADAPTERS={
  '01-gtgt-2.8.3-khbs-lan2':{'producer':'scripts/generate-htkk-web-khbs-reference.mjs','privacyValidator':'gtgt-khbs-v1','annexes':[],**_d1,'driver':KHBS_DRIVER,'amendmentOrder':2,'periods':{'month':('10/2026',),'quarter':('3/2026',)}},
  # Declaration families behind htkk_web DeclarationEngine (03/TNDN, BCTC, TNCN, 01/CNKD).
  # One reviewed menu, XML version, period and annex set per adapter; Menu.xml 5.8.1 pins.
- '03-tndn-2.9.4':_declaration('N8','2.9.4',{'year':('2025',)},['03-1A']),
+ # Năm 2026 (quyết toán 2026; HTKK 5.8.5 cases): CheckPeriod refuses a year only after DateTime.Today.Year (0063) and
+ # CheckTuNgayDenNgay a từ ngày after today (0401), so 01/01/2026–31/12/2026 opens from 2026-01-01 (no notBefore).
+ '03-tndn-2.9.4':_declaration('N8','2.9.4',{'year':('2025','2026')},['03-1A']),
  # A2 requires BCKQHĐKD and BCĐTK (HTKK CheckChonPlBctc/Validate_0 0485): 01-1 + 01-4.
- '133-b01a-dnn-2.3.2':_declaration('A2','2.3.2',{'year':('2025',)},['01-1','01-4']),
+ '133-b01a-dnn-2.3.2':_declaration('A2','2.3.2',{'year':('2025','2026')},['01-1','01-4']),
  # 78 requires exactly one LCTT at export (HTKK cmdExport_Click 0478): KQHĐSXKD + LCTTGT.
- '200-bctc-2.2.6':_declaration('78','2.2.6',{'year':('2025',)},['01-1','01-3']),
+ # Năm 2026 too: Menu.xml 78 EndDate 31/12/2026 (GeneralFunctions.CheckToKhaiHetHieuLuc, đến ngày after EndDate refused) keeps it.
+ '200-bctc-2.2.6':_declaration('78','2.2.6',{'year':('2025','2026')},['01-1','01-3']),
  # L7 monthly first declarations are refused from 4/2026 (HTKK 0682): quarter only.
  '05-kk-tncn-2.9.3':_declaration('L7','2.9.3',{'quarter':('3/2026',)},[]),
  # Z8 05/KK-TNCN TT89 3.0.9 exists only in HTKK 5.8.2 (Menu.xml 5.8.2 Z8, TncnKk05TT89Nckt309, StartDate 01/10/2026):
@@ -95,7 +104,10 @@ TRUSTED_ADAPTERS={
  # export): mode IMPORT_TICK_MODE with combo edits (HtkkDeclarationCasePlans.ImportTick) chooses it and then CQT quản lý.
  '05-kk-tncn-2.9.3-pbt':{**_declaration('L7','2.9.3',{'quarter':('3/2026',)},['01-1'],IMPORT_TICK_MODE),'htkkVersion':'5.8.2'},
  '05-kk-tncn-tt89-3.0.9-pbt':{**_declaration('Z8','3.0.9',{'quarter':('4/2026',)},['01-1'],IMPORT_TICK_MODE),'htkkVersion':'5.8.2'},
- '05-qtt-tncn-2.9.3':_declaration('B9','2.9.3',{'year':('2025',)},['05-1','05-3']),
+ # Năm 2026 (05QTT-two-employees-Y2026, HTKK 5.8.5, notBefore 2026-12-01: CheckTuThangDenThang 0471). Typing the year runs
+ # UpdatePeriodByVerSion; BindDataToPhuLucSpread ticks and locks B9's three annex rows and the panel is hidden again for B9, so the
+ # hidden-layout plan holds (unlike B8, whose one-row list throws there and stays visible).
+ '05-qtt-tncn-2.9.3':_declaration('B9','2.9.3',{'year':('2025','2026')},['05-1','05-3']),
  '01-cnkd-hkd-2.9.8':_declaration('U5','2.9.8',{'quarter':('3/2026',)},[]),
  # U5 3.1.0 exists only in HTKK 5.8.2 (Menu.xml VersionXML 3.1.0, CnkdHkd01TT50Nckt310): the adapter is pinned to that
  # oracle; the period dialog ticks sheet 01-4 "PL 01 43/2026/QH16" (NQ 43/2026/QH16, kỳ quý only: LoadPhuLucSpread).
@@ -244,6 +256,13 @@ TRUSTED_ADAPTERS={
  # With PL 01-2/GTGT (Menu sheet 01_2, XML PLuc/PLuc_01_2_GTGT, ticked in the period dialog): the routines of the sheet are the same
  # in HTKK 5.8.4 and 5.8.5; the case runs on 5.8.5. htkk_web gtgt01-tt89-pl012-m10-2026.
  '01-gtgt-tt89-3.0.9-pl012':{**_declaration('Z5','3.0.9',{'month':('10/2026',)},['01_2']),'htkkVersion':'5.8.5'},
+ # Expected refusals on HTKK 5.8.5 (REFUSAL_MODE, htkk_period_refusal_cases.py). D1 01/GTGT TT80 (KieuKy 19, NopTheoTinhCQT 3: the
+ # period dialog's place and activity as Z5's) after its Menu.xml EndDate 31/12/2026: tháng 01/2027 and quý 1/2027, refused by
+ # GeneralFunctions.CheckToKhaiHetHieuLuc before CheckPeriod (so before 0044). C9 to 07/10/2026 (0719) and Y1 to 06/10/2026
+ # (0718), refused by frmHTKKPeriod.CheckHLToKhaiTT80; their annexes are ticked as in the accepted cases of the same menus.
+ '01-gtgt-2.8.3-period-refusal':_refusal('D1','2.8.3',{'month':('01/2027',),'quarter':('1/2027',)},[]),
+ '02-ntnn-tt80-2.5.1-period-refusal':_refusal('C9','2.5.1',{'range':('01/01/2026-07/10/2026',)},['01-1','01-2']),
+ '04-ntnn-tt89-3.0.9-period-refusal':_refusal('Y1','3.0.9',{'range':('01/07/2026-06/10/2026',)},['01-1']),
 }
 ADAPTERS={a['adapterId']:a for a in REGISTRY['adapters']}
 check(len(ADAPTERS)==len(REGISTRY['adapters']) and set(ADAPTERS)<=set(TRUSTED_ADAPTERS))
@@ -326,6 +345,12 @@ NTNN_KHBS_NO_SUMMARY_CASES=tuple(id for id in NTNN_KHBS_CASES if TRUSTED_ADAPTER
 # Declaration-family cases use their own input/output file names, privacy allowlist and driver.
 DECLARATION_CASES=tuple(id for id,c in CASES.items() if ADAPTERS[c['adapterId']]['driver']==DECLARATION_DRIVER)
 check(all(not CASES[id]['releaseGate'] for id in DECLARATION_CASES))
+# Expected-refusal cases of the same driver (REFUSAL_MODE): their own producer, record file and pass rule; never a release gate,
+# never an import or an export, nothing retained.
+_refusal_spec=importlib.util.spec_from_file_location('trusted_period_refusal_cases',ROOT/'htkk_period_refusal_cases.py');refusal=importlib.util.module_from_spec(_refusal_spec);_refusal_spec.loader.exec_module(refusal)
+DECLARATION_REFUSAL_CASES=tuple(id for id in DECLARATION_CASES if TRUSTED_ADAPTERS[CASES[id]['adapterId']]['mode']==REFUSAL_MODE)
+check(set(DECLARATION_REFUSAL_CASES)==set(refusal.CASES) and all(CASES[id]['producerCase']==refusal.CASES[id]['producerCase'] and CASES[id]['unit']['menuId']==refusal.CASES[id]['menuId'] and case_version(CASES[id])==TRUSTED_ADAPTERS[CASES[id]['adapterId']]['htkkVersion'] for id in DECLARATION_REFUSAL_CASES))
+def is_refusal(case):return case in DECLARATION_REFUSAL_CASES
 # Declaration cases typed into the original grid; never a release gate.
 DECLARATION_ENTRY_CASES=tuple(id for id in DECLARATION_CASES if TRUSTED_ADAPTERS[CASES[id]['adapterId']]['mode']==ENTRY_MODE)
 # Declaration cases imported and then completed by fixed original edits/ticks; never a release gate.
@@ -336,7 +361,8 @@ GEOGRAPHY_CASES=tuple(id for id,c in CASES.items() if not geography.is_default(c
 GEOGRAPHY_KHBS_ADAPTERS=('01-gtgt-tt89-3.0.9-khbs',)
 check(all((id in DECLARATION_CASES and TRUSTED_ADAPTERS[CASES[id]['adapterId']]['mode']==IMPORT_MODE or id in NTNN_KHBS_CASES and CASES[id]['adapterId'] in GEOGRAPHY_KHBS_ADAPTERS) and not CASES[id]['releaseGate'] for id in GEOGRAPHY_CASES))
 check(all(geography.FIELDS[0] not in c and geography.FIELDS[1] not in c for id,c in CASES.items() if id not in GEOGRAPHY_CASES))
-check(set(t['mode'] for t in TRUSTED_ADAPTERS.values() if 'mode' in t)<={IMPORT_MODE,ENTRY_MODE,IMPORT_TICK_MODE})
+check(set(t['mode'] for t in TRUSTED_ADAPTERS.values() if 'mode' in t)<={IMPORT_MODE,ENTRY_MODE,IMPORT_TICK_MODE,REFUSAL_MODE})
+check(all((t['mode']==REFUSAL_MODE)==(t['producer']==REFUSAL_PRODUCER) for t in TRUSTED_ADAPTERS.values() if 'mode' in t))
 def input_mode(case):check(case in DECLARATION_CASES);return TRUSTED_ADAPTERS[CASES[case]['adapterId']]['mode']
 DRIVERS=tuple(sorted({a['driver'] for a in ADAPTERS.values()}))
 def driver(case):check(case in CASES);return ADAPTERS[CASES[case]['adapterId']]['driver']

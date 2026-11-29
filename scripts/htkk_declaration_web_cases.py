@@ -358,6 +358,16 @@ CASES = {
                                              ['TK khấu trừ thuế thu nhập cá nhân Mẫu 05/KK-TNCN (TT80/2021)', TEMPLATE_TT80, ADDRESS] + PBT_TEXTS),
     '05KK-TT89-PBT-two-provinces-Q4-2026': _case('tncn05kk-tt89-pbt-two-provinces-q4-2026', 'Z8', '2036', '3.0.9', 'Validate/05_KK_TNCN_TT89_309.xsd', ('Q', '4/2026', '01/10/2026', '31/12/2026'), None, '2026-10-27', '2026-10-27', 117, ['PLuc_05_1_PBT_KK_TNCN'], WORKBOOK_SERVICE,
                                                   ['TK khấu trừ thuế thu nhập cá nhân Mẫu 05/KK-TNCN (TT89/2026)', TEMPLATE_TT89, ADDRESS] + PBT_TEXTS),
+    # Quyết toán năm 2026 (HTKK 5.8.5 oracle, non-gating; plan htkk-workbook-native-cases-y2026.json): the năm 2025 designs with
+    # the period 01/01/2026–31/12/2026, signed and created on 27/11/2026. Same forms, XML versions, classes and texts.
+    '03TNDN-profit20-Y2026': _case('tndn03-profit20-y2026', 'N8', '892', '2.9.4', 'Validate/03_TNDN_TT80_294.xsd', ('Y', '2026', '01/01/2026', '31/12/2026'), None, '2026-11-27', '2026-11-27', 147, ['PLuc_03_1A_TNDN'], WORKBOOK_SERVICE,
+                                   ['TỜ KHAI QUYẾT TOÁN THUẾ THU NHẬP DOANH NGHIỆP (Mẫu số 03/TNDN)', TEMPLATE_TT80, '+ Thu nhập tính thuế áp dụng thuế suất 20%', 'QT định kỳ', 'C10', 'C10 - Sản xuất, chế biến thực phẩm']),
+    '03TNDN-rate15-Y2026': _case('tndn03-rate15-y2026', 'N8', '892', '2.9.4', 'Validate/03_TNDN_TT80_294.xsd', ('Y', '2026', '01/01/2026', '31/12/2026'), None, '2026-11-27', '2026-11-27', 147, ['PLuc_03_1A_TNDN'], WORKBOOK_SERVICE,
+                                 ['TỜ KHAI QUYẾT TOÁN THUẾ THU NHẬP DOANH NGHIỆP (Mẫu số 03/TNDN)', TEMPLATE_TT80, '+ Thu nhập tính thuế áp dụng thuế suất 15%', 'QT định kỳ', 'C10', 'C10 - Sản xuất, chế biến thực phẩm']),
+    'BCTC133-B01a-basic-Y2026': _case('bctc133-basic-y2026', 'A2', '683', '2.3.2', 'Validate/133_B01A_DNN_BCTC_232.xsd', ('Y', '2026', '01/01/2026', '31/12/2026'), None, '2026-11-27', '2026-11-27', 975, ['PL_KQHDSXKD', 'PL_CDTK'], WORKBOOK_SERVICE,
+                                      ['Bộ báo cáo tài chính (B01a - DNN)(TT133/2016/TT-BTC)', '(Ban hành theo Thông tư số 133/2016/TT-BTC ngày 26/8/2016 của Bộ Tài chính)']),
+    'BCTC200-LT-basic-Y2026': _case('bctc200-lt-basic-y2026', '78', '402', '2.2.6', 'Validate/200_01_CDKT_226.xsd', ('Y', '2026', '01/01/2026', '31/12/2026'), None, '2026-11-27', '2026-11-27', 570, ['PL_KQHDSXKD', 'PL_LCTTGT'], WORKBOOK_SERVICE,
+                                    ['Báo cáo tài chính (TT200/2014/TT-BTC)', '(Ban hành theo Thông tư số 200/2014/TT-BTC Ngày 22/12/2014 của Bộ Tài chính)', 'Người lập giả lập', 'Kế toán giả lập']),
     # KieuKy 12 (B9/B8): frmHTKKPeriod_Load → SetLayoutToKhaiNamTuThangDenThang hides pnTuNgay/pnDenNgay,
     # so GetPeriodInfo gives TTinChung kyKKhaiTuNgay = kyKKhaiDenNgay = '' and WinDoWorkImportFormXml
     # refuses a file with any other value (0437, releases 224/225). The months come from the driver plan.
@@ -365,6 +375,16 @@ CASES = {
                                        # Two 05-3 rows: FinishImportXML recomputes 05-1 [16]/BF only for more than one
                                        # 05-3 row; with one row Validate_1 E_52 refused 05-1!W24 (release 231, run 42316192917).
                                        ['TỜ KHAI QUYẾT TOÁN THUẾ THU NHẬP CÁ NHÂN (Mẫu số 05/QTT-TNCN)', TEMPLATE_TT80, ADDRESS, 'NGUOI LAO DONG A', 'NGUOI LAO DONG B', 'NGUOI PHU THUOC A', 'NGUOI PHU THUOC B', 'Con', 'Thẻ CCCD/Số định danh cá nhân', 'QT định kỳ']),
+    # B9 năm 2026 (HTKK 5.8.5 oracle, non-gating): the 2026 branch of 05_QTT_TNCN_TT80_293 (05-1!AY5 15.500.000, 6.200.000 per
+    # dependant month, BM24 5 bậc); dòng A has a 12-digit MST (from 2026 a resident's MST is the identification number, E_13).
+    # Ngày lập 01/12/2026: CheckTuThangDenThang refuses đến tháng 12/2026 before that day (0471); the registry defers it (notBefore).
+    '05QTT-two-employees-Y2026': _case('tncn05qtt-two-employees-y2026', 'B9', '953', '2.9.3', 'Validate/05_QTT_TNCN_TT80_293.xsd', ('Y', '2026', '', ''), None, '2026-10-27', '2026-12-01', 162, ['PLuc_05_1_BK_QTT', 'PLuc_05_3_BK_QTT'], WORKBOOK_SERVICE,
+                                       ['TỜ KHAI QUYẾT TOÁN THUẾ THU NHẬP CÁ NHÂN (Mẫu số 05/QTT-TNCN)', TEMPLATE_TT80, ADDRESS, 'NGUOI LAO DONG A', 'NGUOI LAO DONG B', 'NGUOI PHU THUOC A', 'NGUOI PHU THUOC B', 'Con', 'Thẻ CCCD/Số định danh cá nhân', 'QT định kỳ']),
+    # B9 quyết toán đến tháng 06/2026, trường hợp 05 "Giải thể, phá sản" (HTKK 5.8.5 oracle, non-gating): DM_TruongHopQuyetToan.xml
+    # B9 05 DongDenThang 0, so the period dialog leaves đến tháng open (CheckDongDenThangTheoQuyetToan); 05-1!AX5 = 6. Its months are
+    # pinned in QTT05_MONTHS. Ngày lập 27/11/2026: CheckTuThangDenThang takes đến tháng 06/2026 from 01/06/2026 (no notBefore).
+    '05QTT-dissolution-M06-2026': _case('tncn05qtt-dissolution-m06-2026', 'B9', '953', '2.9.3', 'Validate/05_QTT_TNCN_TT80_293.xsd', ('Y', '2026', '', ''), None, '2026-10-27', '2026-11-27', 162, ['PLuc_05_1_BK_QTT', 'PLuc_05_3_BK_QTT'], WORKBOOK_SERVICE,
+                                        ['TỜ KHAI QUYẾT TOÁN THUẾ THU NHẬP CÁ NHÂN (Mẫu số 05/QTT-TNCN)', TEMPLATE_TT80, ADDRESS, 'NGUOI LAO DONG A', 'NGUOI LAO DONG B', 'NGUOI PHU THUOC A', 'NGUOI PHU THUOC B', 'Con', 'Thẻ CCCD/Số định danh cá nhân', 'Giải thể, phá sản']),
     # B8 02/QTT-TNCN (non-gating): the descriptor design case with two dependants (annex 02-1).
     '02QTT-dependants-Y2025': _case('tncn02qtt-dependants-y2025', 'B8', '952', '2.7.3', 'Validate/02_QTT_TNCN_TT80_273.xsd', ('Y', '2025', '', ''), None, '2026-10-27', '2026-10-27', 130, ['PLuc_02_1_BK_QTT_TNCN'], WORKBOOK_SERVICE,
                                     ['TỜ KHAI QUYẾT TOÁN THUẾ THU NHẬP CÁ NHÂN (Mẫu 02/QTT-TNCN)', TEMPLATE_TT80, ADDRESS, 'Quyết toán theo năm dương lịch', 'NGUOI PHU THUOC A', 'NGUOI PHU THUOC B',
@@ -613,11 +633,11 @@ CASES = {
     '01TCKT-310-pl-nq43-hop-tac-kd-Q4-2026': _case('tckt01-310-pl-nq43-hop-tac-kd-q4-2026', 'Y7', '2007', '3.1.0', TCKT_310_SCHEMA, ('Q', '4/2026', '01/10/2026', '31/12/2026'), None, '2026-10-27', '2026-10-27', 90, ['PLuc_HKD_CNKD', 'PLuc_giamthue_NQ43'], WORKBOOK_SERVICE,
                                                    [TCKT_NAME, TEMPLATE_TT89, ADDRESS, 'CA NHAN HOP TAC A - GIẢ LẬP', 'CA NHAN HOP TAC B - GIẢ LẬP', 'CA NHAN HOP TAC C - GIẢ LẬP', 'Hoạt động kinh doanh khác', 'Hoạt động cho thuê tài sản trừ bất động sản', 'Hoạt động cung cấp sản phẩm nội dung thông tin số về giải trí, trò chơi điện tử, phim số, ảnh số, nhạc số, quảng cáo số']),
 }
-_workbook_expected = {c['caseId']: c['expected'] for c in workbook_design.PLAN['cases'] + workbook_design.PLAN_582['cases']}
+_workbook_expected = {c['caseId']: c['expected'] for c in workbook_design.PLAN['cases'] + workbook_design.PLAN_582['cases'] + workbook_design.PLAN_Y2026['cases']}
 _descriptor_expected = {c['caseId']: (c['expectedLeaves'], c.get('expectedRows', {})) for c in descriptor_design.DESIGN['cases']}
 # Leaves the ORIGINAL export fills with the export day (HtkkDeclarationCasePlans.ExportDatePaths):
 # A2 has no control bound to TKhaiThue/ngayKy, so TTinChung.ngayKy keeps DateTime.Now.
-EXPORT_DATES = {'BCTC133-B01a-basic-Y2025': (TK + 'ngayKy',)}
+EXPORT_DATES = {'BCTC133-B01a-basic-Y2025': (TK + 'ngayKy',), 'BCTC133-B01a-basic-Y2026': (TK + 'ngayKy',)}
 # Y7 (01/TCKT TT89, 3.0.9 and 3.1.0) likewise: HTKK 5.8.1 and 5.8.2 wrote the export day into TKhaiThue/ngayKy in all seven
 # cases (runs of release web d2acec02c, builder c0ab30e: the only differing leaf, tree mask 2, every tax leaf equal).
 EXPORT_DATES.update({_id: (TK + 'ngayKy',) for _id in ('01TCKT-hop-tac-kd-two-individuals-Q4-2026', '01TCKT-bds-three-lessors-M10-2026', '01TCKT-bds-occurrence-D15-10-2026', '01TCKT-310-hop-tac-kd-two-individuals-Q4-2026', '01TCKT-310-bds-three-lessors-M10-2026', '01TCKT-310-bds-occurrence-D15-10-2026', '01TCKT-310-pl-nq43-hop-tac-kd-Q4-2026')})
@@ -631,7 +651,7 @@ for _id, _c in CASES.items():
 
 # Cases whose web manifest names the HTKK oracle ('htkkVersion', htkk_web generate-htkk-declaration-reference.mjs writes
 # it only for a case whose spec carries it). The value must equal the registry case htkkVersion (fetch validate_manifest).
-MANIFEST_HTKK_VERSION_CASES = frozenset({'01GTGT-TT89-full-M10-2026', '01GTGT-TT89-pl012-M10-2026', '01GTGT-TT89-pl018-xk-M10-2026', '01GTGT-TT89-pl018-gt-M10-2026', '01GTGT-TT89-pl018-5pct-M10-2026', '01GTGT-TT89-other-province-M10-2026', '01GTGT-TT89-nq204-M10-2026', '01GTGT-TT89-pl016-cssx-M10-2026', '01GTGT-TT89-pl016-cssx-ratio-M10-2026', '01GTGT-TT89-pl016-dtvt-M10-2026', '01GTGT-TT89-nq204-M12-2026', '05KK-TT89-withheld-Q4-2026', '03TNDN-rate15-Y2025', '03TNDN-rate17-Y2025', '05KK-PBT-two-provinces-Q3-2026', '05KK-TT89-PBT-two-provinces-Q4-2026', '02QTT-refund-transfer-Y2025', '02QTT-dependants-Y2026', '02QTT-refund-transfer-Y2026', '01TTS-individual-one-contract-Y2025', '01TTS-individual-two-contracts-Y2025', '01TTS-organization-two-individuals-Q3-2026', '01TTS-organization-monthly-M10-2026', '04GTGT-TT80-one-group-M09-2026', '04GTGT-TT80-quarter-Q3-2026', '04GTGT-TT80-four-groups-rounding-M08-2026', '04GTGT-TT80-reduction-annex-Q2-2026', '04GTGT-TT89-one-group-M10-2026', '04GTGT-TT89-quarter-Q4-2026', '04GTGT-TT89-four-groups-rounding-M10-2026', '04GTGT-TT89-reduction-annex-M10-2026', '01GTGT-TT89-zero-M10-2026', '01GTGT-TT89-sale10-M10-2026', '01GTGT-TT89-quarter-Q4-2026', '01GTGT-TT89-no-activity-M11-2026', '01GTGT-TT89-full-M12-2026', '02NTNN-TT89-two-annexes-to-07-10-2026', '04NTNN-TT89-one-subcontractor-to-07-10-2026', '01NTNN-NCCNN-entry-part-II1-M10-2026', '01NTNN-NCCNN-entry-part-II2-M10-2026', '01NTNN-NCCNN-entry-future-contract-M10-2026', '02NTNN-TT80-two-annexes-to-06-10-2026', '04NTNN-TT80-one-subcontractor-to-06-10-2026', '02NTNN-TT89-two-annexes-from-01-06-2026', '04NTNN-TT89-one-subcontractor-from-01-06-2026', '01TCKT-310-hop-tac-kd-two-individuals-Q4-2026', '01TCKT-310-bds-three-lessors-M10-2026', '01TCKT-310-bds-occurrence-D15-10-2026', '01TCKT-310-pl-nq43-hop-tac-kd-Q4-2026'})
+MANIFEST_HTKK_VERSION_CASES = frozenset({'05QTT-dissolution-M06-2026', '03TNDN-profit20-Y2026', '03TNDN-rate15-Y2026', 'BCTC133-B01a-basic-Y2026', 'BCTC200-LT-basic-Y2026', '05QTT-two-employees-Y2026', '01GTGT-TT89-full-M10-2026', '01GTGT-TT89-pl012-M10-2026', '01GTGT-TT89-pl018-xk-M10-2026', '01GTGT-TT89-pl018-gt-M10-2026', '01GTGT-TT89-pl018-5pct-M10-2026', '01GTGT-TT89-other-province-M10-2026', '01GTGT-TT89-nq204-M10-2026', '01GTGT-TT89-pl016-cssx-M10-2026', '01GTGT-TT89-pl016-cssx-ratio-M10-2026', '01GTGT-TT89-pl016-dtvt-M10-2026', '01GTGT-TT89-nq204-M12-2026', '05KK-TT89-withheld-Q4-2026', '03TNDN-rate15-Y2025', '03TNDN-rate17-Y2025', '05KK-PBT-two-provinces-Q3-2026', '05KK-TT89-PBT-two-provinces-Q4-2026', '02QTT-refund-transfer-Y2025', '02QTT-dependants-Y2026', '02QTT-refund-transfer-Y2026', '01TTS-individual-one-contract-Y2025', '01TTS-individual-two-contracts-Y2025', '01TTS-organization-two-individuals-Q3-2026', '01TTS-organization-monthly-M10-2026', '04GTGT-TT80-one-group-M09-2026', '04GTGT-TT80-quarter-Q3-2026', '04GTGT-TT80-four-groups-rounding-M08-2026', '04GTGT-TT80-reduction-annex-Q2-2026', '04GTGT-TT89-one-group-M10-2026', '04GTGT-TT89-quarter-Q4-2026', '04GTGT-TT89-four-groups-rounding-M10-2026', '04GTGT-TT89-reduction-annex-M10-2026', '01GTGT-TT89-zero-M10-2026', '01GTGT-TT89-sale10-M10-2026', '01GTGT-TT89-quarter-Q4-2026', '01GTGT-TT89-no-activity-M11-2026', '01GTGT-TT89-full-M12-2026', '02NTNN-TT89-two-annexes-to-07-10-2026', '04NTNN-TT89-one-subcontractor-to-07-10-2026', '01NTNN-NCCNN-entry-part-II1-M10-2026', '01NTNN-NCCNN-entry-part-II2-M10-2026', '01NTNN-NCCNN-entry-future-contract-M10-2026', '02NTNN-TT80-two-annexes-to-06-10-2026', '04NTNN-TT80-one-subcontractor-to-06-10-2026', '02NTNN-TT89-two-annexes-from-01-06-2026', '04NTNN-TT89-one-subcontractor-from-01-06-2026', '01TCKT-310-hop-tac-kd-two-individuals-Q4-2026', '01TCKT-310-bds-three-lessors-M10-2026', '01TCKT-310-bds-occurrence-D15-10-2026', '01TCKT-310-pl-nq43-hop-tac-kd-Q4-2026'})
 
 
 def is_case(case_id):
@@ -740,7 +760,14 @@ def _texts(items, allowed, case_id=None):
             reject('PRIVACY', _where(items, path, value, allowed, CHECK_KEYS.get(case_id)))
 
 
+# KieuKy 12 cases whose từ tháng / đến tháng are not the whole year (TTinChung kyKKhaiTuThang / kyKKhaiDenThang).
+QTT05_MONTHS = {'05QTT-dissolution-M06-2026': ('01/2026', '06/2026')}
+
+
 def _common(items, spec, created):
+    for name, expected in zip(('kyKKhaiTuThang', 'kyKKhaiDenThang'), QTT05_MONTHS.get(spec.get('caseId'), ())):
+        if _one(items, TK + 'KyKKhaiThue/' + name) != expected:
+            reject('PERIOD', _where(items, TK + 'KyKKhaiThue/' + name, _one(items, TK + 'KyKKhaiThue/' + name)))
     for name, expected in (('maTKhai', spec['maTKhai']), ('pbanTKhaiXML', spec['xmlVersion']), ('loaiTKhai', 'C'), ('soLan', '0')):
         if _one(items, TK + name) != expected:
             reject('IDENTITY', _where(items, TK + name, _one(items, TK + name)))

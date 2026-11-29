@@ -1,0 +1,193 @@
+{
+  "format": "htkk-workbook-native-case-plan-v1",
+  "htkkVersion": "5.8.5",
+  "nativeQualified": false,
+  "filingEnabled": false,
+  "driverImplemented": false,
+  "scope": "Synthetic web→HTKK cases for quyết toán năm 2026 (kỳ tính thuế / năm tài chính 01/01/2026–31/12/2026): 03/TNDN (N8, thuế suất 20% and the C7 rate 15%), BCTC TT133 B01a-DNN (A2) and BCTC TT200 (78), on the HTKK 5.8.5 oracle. The forms, XML versions and classes are those of the năm 2025 cases (HTKK 5.8.4/5.8.5 changed no N8, A2 or 78 file); only the period moves to 2026. frmHTKKPeriod.CheckPeriod accepts năm 2026 from 01/01/2026 (0063 only refuses a year after DateTime.Today.Year, CheckTuNgayDenNgay 0401 only a từ ngày after today). Only synthetic MST 9999999997. Expected values are the web engine result from source formulas; native evidence does not exist until the builder imports the draft XML into HTKK 5.8.5 and re-exports it.",
+  "header": {
+    "taxId": "9999999997",
+    "taxpayerName": "DỮ LIỆU GIẢ LẬP — KHÔNG NỘP THUẾ",
+    "signer": "Người thử nghiệm",
+    "signDate": "27/11/2026"
+  },
+  "createdDate": "2026-11-27",
+  "cases": [
+    {
+      "caseId": "03TNDN-profit20-Y2026",
+      "menuId": "N8",
+      "xmlVersion": "2.9.4",
+      "period": {
+        "year": 2026,
+        "fromDate": "01/01/2026",
+        "toDate": "31/12/2026"
+      },
+      "selected": [
+        "03-1A"
+      ],
+      "overrides": {
+        "03-1A": {
+          "E23": "5000000000",
+          "E26": "100000000",
+          "E29": "10000000",
+          "E32": "3000000000",
+          "E33": "400000000",
+          "E34": "300000000",
+          "E35": "50000000",
+          "E38": "20000000",
+          "E39": "5000000"
+        },
+        "03": {
+          "O38": "25000000",
+          "O50": "1200000000",
+          "O66": "1200000000",
+          "O98": "200000000",
+          "G14": "C10",
+          "G16": "100"
+        }
+      },
+      "expected": {
+        "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/Header/kyTaiChinh_Tu": "01/01",
+        "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/Header/kyTaiChinh_Den": "31/12",
+        "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/Header/ct04_ma": "C10",
+        "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/Header/ct05": "100.00",
+        "HSoThueDTu/HSoKhaiThue/PLuc/PLuc_03_1A_TNDN/ct22": "1175000000",
+        "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/ctA1": "1175000000",
+        "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/ctB13": "1200000000",
+        "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/ctC1": "1200000000",
+        "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/ctC7_thueSuat": "20",
+        "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/ctC9": "240000000",
+        "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/ctC17": "240000000",
+        "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/ctE1": "240000000",
+        "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/ctI1": "40000000"
+      }
+    },
+    {
+      "caseId": "03TNDN-rate15-Y2026",
+      "menuId": "N8",
+      "xmlVersion": "2.9.4",
+      "period": {
+        "year": 2026,
+        "fromDate": "01/01/2026",
+        "toDate": "31/12/2026"
+      },
+      "selected": [
+        "03-1A"
+      ],
+      "overrides": {
+        "03-1A": {
+          "E23": "2400000000",
+          "E29": "5000000",
+          "E32": "1800000000",
+          "E33": "200000000",
+          "E34": "150000000",
+          "E35": "5000000"
+        },
+        "03": {
+          "O38": "10000000",
+          "O50": "260000000",
+          "O66": "260000000",
+          "O98": "20000000",
+          "G14": "C10",
+          "G16": "100",
+          "C66": "15"
+        }
+      },
+      "expected": {
+        "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/Header/kyTaiChinh_Tu": "01/01",
+        "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/Header/kyTaiChinh_Den": "31/12",
+        "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/Header/ct04_ma": "C10",
+        "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/Header/ct05": "100.00",
+        "HSoThueDTu/HSoKhaiThue/PLuc/PLuc_03_1A_TNDN/ct22": "250000000",
+        "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/ctA1": "250000000",
+        "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/ctB13": "260000000",
+        "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/ctC1": "260000000",
+        "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/ctC7_thuNhap": "260000000",
+        "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/ctC7_tenThueSuat": "+ Thu nhập tính thuế áp dụng thuế suất 15%",
+        "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/ctC7_thueSuat": "15",
+        "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/ctC9": "39000000",
+        "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/ctC17": "39000000",
+        "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/ctE1": "39000000",
+        "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/ctI1": "19000000"
+      }
+    },
+    {
+      "caseId": "BCTC133-B01a-basic-Y2026",
+      "menuId": "A2",
+      "xmlVersion": "2.3.2",
+      "period": {
+        "year": 2026,
+        "fromDate": "01/01/2026",
+        "toDate": "31/12/2026"
+      },
+      "selected": [
+        "01-1",
+        "01-4"
+      ],
+      "overrides": {
+        "01": {
+          "R40": "500000000",
+          "R42": "100000000",
+          "R47": "200000000",
+          "R62": "1000000000",
+          "R69": "300000000",
+          "R80": "1500000000"
+        },
+        "01-1": {
+          "J22": "2000000000",
+          "J23": "50000000",
+          "J25": "1200000000"
+        },
+        "01-4": {
+          "P41": "100000000",
+          "X41": "50000000",
+          "T139": "100000000",
+          "AB139": "50000000"
+        }
+      },
+      "expected": {
+        "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/SoCuoiNam/ct200": "1800000000",
+        "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/SoCuoiNam/ct500": "1800000000",
+        "HSoThueDTu/HSoKhaiThue/PLuc/PL_KQHDSXKD/NamNay/ct10": "1950000000",
+        "HSoThueDTu/HSoKhaiThue/PLuc/PL_KQHDSXKD/NamNay/ct20": "750000000",
+        "HSoThueDTu/HSoKhaiThue/PLuc/PL_CDTK/SoDuCuoiKy/No/ct111": "150000000",
+        "HSoThueDTu/HSoKhaiThue/PLuc/PL_CDTK/SoDuCuoiKy/Co/ct411": "150000000",
+        "HSoThueDTu/HSoKhaiThue/PLuc/PL_CDTK/SoDuCuoiKy/No/tongCong": "150000000",
+        "HSoThueDTu/HSoKhaiThue/PLuc/PL_CDTK/SoDuCuoiKy/Co/tongCong": "150000000"
+      }
+    },
+    {
+      "caseId": "BCTC200-LT-basic-Y2026",
+      "menuId": "78",
+      "xmlVersion": "2.2.6",
+      "period": {
+        "year": 2026,
+        "fromDate": "01/01/2026",
+        "toDate": "31/12/2026"
+      },
+      "selected": [
+        "01-1",
+        "01-3"
+      ],
+      "overrides": {
+        "01-1": {
+          "I22": "3000000000",
+          "I25": "2000000000"
+        },
+        "01": {
+          "F251": "Người lập giả lập",
+          "F253": "Kế toán giả lập",
+          "R58": "500000000",
+          "R152": "500000000"
+        }
+      },
+      "expected": {
+        "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/hoatDongLienTuc": "true",
+        "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/CDKT_HoatDongLienTuc/SoCuoiNam/ct270": "500000000",
+        "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/CDKT_HoatDongLienTuc/SoCuoiNam/ct440": "500000000",
+        "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/CDKT_HoatDongLienTuc/nguoiLapBieu": "Người lập giả lập",
+        "HSoThueDTu/HSoKhaiThue/PLuc/PL_KQHDSXKD/NamNay/ct20": "1000000000"
+      }
+    }
+  ]
+}

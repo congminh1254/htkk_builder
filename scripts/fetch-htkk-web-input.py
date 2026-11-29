@@ -62,8 +62,12 @@ CASE_MONEY.update({case:khbs.money(case) for case in khbs.CASES})
 # Declaration-family cases (03/TNDN, BCTC, TNCN, 01/CNKD): own producer, file names and allowlist.
 _declaration_spec=importlib.util.spec_from_file_location('htkk_declaration_web_input_contract',pathlib.Path(__file__).with_name('htkk_declaration_web_cases.py'))
 declaration=importlib.util.module_from_spec(_declaration_spec);_declaration_spec.loader.exec_module(declaration)
-if set(declaration.CASES)!=set(case_registry.DECLARATION_CASES):raise ValueError('CASE_POLICY')
+# Expected-refusal cases of the declaration driver (htkk_period_refusal_cases.py): the web input is the app's refusal record of the
+# period (period-refusal.xml), never a declaration; the module accepts only its exact reviewed bytes.
+refusal=case_registry.refusal
+if set(declaration.CASES)|set(refusal.CASES)!=set(case_registry.DECLARATION_CASES) or set(declaration.CASES)&set(refusal.CASES):raise ValueError('CASE_POLICY')
 DECLARATION_NAMES=('declaration-web.xml','manifest.json')
+REFUSAL_ERRORS={'SIZE':'XML_SIZE','ENCODING':'XML_ENCODING','DECLARATION':'XML_DECLARATION'}
 # Kê khai bổ sung 01/NTNN (mode declaration-amendment-khbs-inspect): every staged file pinned by htkk_ntnn_khbs_web_cases.py.
 _ntnn_spec=importlib.util.spec_from_file_location('htkk_ntnn_khbs_web_input_contract',pathlib.Path(__file__).with_name('htkk_ntnn_khbs_web_cases.py'))
 ntnn=importlib.util.module_from_spec(_ntnn_spec);_ntnn_spec.loader.exec_module(ntnn)
@@ -74,6 +78,7 @@ DECLARATION_ERRORS={'SIZE':'XML_SIZE','ENCODING':'XML_ENCODING','DECLARATION':'X
 def names(case_id):
  if case_id not in CASES:raise InputError('MANIFEST')
  if declaration.is_case(case_id):return DECLARATION_NAMES
+ if refusal.is_case(case_id):return refusal.names(case_id)
  if ntnn.is_case(case_id):return ntnn.names(case_id)
  # A KHBS case whose previous version must exist in HTKK first (bổ sung lần 2) also stages that exact prior web file.
  return (NAMES[0],khbs.PRIOR_NAME,NAMES[1]) if khbs.is_case(case_id) and khbs.prior_case(case_id) else NAMES
@@ -171,6 +176,7 @@ def validate_manifest(body):
   fixed.update(exporter='lib/htkk-declaration-engines.ts',producer=DECLARATION_PRODUCER,menuId=spec['menuId'],engine=spec['family'],xmlVersion=spec['xmlVersion'],schemaId=spec['schemaId'],annexes=c['unit']['annexes'],leafCount=spec['leafCount'],nativeQualified=False,filingEnabled=False)
   # A per-case oracle the web manifest names must be the registry case version (never the default spelling).
   if case in declaration.MANIFEST_HTKK_VERSION_CASES:fixed['htkkVersion']=case_registry.htkk_version(case)
+ if refusal.is_case(case):fixed.update(refusal.manifest_fields(case),htkkVersion=case_registry.htkk_version(case))
  if annex12.is_case(case):
   compared,nodes=ANNEX_NATIVE_NODES[case]
   fixed.update(exporter='lib/htkk-gtgt-annex12-xml.ts',producer=ANNEX_PRODUCER,nativeAnnexReferenceSha256=ANNEX_NATIVE_REFERENCE,fullCompatibilityVerified=False,independentXsdPassed=True,nativeLeafComparisonPassed=compared,nativeNodesCompared=nodes,nativeAnnexRoundTripVerified=False)
@@ -217,6 +223,9 @@ def validate_web_xml(body,today=None,case_id='01GTGT-zero-M10-2026',manifest=Non
  if declaration.is_case(case_id):
   try:return declaration.validate_web_input(body,case_id,manifest)
   except declaration.DeclarationWebCaseError as error:raise InputError(DECLARATION_ERRORS.get(error.code,'XML_PRIVACY')) from None
+ if refusal.is_case(case_id):
+  try:return refusal.validate_record(body,case_id)
+  except refusal.PeriodRefusalCaseError as error:raise InputError(REFUSAL_ERRORS.get(error.code,'XML_PRIVACY')) from None
  annex=annex12 if annex12.is_case(case_id) else annex10 if annex10.is_case(case_id) else annex16 if annex16.is_case(case_id) else None;amendment=khbs.is_case(case_id)
  fixed_day=datetime.date.fromisoformat(annex.FIXED_DATE if annex else khbs.FIXED_DATE if amendment else '2026-10-25')
  if not isinstance(body,bytes) or not 0<len(body)<=MAX_XML:raise InputError('XML_SIZE')

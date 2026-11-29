@@ -26,7 +26,13 @@ class WorkbookNativeCases(unittest.TestCase):
         for case in promoted: self.assertEqual(registry.driver(case), 'declaration-web-import-inspect'); self.assertIs(registry.CASES[case]['releaseGate'], False)
         workflow = (ROOT.parent / '.github/workflows/probe-htkk-windows.yml').read_text(encoding='utf-8')
         self.assertNotIn('03TNDN-loss-c3b-Y2025', workflow)
-        self.assertTrue(all((a['menuId'] == 'D1') == (a['driver'] in ('gtgt-web-import-inspect', 'gtgt-amendment-khbs-inspect')) for a in registry.ADAPTERS.values()))
+        # D1 runs on the gtgt drivers; the one exception is its expected-refusal adapter (period-refusal-observe, no sheet opened).
+        self.assertTrue(all((a['menuId'] == 'D1' and a['adapterId'] != '01-gtgt-2.8.3-period-refusal') == (a['driver'] in ('gtgt-web-import-inspect', 'gtgt-amendment-khbs-inspect')) for a in registry.ADAPTERS.values()))
+        self.assertEqual(registry.TRUSTED_ADAPTERS['01-gtgt-2.8.3-period-refusal']['mode'], registry.REFUSAL_MODE)
+        # The năm 2026 plan (HTKK 5.8.5) is promoted whole, on the same driver, never as a gate.
+        y2026 = {c['caseId'] for c in w.PLAN_Y2026['cases']}
+        self.assertEqual(y2026 & set(registry.CASES), y2026)
+        for case in y2026: self.assertEqual(registry.driver(case), 'declaration-web-import-inspect'); self.assertEqual(registry.htkk_version(case), '5.8.5'); self.assertIs(registry.CASES[case]['releaseGate'], False)
     def test_gates_and_synthetic_identity(self):
         self.rejects(lambda v: v.update(driverImplemented=True), 'WORKBOOK_CASE_GATE')
         self.rejects(lambda v: v.update(nativeQualified=True), 'WORKBOOK_CASE_GATE')
