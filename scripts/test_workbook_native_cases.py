@@ -72,6 +72,32 @@ class WorkbookNativeCases(unittest.TestCase):
         with self.assertRaises(ValueError) as caught: w.validate(json.dumps(value, ensure_ascii=False).encode())
         self.assertEqual(str(caught.exception), 'WORKBOOK_CASE_RATE')
 
+    def test_tt99_plan_copy_is_the_reviewed_web_plan_on_the_585_oracle(self):
+        # Pinned to htkk_web data/htkk-workbook-native-cases-tt99.json (work/w7): BCTC năm TT99/2025 (U9), going-concern branch.
+        self.assertEqual(hashlib.sha256(w.PLAN_TT99_FILE.read_bytes()).hexdigest(), 'a9cd689c831eecb712770a17d14e12e51199ba5dd11d40fecbc2cd75bb3df79d')
+        self.assertEqual([(c['caseId'], c['selected']) for c in w.PLAN_TT99['cases']], [('BCTC99-LT-basic-Y2026', ['01_1', '01_3']), ('BCTC99-LT-direct-Y2026', ['01_1', '01_2']), ('BCTC99-LT-capital-Y2026', ['01_1', '01_3'])])
+        for case, annexes in (('BCTC99-LT-basic-Y2026', ['01-1', '01-3']), ('BCTC99-LT-direct-Y2026', ['01-1', '01-2']), ('BCTC99-LT-capital-Y2026', ['01-1', '01-3'])):
+            self.assertEqual(registry.htkk_version(case), '5.8.5'); self.assertEqual(registry.driver(case), 'declaration-web-import-inspect')
+            self.assertIs(registry.CASES[case]['releaseGate'], False); self.assertEqual(registry.CASES[case]['unit']['annexes'], annexes)
+            self.assertEqual(registry.CASES[case]['unit']['annexes'], [w.TT99_SHEETS[s] for s in w.PLAN_TT99['cases'][[c['caseId'] for c in w.PLAN_TT99['cases']].index(case)]['selected']])
+        raw = w.PLAN_TT99_FILE.read_bytes()
+        def rejects(mutate, reason=None):
+            value = json.loads(raw); mutate(value)
+            with self.assertRaises(ValueError) as caught: w.validate(json.dumps(value, ensure_ascii=False).encode(), '5.8.5')
+            if reason: self.assertEqual(str(caught.exception), reason)
+        rejects(lambda v: v['cases'][0].update(selected=['01_1']), 'WORKBOOK_CASE_0478')
+        rejects(lambda v: v['cases'][0].update(selected=['01_1', '01_2', '01_3']), 'WORKBOOK_CASE_0478')
+        rejects(lambda v: v['cases'][0].update(selected=['01_3']), 'WORKBOOK_CASE_0478')
+        rejects(lambda v: v['cases'][0]['period'].update(year=2025, fromDate='01/01/2025', toDate='31/12/2025'), 'WORKBOOK_CASE_PERIOD')
+        rejects(lambda v: v['header'].update(taxId='0100109106'), 'WORKBOOK_CASE_PRIVACY')
+        rejects(lambda v: v['cases'][0]['overrides']['01'].update(G383='Nguyễn Văn A'), 'WORKBOOK_CASE_PRIVACY')
+        rejects(lambda v: v['cases'][0].update(menuId='78'), 'WORKBOOK_CASE_MENU')
+        rejects(lambda v: v.update(htkkVersion='5.8.1'))
+        # Neither the 5.8.1 nor the 5.8.2 plan may carry U9.
+        value = json.loads(w.PLAN_FILE.read_bytes()); value['cases'][0]['menuId'] = 'U9'
+        with self.assertRaises(ValueError) as caught: w.validate(json.dumps(value, ensure_ascii=False).encode())
+        self.assertEqual(str(caught.exception), 'WORKBOOK_CASE_MENU')
+
     def test_units_follow_menu_xml(self):
         self.assertEqual({k: (u['maTKhai'], u['xmlVersion'], u['kieuKy']) for k, u in w.UNITS.items()}, {'N8': ('892', '2.9.4', '11'), 'A2': ('683', '2.3.2', '26'), '78': ('402', '2.2.6', '26')})
         self.assertEqual(w.UNITS['N8']['menuChain'], ['101', '101_2', 'N8'])

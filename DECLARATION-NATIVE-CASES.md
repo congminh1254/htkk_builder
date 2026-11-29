@@ -12,6 +12,7 @@ release/Pages/cohort/scoped evidence vẫn chỉ chờ 13 ca gate D1.
 | `03TNDN-profit20-Y2025` | `101 → 101_2 → N8` (03/TNDN 2.9.4) | 11 | năm 2025, 01/01–31/12 | 03-1A | 143 |
 | `BCTC133-B01a-basic-Y2025` | `101 → 101_6 → A2` (B01a-DNN 2.3.2) | 26 | năm 2025 | 01-1 (BCKQHĐKD), 01-4 (BCĐTK, `PL_CDTK`; HTKK 0485 cần cả hai) | 971 |
 | `BCTC200-LT-basic-Y2025` | `101 → 101_6 → 78` (TT200 2.2.6) | 26 | năm 2025, hoạt động liên tục | 01-1 (KQHĐSXKD), 01-3 (LCTTGT; HTKK 0478 cần đúng một LCTT) | 566 |
+| `BCTC99-LT-basic-Y2026`, `BCTC99-LT-direct-Y2026`, `BCTC99-LT-capital-Y2026` | `101 → 101_6 → U9` (BCTC TT99/2025 **3.0.5**, oracle **HTKK 5.8.5**) | 26 | năm 2026, hoạt động liên tục | 01-1 (KQHĐKD) và đúng một LCTT: 01-3 (LCTTGT) / 01-2 (LCTTTT) / 01-3 | 810 / 780 / 810 |
 | `05KK-withheld-Q3-2026` | `101 → 101_11 → L7` (05/KK 2.9.3) | 19 | quý 3/2026 (tháng bị HTKK từ chối từ 4/2026, 0682) | — | 52 |
 | `05QTT-two-employees-Y2025` | `101 → 101_11 → B9` (05/QTT 2.9.3) | 12 | năm 2025 | 05-1, 05-3 | 145 |
 | `01CNKD-TT50-revenue-two-groups-Q3-2026` | `101 → 101_37 → U5` (01/CNKD 2.9.8) | 21 | quý 3/2026 | — | 257 |
@@ -39,6 +40,19 @@ quý trước 4/2026 bằng thông báo danh mục (driver chỉ báo ID). Kỳ 
 `docs/builder-patches/05KK-TT89-withheld-Q4-2026.md`): [35] = ROUND([23]×10/100,0) = 200001. Plan có 24 ô XML (giới hạn của plan):
 mọi chỉ tiêu tính và các ô nhập chúng dùng; so sánh cả cây vẫn phủ đủ 69 lá. Manifest web mang `htkkVersion` 5.8.2
 (`MANIFEST_HTKK_VERSION_CASES`), phải bằng `htkkVersion` của ca.
+
+U9 BCTC năm TT99/2025 (`BCTC99-LT-basic-Y2026`, `BCTC99-LT-direct-Y2026`, `BCTC99-LT-capital-Y2026`, non-gating, `htkkVersion`
+5.8.5; adapter `99-bctc-3.0.5-lcttgt` / `-lctttt`; producer htkk_web `bctc99-lt-*-y2026`, plan `scripts/htkk-workbook-native-cases-tt99.json`
+= bản ghim của htkk_web `data/htkk-workbook-native-cases-tt99.json`). Đọc tĩnh HTKK 5.8.1 đến 5.8.5 (gói chính thức đúng ghim, không
+chạy): Menu.xml U9 (MaToKhai 1281, VersionXML 3.0.5, KieuKy 26, StartDate 01/01/2026), `99_BCTC_305.xls/.xsd`, bốn tệp controls và
+`_xml_` và IL `BctcTt99Nckt305` giống nhau ở cả năm bản. Sheet của workbook tên `01_1`..`01_3` = sheet Menu.xml `01-1`..`01-3`.
+`SetLayoutToKhaiNamTuNgayDenNgayBCTC` hiện ô hoạt động liên tục cho `78,58` và `U9`. `AutoBindData_0` nhánh LT ẩn các dòng của
+báo cáo không hoạt động liên tục (dòng 260–372 cùng sheet) nhưng HTKK vẫn kết xuất mọi ô tĩnh, và `ExportXML_0` không xóa nhánh nào.
+`ExportXML_0` nhận `xmlNode` là phần tử HSoThueDTu (`WinDoWorkExportXML`); đường dẫn thứ hai của nó bắt đầu lại bằng `HSoThueDTu/`
+nên trả null và ném lỗi trong try của chính nó: ngayLap không được chép vào `TKhaiThue/ngayKy`, ngày ký là ngày kết xuất
+(`ExportDatePaths`, như A2 và Y7). Ca đặt ngayLap 25/11/2026 khác ngày lập để thấy điều này. `BCTC99-LT-direct-Y2026` có ct25,
+ct26 > 0: công thức XLS của ct30 (V69) là 20 + 21 + 22 − 23 + 25 + 26, còn Mẫu B 02 - DN của Thông tư 99/2025/TT-BTC ghi
+30 = 20 + 21 + 22 − (23 + 25 + 26); ô kiểm `01-1|V69` và lá ct30 chờ 1.300.000.000 (số web tính theo XLS). Chưa chạy trên Windows.
 
 N8 thuế suất C7 15% / 17% (`03TNDN-rate15-Y2025`, `03TNDN-rate17-Y2025`, non-gating, `htkkVersion` 5.8.2, adapter
 `03-tndn-2.9.4` như ca profit20; producer htkk_web `tndn03-rate15-y2025` / `tndn03-rate17-y2025`, plan

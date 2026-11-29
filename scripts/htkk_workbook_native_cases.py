@@ -1,4 +1,4 @@
-"""Candidate web->HTKK cases for descriptor-workbook declarations (03/TNDN N8, BCTC A2/78).
+"""Candidate web->HTKK cases for descriptor-workbook declarations (03/TNDN N8, BCTC A2/78/U9).
 
 The file is a pinned copy of htkk_web data/htkk-workbook-native-cases.json. It is NOT part
 of the dispatchable registry (htkk-native-cases.json): no workflow option, producer or
@@ -12,6 +12,12 @@ PLAN_FILE = ROOT / 'htkk-workbook-native-cases.json'
 # Pinned copy of htkk_web data/htkk-workbook-native-cases-582.json: 03/TNDN with the C7 rate chosen in the
 # DC_184 combobox (15% / 17%), registered as non-gating cases on the HTKK 5.8.2 oracle (htkk-native-cases.json).
 PLAN_582_FILE = ROOT / 'htkk-workbook-native-cases-582.json'
+# Pinned copy of htkk_web data/htkk-workbook-native-cases-tt99.json: BCTC năm TT99/2025 (menu U9, BctcTt99Nckt305, XML 3.0.5,
+# going-concern branch), registered as non-gating cases on the HTKK 5.8.5 oracle. Menu.xml U9, 99_BCTC_305 xls/xsd, the controls
+# and _xml_ templates and the class IL are the same in HTKK 5.8.1 to 5.8.5. The workbook names its sheets 01_1..01_3 (Menu.xml
+# 01-1..01-3, same order); the plan selects workbook sheets, the registry unit names Menu.xml sheets.
+PLAN_TT99_FILE = ROOT / 'htkk-workbook-native-cases-tt99.json'
+TT99_SHEETS = {'01_1': '01-1', '01_2': '01-2', '01_3': '01-3'}
 # Reviewed Menu.xml HTKK 5.8.1 identities (MaToKhai / VersionXML / KieuKy) for each menu.
 UNITS = {
     'N8': {'xmlVersion': '2.9.4', 'maTKhai': '892', 'kieuKy': '11', 'menuChain': ['101', '101_2', 'N8'],
@@ -21,6 +27,9 @@ UNITS = {
     '78': {'xmlVersion': '2.2.6', 'maTKhai': '402', 'kieuKy': '26', 'menuChain': ['101', '101_6', '78'],
            'appendices': {'01-1', '01-2', '01-3'}, 'xsd': 'Validate/200_01_CDKT_226.xsd'},
 }
+# Menu.xml U9 (HTKK 5.8.1 to 5.8.5): MaToKhai 1281, VersionXML 3.0.5, KieuKy 26, StartDate 01/01/2026.
+UNITS_TT99 = {'U9': {'xmlVersion': '3.0.5', 'maTKhai': '1281', 'kieuKy': '26', 'menuChain': ['101', '101_6', 'U9'],
+                     'appendices': set(TT99_SHEETS), 'xsd': 'Validate/99_BCTC_305.xsd'}}
 # Reviewed catalogue codes the plan may choose for 03/TNDN ct04 (G14).
 INDUSTRY_CODES = frozenset({('N8', '03', 'G14', '000'), ('N8', '03', 'G14', 'C10')})
 # Reviewed DC_184 codes (DM_DUNG_CHUNG.xml 5.8.2, unchanged from 5.8.1) the 5.8.2 plan may choose for the N8 C7
@@ -29,6 +38,8 @@ RATE_CODES = frozenset({('N8', '03', 'C66', '15'), ('N8', '03', 'C66', '17')})
 RATE_NAMES = {'15': '+ Thu nhập tính thuế áp dụng thuế suất 15%', '17': '+ Thu nhập tính thuế áp dụng thuế suất 17%'}
 RATE_PATH = 'HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/ctC7_'
 SYNTHETIC = {'taxId': '9999999997', 'taxpayerName': 'DỮ LIỆU GIẢ LẬP — KHÔNG NỘP THUẾ', 'signer': 'Người thử nghiệm', 'signDate': '20/03/2026'}
+# The TT99 plan signs (ngayLap, W385) on another day than its creation day: HTKK keeps the export day in TKhaiThue/ngayKy.
+SYNTHETIC_TT99 = {**SYNTHETIC, 'signDate': '25/11/2026'}
 
 def check(value, reason='WORKBOOK_CASE_POLICY'):
     if not value: raise ValueError(reason)
@@ -38,35 +49,40 @@ def no_duplicate_keys(pairs):
 
 def validate(raw: bytes, version='5.8.1'):
     check(len(raw) <= 65536, 'WORKBOOK_CASE_SIZE')
-    check(version in ('5.8.1', '5.8.2'))
+    check(version in ('5.8.1', '5.8.2', '5.8.5'))
     rates = version == '5.8.2'
+    tt99 = version == '5.8.5'
+    units = UNITS_TT99 if tt99 else UNITS
     plan = json.loads(raw.decode('utf-8'), object_pairs_hook=no_duplicate_keys)
     check(set(plan) == {'format', 'htkkVersion', 'nativeQualified', 'filingEnabled', 'driverImplemented', 'scope', 'header', 'createdDate', 'cases'})
     check(plan['format'] == 'htkk-workbook-native-case-plan-v1' and plan['htkkVersion'] == version)
     check(plan['nativeQualified'] is False and plan['filingEnabled'] is False and plan['driverImplemented'] is False, 'WORKBOOK_CASE_GATE')
-    check(plan['header'] == SYNTHETIC, 'WORKBOOK_CASE_PRIVACY')
+    check(plan['header'] == (SYNTHETIC_TT99 if tt99 else SYNTHETIC), 'WORKBOOK_CASE_PRIVACY')
     check(re.fullmatch(r'\d{4}-\d{2}-\d{2}', plan['createdDate']))
     cases = plan['cases']; check(type(cases) is list and 0 < len(cases) <= 32)
     seen = set()
     for case in cases:
         check(set(case) == {'caseId', 'menuId', 'xmlVersion', 'period', 'selected', 'overrides', 'expected'})
         check(re.fullmatch(r'[A-Za-z0-9-]{1,80}', case['caseId']) and case['caseId'] not in seen); seen.add(case['caseId'])
-        unit = UNITS.get(case['menuId']); check(unit, 'WORKBOOK_CASE_MENU')
+        unit = units.get(case['menuId']); check(unit, 'WORKBOOK_CASE_MENU')
         check(case['xmlVersion'] == unit['xmlVersion'])
         period = case['period']
-        check(period == {'year': 2025, 'fromDate': '01/01/2025', 'toDate': '31/12/2025'}, 'WORKBOOK_CASE_PERIOD')
+        check(period == ({'year': 2026, 'fromDate': '01/01/2026', 'toDate': '31/12/2026'} if tt99 else {'year': 2025, 'fromDate': '01/01/2025', 'toDate': '31/12/2025'}), 'WORKBOOK_CASE_PERIOD')
         check(type(case['selected']) is list and len(set(case['selected'])) == len(case['selected']) and set(case['selected']) <= unit['appendices'])
         # Original CheckChonPlBctc / BctcB01aTt133Nckt232.Validate_0 (0485): TT133 needs BCKQHĐKD and BCĐTK.
         if case['menuId'] == 'A2': check({'01-1', '01-4'} <= set(case['selected']), 'WORKBOOK_CASE_0485')
+        # CheckChonPlBctc (0475, 0395) and cmdExport_Click (0478) for U9: KQHĐKD and exactly one LCTT.
+        if case['menuId'] == 'U9': check('01_1' in case['selected'] and len({'01_2', '01_3'} & set(case['selected'])) == 1, 'WORKBOOK_CASE_0478')
         check(type(case['overrides']) is dict)
         for sheet, cells in case['overrides'].items():
-            check(re.fullmatch(r'[0-9A-Z-]{1,16}', sheet) and type(cells) is dict and 0 < len(cells) <= 64)
+            check(re.fullmatch(r'[0-9A-Z-]{1,16}', sheet) or (tt99 and sheet in ('01', *TT99_SHEETS)), 'WORKBOOK_CASE_SHEET')
+            check(type(cells) is dict and 0 < len(cells) <= 64)
             for cell, value in cells.items():
                 check(re.fullmatch(r'[A-Z]{1,3}[1-9][0-9]{0,4}', cell) and type(value) is str and len(value) <= 64)
                 # Money inputs are exact integers; text inputs must be marked synthetic; the N8 industry
                 # (Header ct04, control 91) is a reviewed DM_NganhCoDoanhThuCao code only.
                 if (case['menuId'], sheet, cell) == ('N8', '03', 'C66'): check(rates and (case['menuId'], sheet, cell, value) in RATE_CODES, 'WORKBOOK_CASE_RATE')
-                check(re.fullmatch(r'(0|[1-9][0-9]{0,15})', value) or 'giả lập' in value or (case['menuId'], sheet, cell, value) in INDUSTRY_CODES | RATE_CODES, 'WORKBOOK_CASE_PRIVACY')
+                check(re.fullmatch(r'(0|[1-9][0-9]{0,15})', value) or (tt99 and re.fullmatch(r'-[1-9][0-9]{0,15}', value)) or 'giả lập' in value or (case['menuId'], sheet, cell, value) in INDUSTRY_CODES | RATE_CODES, 'WORKBOOK_CASE_PRIVACY')
         check(type(case['expected']) is dict and 0 < len(case['expected']) <= 32)
         for path, value in case['expected'].items():
             check(re.fullmatch(r'HSoThueDTu/HSoKhaiThue/(CTieuTKhaiChinh|PLuc)(/[A-Za-z0-9_]{1,64}){1,4}', path) and type(value) is str and len(value) <= 64)
@@ -75,9 +91,11 @@ def validate(raw: bytes, version='5.8.1'):
             code = case['overrides'].get('03', {}).get('C66')
             check(case['menuId'] == 'N8' and code in RATE_NAMES, 'WORKBOOK_CASE_RATE')
             check(case['expected'].get(RATE_PATH + 'thueSuat') == code and case['expected'].get(RATE_PATH + 'tenThueSuat') == RATE_NAMES[code], 'WORKBOOK_CASE_RATE')
-    if rates: check({c['overrides']['03']['C66'] for c in cases} == set(RATE_NAMES), 'WORKBOOK_CASE_COVERAGE')
+    if tt99: check({c['menuId'] for c in cases} == {'U9'} and {s for c in cases for s in c['selected']} == set(TT99_SHEETS), 'WORKBOOK_CASE_COVERAGE')
+    elif rates: check({c['overrides']['03']['C66'] for c in cases} == set(RATE_NAMES), 'WORKBOOK_CASE_COVERAGE')
     else: check(sum(1 for c in cases if c['menuId'] == 'N8') >= 2 and {c['menuId'] for c in cases} == set(UNITS), 'WORKBOOK_CASE_COVERAGE')
     return plan
 
 PLAN = validate(PLAN_FILE.read_bytes())
 PLAN_582 = validate(PLAN_582_FILE.read_bytes(), '5.8.2')
+PLAN_TT99 = validate(PLAN_TT99_FILE.read_bytes(), '5.8.5')
