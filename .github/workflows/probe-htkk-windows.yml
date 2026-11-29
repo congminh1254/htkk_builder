@@ -59,6 +59,12 @@ on:
         options: ['5.8.1', '5.8.2', '5.8.3', '5.8.4', '5.8.5']
         default: '5.8.1'
         required: false
+      output_retention:
+        description: 'direct: job tự ghi tag và nhánh đầu ra; collected: job chỉ ghi commit đầu ra, native-collect.yml ghi ref theo lô (ca ứng viên của release)'
+        type: choice
+        options: [direct, collected]
+        default: direct
+        required: false
 permissions:
   contents: read
   actions: read
@@ -219,6 +225,8 @@ jobs:
           SOURCE_PUBLISH_TOKEN: ${{ secrets.SOURCE_PUBLISH_TOKEN || secrets.SOURCE_READ_TOKEN }}
           # The digest of the inputs the fetch step verified: retention re-reads the staged copy, no second download.
           WEB_INPUT_DIGEST: ${{ steps.web_input.outputs.input_digest }}
+          # collected: only the content-addressed output commit is written here; native-collect.yml writes its refs.
+          NATIVE_OUTPUT_RETENTION: ${{ inputs.output_retention }}
           HTKK_ORACLE_VERSION: ${{ inputs.htkk_version }}
         run: python ./scripts/publish-htkk-web-native-output.py
       # Declaration families: the raw original export is retained even when the harness reported
@@ -233,6 +241,8 @@ jobs:
           SOURCE_PUBLISH_TOKEN: ${{ secrets.SOURCE_PUBLISH_TOKEN || secrets.SOURCE_READ_TOKEN }}
           # The digest of the inputs the fetch step verified: retention re-reads the staged copy, no second download.
           WEB_INPUT_DIGEST: ${{ steps.web_input.outputs.input_digest }}
+          # collected: only the content-addressed output commit is written here; native-collect.yml writes its refs.
+          NATIVE_OUTPUT_RETENTION: ${{ inputs.output_retention }}
           HTKK_ORACLE_VERSION: ${{ inputs.htkk_version }}
         run: python ./scripts/publish-htkk-declaration-native-output.py
       # KHBS (kê khai bổ sung) cases: the raw original B1 export is retained even when the harness reported a
@@ -247,6 +257,8 @@ jobs:
           SOURCE_PUBLISH_TOKEN: ${{ secrets.SOURCE_PUBLISH_TOKEN || secrets.SOURCE_READ_TOKEN }}
           # The digest of the inputs the fetch step verified: retention re-reads the staged copy, no second download.
           WEB_INPUT_DIGEST: ${{ steps.web_input.outputs.input_digest }}
+          # collected: only the content-addressed output commit is written here; native-collect.yml writes its refs.
+          NATIVE_OUTPUT_RETENTION: ${{ inputs.output_retention }}
           HTKK_ORACLE_VERSION: ${{ inputs.htkk_version }}
         run: python ./scripts/publish-htkk-khbs-native-output.py
       - name: Retain native-first harness sample and report its separate status privately
@@ -278,6 +290,8 @@ jobs:
           WEB_CASE_ID: ${{ inputs.web_case_id }}
           WEB_ARTIFACT_COMMIT: ${{ inputs.web_artifact_commit }}
           PROBE_RESULT: ${{ steps.native_probe.outcome }}
+          # A collected case has no per-case status: the callback posts nothing; the native output collector records it.
+          NATIVE_OUTPUT_RETENTION: ${{ inputs.output_retention }}
           HTKK_ORACLE_VERSION: ${{ inputs.htkk_version }}
         run: python ./scripts/report-native-case.py
       # No public artifact, cache, screenshot, raw process/window title or taxpayer input.
@@ -286,7 +300,7 @@ jobs:
     # This fresh Linux job never runs the supplier, private source or its outputs.
     # It may only downgrade a fixed case to failure after preflight/body/post-step
     # failure; an early successful callback is not whole-workflow acceptance.
-    if: always() && github.ref == 'refs/heads/main' && (inputs.gui_automation == 'gtgt-web-import-inspect' || inputs.gui_automation == 'gtgt-amendment-khbs-inspect' || inputs.gui_automation == 'declaration-web-import-inspect' || inputs.gui_automation == 'declaration-amendment-khbs-inspect') && (needs.readiness.result == 'failure' || needs.readiness.result == 'cancelled')
+    if: always() && github.ref == 'refs/heads/main' && (inputs.gui_automation == 'gtgt-web-import-inspect' || inputs.gui_automation == 'gtgt-amendment-khbs-inspect' || inputs.gui_automation == 'declaration-web-import-inspect' || inputs.gui_automation == 'declaration-amendment-khbs-inspect') && (needs.readiness.result == 'failure' || needs.readiness.result == 'cancelled') && inputs.output_retention != 'collected'
     needs: readiness
     runs-on: ubuntu-latest
     timeout-minutes: 6

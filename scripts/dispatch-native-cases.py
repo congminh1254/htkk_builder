@@ -60,29 +60,35 @@ def get_json(url,token):
 def run_title(case):
  # Mirrors probe-htkk-windows.yml run-name, rendered from the same web_case_id/gui_automation
  # inputs the run later binds into its status context and retained provenance (caseId).
- # A non-default oracle adds the run-name suffix of the workflow (' [HTKK 5.8.2]').
+ # A non-default oracle adds the run-name suffix of the workflow (' [HTKK 5.8.2]'). A collected run has the same
+ # title: the collector tells two releases' runs of one case apart by the input cohort its record names.
  v=version(case)
  return 'HTKK native case '+case+' ('+gui(case)+')'+('' if v==case_registry.oracle.DEFAULT else ' [HTKK '+v+']')
+def exact_request(value):
+ if not isinstance(value,str) or not re.fullmatch('[1-9][0-9]{0,19}',value):raise ValueError('REQUEST')
+ return value
 def gui(case):return case_registry.ADAPTERS[case_registry.CASES[case]['adapterId']]['driver']
 
-def created(case,builder,started,token,get):
+def created(case,builder,started,token,get,workflow=PROBE,title=None):
  """True if a probe run for this case exists since the attempt start; None if ambiguous."""
  since=(started-CLOCK_SKEW).astimezone(datetime.timezone.utc)
  query=urllib.parse.urlencode({'event':'workflow_dispatch','branch':'main','head_sha':builder,'created':'>='+since.strftime('%Y-%m-%dT%H:%M:%SZ'),'per_page':'100'})
- value=get('https://api.github.com/repos/'+BUILDER+'/actions/workflows/probe-htkk-windows.yml/runs?'+query,token)
+ value=get('https://api.github.com/repos/'+BUILDER+'/actions/workflows/'+workflow.rsplit('/',1)[1]+'/runs?'+query,token)
+ # A run of this workflow whose title cannot be identified may be ours (the collector's title names its request).
+ expected=title or run_title(case);prefix='HTKK native output collector ' if workflow==COLLECTOR else 'HTKK native case '
  runs=value.get('workflow_runs') if type(value) is dict else None
  if type(runs) is not list or type(value.get('total_count')) is not int or value['total_count']>len(runs):return None
  found=False;unknown=False
  for run in runs:
   if type(run) is not dict:return None
   # The same run identity native_batch/collect-scoped-evidence validate.
-  if run.get('path')!=PROBE or run.get('event')!='workflow_dispatch' or run.get('head_branch')!='main' or run.get('head_sha')!=builder or run.get('repository',{}).get('full_name')!=BUILDER:continue
+  if run.get('path')!=workflow or run.get('event')!='workflow_dispatch' or run.get('head_branch')!='main' or run.get('head_sha')!=builder or run.get('repository',{}).get('full_name')!=BUILDER:continue
   try:at=datetime.datetime.strptime(run.get('created_at',''),'%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=datetime.timezone.utc)
   except (TypeError,ValueError):return None
   if at<since:continue
   title=run.get('display_title')
-  if title==run_title(case):found=True
-  elif not isinstance(title,str) or not title.startswith('HTKK native case '):unknown=True
+  if title==expected:found=True
+  elif not isinstance(title,str) or not title.startswith(prefix):unknown=True
  if found:return True
  # A fresh probe run whose case cannot be identified may be ours: never risk a duplicate.
  return None if unknown else False
@@ -110,38 +116,65 @@ def deliver(send,url,token,payload,sleep,confirm=None,budget=None):
     if state is None:raise error # Unknown whether the run exists; fail closed rather than duplicate.
    if not rate.rate_limited(error):print('Transient native-case API error; bounded retry '+str(attempt)+' of '+str(len(RETRY_DELAYS))+'.',flush=True)
 
-def inputs(source,item,request_id,plan_sha256):
+def inputs(source,item,request_id,plan_sha256,collected=False):
  case=item['caseId'];value={'install_and_probe':True,'synthetic_login':True,'acknowledge_registration':True,'runtime_host':'clr2-x86-reference','gui_automation':gui(case),'web_source_sha':source,'web_case_id':case,'web_artifact_commit':item['artifactCommit']}
  # The release's case context (request id, plan sha256 or 'none'): the probe checks case-context.json against it.
  value.update(web_request_id=request_id,web_plan_sha256=plan_sha256 or 'none')
  # htkk_version is sent only for a non-default case.
  if version(case)!=case_registry.oracle.DEFAULT:value['htkk_version']=version(case)
+ # output_retention is sent only for a collected case: a direct case keeps the exact inputs it had before.
+ if collected:value['output_retention']='collected'
  return value
 
 def deferred(case,at):
  """notBefore of a case whose period HTKK refuses at `at` (UTC day of the dispatch), else None."""
  return case_registry.deferred_until(case,at.astimezone(datetime.timezone.utc).date())
 
-def dispatch(value,actions_token,status_token,send=None,builder=None,get=None,sleep=None,now=None):
+# Collected cases (candidates, by default): no per-case commit status. One aggregate status names the whole collected
+# cohort on the source commit, and the native output collector (native-collect.yml) writes their output refs in batches
+# and records each case's result in the cohort index (collect-native-outputs.py).
+COLLECTED_CONTEXT='htkk-native/candidates'
+COLLECTOR='.github/workflows/native-collect.yml'
+def collector_title(request_id):return 'HTKK native output collector '+exact_request(request_id)
+def collector_inputs(value,input_commit,dispatched_at):
+ return {'commit_sha':sha(value['sourceCommit']),'request_id':exact_request(value['requestId']),'input_commit':sha(input_commit),'plan_sha256':value['planSha256'] or 'none','dispatched_at':dispatched_at.astimezone(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')}
+
+def dispatch(value,actions_token,status_token,send=None,builder=None,get=None,sleep=None,now=None,collected=frozenset()):
  send=send or post;get=get or get_json;sleep=sleep or time.sleep;now=now or (lambda:datetime.datetime.now(datetime.timezone.utc))
  if builder is not None:sha(builder)
+ collected=frozenset(collected)
+ if not collected<=set(case_registry.CANDIDATE_CASES):raise ValueError('COLLECTED') # a release-gating case always reports itself
  # One rate-limit budget for the whole dispatch process.
- count=0;budget=rate.Budget(sleep=sleep)
+ count=0;budget=rate.Budget(sleep=sleep);dispatched_at=now();cohort=set()
+ status='https://api.github.com/repos/'+REPO+'/statuses/'+value['sourceCommit']
  for item in value['cases']:
   # A deferred case (registry notBefore) is neither dispatched nor given a status: never reported as a success.
-  until=deferred(item['caseId'],now())
+  # The dispatch day decides (the collector derives the same collected set from dispatched_at).
+  until=deferred(item['caseId'],dispatched_at)
   if until is not None:print('Native case '+item['caseId']+' deferred until '+until+' (HTKK refuses its period before that day); not dispatched, no status.',flush=True);continue
-  count+=1
-  status='https://api.github.com/repos/'+REPO+'/statuses/'+value['sourceCommit']
-  # Commit statuses are last-writer hints, so a blind retry of the same pending status is safe.
-  deliver(send,status,status_token,{'state':'pending','context':context(item['caseId']),'description':'Fixed synthetic native case queued input:'+item['artifactCommit']},sleep,budget=budget)
+  count+=1;kept=item['caseId'] in collected
+  if kept:cohort.add(sha(item['artifactCommit']))
+  else:
+   # Commit statuses are last-writer hints, so a blind retry of the same pending status is safe.
+   deliver(send,status,status_token,{'state':'pending','context':context(item['caseId']),'description':'Fixed synthetic native case queued input:'+item['artifactCommit']},sleep,budget=budget)
   started=now()
   # workflow_dispatch is not idempotent: only re-send once the exact case run is proven absent.
   confirm=None if builder is None else (lambda case=item['caseId'],started=started:created(case,builder,started,actions_token,get))
   try:
-   deliver(send,'https://api.github.com/repos/'+BUILDER+'/actions/workflows/probe-htkk-windows.yml/dispatches',actions_token,{'ref':'main','inputs':inputs(value['sourceCommit'],item,value['requestId'],value['planSha256'])},sleep,confirm,budget)
+   deliver(send,'https://api.github.com/repos/'+BUILDER+'/actions/workflows/probe-htkk-windows.yml/dispatches',actions_token,{'ref':'main','inputs':inputs(value['sourceCommit'],item,value['requestId'],value['planSha256'],kept)},sleep,confirm,budget)
   except Exception:
-   deliver(send,status,status_token,{'state':'failure','context':context(item['caseId']),'description':'Fixed synthetic native case dispatch failed'},sleep,budget=budget)
+   deliver(send,status,status_token,{'state':'failure','context':COLLECTED_CONTEXT if kept else context(item['caseId']),'description':'Fixed synthetic native case dispatch failed'},sleep,budget=budget)
+   raise
+ if cohort:
+  # Every collected case reads the same immutable input cohort commit; the collector is bound to it.
+  if len(cohort)!=1:raise ValueError('PUBLICATION')
+  input_commit=next(iter(cohort));kept=sum(1 for item in value['cases'] if item['caseId'] in collected and deferred(item['caseId'],dispatched_at) is None)
+  deliver(send,status,status_token,{'state':'pending','context':COLLECTED_CONTEXT,'description':str(kept)+' collected native candidate cases queued input:'+input_commit},sleep,budget=budget)
+  started=now();title=collector_title(value['requestId'])
+  confirm=None if builder is None else (lambda:created(None,builder,started,actions_token,get,workflow=COLLECTOR,title=title))
+  try:deliver(send,'https://api.github.com/repos/'+BUILDER+'/actions/workflows/native-collect.yml/dispatches',actions_token,{'ref':'main','inputs':collector_inputs(value,input_commit,dispatched_at)},sleep,confirm,budget)
+  except Exception:
+   deliver(send,status,status_token,{'state':'failure','context':COLLECTED_CONTEXT,'description':'Native output collector dispatch failed'},sleep,budget=budget)
    raise
  return count
 
@@ -153,7 +186,11 @@ def main():
   value=publication(path.read_bytes(),os.environ['COMMIT_SHA'])
   # Written by publish-htkk-web-inputs.py earlier in this same run: its request id is this run's id.
   if value['requestId']!=os.environ.get('GITHUB_RUN_ID'):raise ValueError('PUBLICATION')
-  count=dispatch(value,os.environ.get('BUILDER_ACTIONS_TOKEN'),os.environ.get('SOURCE_STATUS_TOKEN'),builder=sha(os.environ.get('GITHUB_SHA')))
-  print(str(count)+' immutable synthetic native cases dispatched'+('' if count==len(CASES) else ', '+str(len(CASES)-count)+' deferred (no status)')+'; results use separate commit statuses.')
+  # Candidates are collected unless the repository variable NATIVE_CANDIDATE_RETENTION is 'direct' (each job then
+  # writes its own refs and status, as before the collector existed).
+  mode=os.environ.get('NATIVE_CANDIDATE_RETENTION') or 'collected'
+  if mode not in ('collected','direct'):raise ValueError('RETENTION')
+  count=dispatch(value,os.environ.get('BUILDER_ACTIONS_TOKEN'),os.environ.get('SOURCE_STATUS_TOKEN'),builder=sha(os.environ.get('GITHUB_SHA')),collected=frozenset(case_registry.CANDIDATE_CASES) if mode=='collected' else frozenset())
+  print(str(count)+' immutable synthetic native cases dispatched'+('' if count==len(CASES) else ', '+str(len(CASES)-count)+' deferred (no status)')+'; release-gating results use separate commit statuses, collected candidates one aggregate status and the cohort index.')
  except Exception:raise SystemExit('Native-case dispatch failed; no raw response, input, path or credential published.')
 if __name__=='__main__':main()

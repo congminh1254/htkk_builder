@@ -233,6 +233,15 @@ def case_inputs(token,fetch,production,source_commit,case,artifact_commit,inputs
   if not isinstance(value,dict) or value.get('sha')!=source_commit:fail('SOURCE_COMMIT')
  return files
 
+# Output retention of a native job (probe input output_retention): 'direct' writes the output commit, its append-only
+# tag and its branch from the job; 'collected' writes only the content-addressed output commit, and the native output
+# collector (collect-native-outputs.py) checks main == source and writes the refs of many cases at once.
+RETENTION_MODES=('direct','collected')
+def collected(environment):
+ mode=environment.get('NATIVE_OUTPUT_RETENTION') or 'direct'
+ if mode not in RETENTION_MODES:fail('STAGING')
+ return mode=='collected'
+
 def assert_current(fetch,token,source_commit):
  current=fetch('/git/ref/heads/main',token)
  if not isinstance(current,dict) or current.get('ref')!='refs/heads/main' or not isinstance(current.get('object'),dict) or current['object'].get('type')!='commit':fail('API_SHAPE')

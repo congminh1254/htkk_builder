@@ -19,9 +19,15 @@ def payload(case,result,server,run,artifact=None,version=oracle.DEFAULT):
  value={'state':'success' if result=='success' else 'failure','context':oracle.status_context(dispatch.CONTEXTS[case],version),'description':'Fixed synthetic native case '+('passed' if result=='success' else 'did not pass')+('' if version==oracle.DEFAULT else ' on HTKK '+version),'target_url':server+'/'+dispatch.BUILDER+'/actions/runs/'+run}
  if artifact:value['description']+=' input:'+artifact
  return value
+def collected(environment):
+ # A collected case (probe input output_retention=collected) has no per-case status; collect-native-outputs.py records it.
+ mode=environment.get('NATIVE_OUTPUT_RETENTION') or 'direct'
+ if mode not in ('direct','collected'):raise ValueError('RETENTION')
+ return mode=='collected'
 def main():
  try:
   if os.environ.get('GITHUB_REPOSITORY')!=dispatch.BUILDER:raise ValueError('BUILDER')
+  if collected(os.environ):print('Collected native case: no per-case status; the native output collector records its result.');return
   commit=dispatch.sha(os.environ.get('COMMIT_SHA'))
   value=payload(os.environ.get('WEB_CASE_ID'),os.environ.get('PROBE_RESULT'),os.environ.get('GITHUB_SERVER_URL'),os.environ.get('GITHUB_RUN_ID'),os.environ.get('WEB_ARTIFACT_COMMIT')or None,oracle.version(os.environ))
   if not publish_status(commit,value,os.environ):print('Superseded native callback ignored.');return

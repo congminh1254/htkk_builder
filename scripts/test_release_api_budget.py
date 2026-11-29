@@ -1,9 +1,11 @@
 """Counted GitHub REST requests one release makes against the private web repository.
 
-Real publisher, reader, dispatcher, callback-guard and cohort code runs against offline fakes; every request
-to the web repository is counted per stage, and the whole release must stay under REQUEST_BUDGET on one token.
-Also the contracts the lower count rests on: one verified cohort commit, one verified commit archive per read,
-the fetch-once digest, create-first append-only tags and the combined-status guard.
+Real publisher, reader, dispatcher, callback-guard, cohort and collector code runs against offline fakes; every
+request to the web repository is counted per stage, and the whole release must stay under REQUEST_BUDGET on one
+token, for the current registry and for a synthetic 400-case cohort. Also the contracts the lower count rests on:
+one verified cohort commit, one verified commit archive per read, the fetch-once digest, create-first append-only
+tags, the combined-status guard and the collected retention (a candidate job writes only its output commit; the
+native output collector writes the refs of many cases per round).
 """
 import contextlib,datetime,hashlib,importlib.util,io,json,math,os,pathlib,subprocess,tarfile,tempfile,unittest,urllib.error
 from unittest.mock import patch
@@ -17,6 +19,8 @@ web_t=load('budget_web_native','test_htkk_web_native_output.py')
 khbs_t=load('budget_khbs_native','test_khbs_native_case.py')
 decl_t=load('budget_declaration_native','test_declaration_native_cases.py')
 d=load('budget_dispatch','dispatch-native-cases.py')
+collect=load('budget_collector','collect-native-outputs.py')
+report=load('budget_report_case','report-native-case.py')
 guard=load('budget_guard','callback_guard.py')
 batch=load('budget_batch','native_batch.py')
 TOKEN='synthetic-token';SOURCE=fx.SHA;REQUEST='4242'
@@ -283,5 +287,148 @@ class ReleaseBudget(unittest.TestCase):
   job=max(c['job fetch'])+8+c['job callback']
   total=c['input publication']+c['dispatch']+len(registry.CASES)*job+c['gate poll']*c['gate polls']+c['gate verify']
   self.assertLess(total,REQUEST_BUDGET,c)
+
+def collecting(fetch,calls):
+ """A publisher fake for a collected job: commits answer with their tree and parents; no ref may be read or written."""
+ def api(path,token,payload=None,method=None):
+  if path.startswith('/git/ref') or path.startswith('/statuses/'):raise AssertionError('A collected job writes no ref or status')
+  value=fetch(path,token,payload,method)
+  if path=='/git/commits':value=dict(value,tree={'sha':payload['tree']},parents=[{'sha':sha} for sha in payload['parents']])
+  return value
+ return api
+
+class CollectedRetention(unittest.TestCase):
+ """A collected (candidate) job: the same validation, then only the private check, one tree and one commit."""
+ def test_collected_job_writes_only_its_output_commit_after_the_privacy_check(self):
+  for module,native,provenance,inputs,fetch,calls,today,version in publications():
+   with self.subTest(publisher=module.__name__):
+    del calls[:];record=module.publish(native,provenance,TOKEN,collecting(fetch,calls),today,retain_immutable=True,version=version,inputs=inputs,defer_refs=True)
+    self.assertEqual([path for path,*_ in calls],['','/git/trees','/git/commits'])
+    tree=calls[2][2]['tree'];self.assertEqual(calls[2][2]['parents'],[])
+    self.assertEqual(record['status'],'committed');self.assertEqual(record['treeSha'],tree);self.assertEqual(record['inputCommit'],provenance['artifactCommit'])
+    # Every other field is the direct record's, for the same output commit.
+    del calls[:];direct=module.publish(native,provenance,TOKEN,retaining(fetch,provenance['sourceCommit'],calls),today,retain_immutable=True,version=version,inputs=inputs)
+    self.assertEqual({k:v for k,v in record.items() if k not in ('status','treeSha','inputCommit')},{k:v for k,v in direct.items() if k!='status'})
+    self.assertEqual(direct['status'],'published')
+ def test_collected_job_keeps_every_check_before_its_writes(self):
+  for module,native,provenance,inputs,fetch,calls,today,version in publications():
+   with self.subTest(publisher=module.__name__):
+    def answer(path,token,payload=None,method=None):
+     if path=='':calls.append((path,token,payload,method));return {'private':False,'full_name':p.REPO}
+     return collecting(fetch,calls)(path,token,payload,method)
+    del calls[:]
+    with self.assertRaises(Exception) as error:module.publish(native,provenance,TOKEN,answer,today,retain_immutable=True,version=version,inputs=inputs,defer_refs=True)
+    self.assertEqual(module.safe_failure(error.exception)['code'],'PRIVATE_REPO');self.assertEqual(len(calls),1)
+    altered=dict(inputs);name=next(n for n in inputs if n!='manifest.json');altered[name]=inputs[name]+b' ';del calls[:]
+    with self.assertRaises(Exception) as error:module.publish(native,provenance,TOKEN,collecting(fetch,calls),today,retain_immutable=True,version=version,inputs=altered,defer_refs=True)
+    self.assertEqual(module.safe_failure(error.exception)['code'],'HASH');self.assertFalse(any(path in ('/git/trees','/git/commits') for path,*_ in calls))
+    # Deferred refs need the collector's main == source check: never without retain_immutable.
+    del calls[:]
+    with self.assertRaises(Exception) as error:module.publish(native,provenance,TOKEN,collecting(fetch,calls),today,retain_immutable=False,version=version,inputs=inputs,defer_refs=True)
+    self.assertEqual(module.safe_failure(error.exception)['code'],'PROVENANCE');self.assertEqual(calls,[])
+    # The commit the collector will anchor must be exactly the parentless commit of the written tree.
+    for change in ({'parents':[{'sha':'f'*40}]},{'tree':{'sha':'f'*40}},{'tree':None}):
+     def odd(path,token,payload=None,method=None,change=change):
+      value=collecting(fetch,calls)(path,token,payload,method)
+      return dict(value,**change) if path=='/git/commits' else value
+     with self.subTest(change=change),self.assertRaises(Exception) as error:module.publish(native,provenance,TOKEN,odd,today,retain_immutable=True,version=version,inputs=inputs,defer_refs=True)
+     self.assertEqual(module.safe_failure(error.exception)['code'],'API_SHAPE')
+ def test_job_mode_comes_from_the_probe_input(self):
+  workflow=(ROOT.parent/'.github/workflows/probe-htkk-windows.yml').read_text()
+  for script in ('publish-htkk-web-native-output.py','publish-htkk-declaration-native-output.py','publish-htkk-khbs-native-output.py'):
+   self.assertIn('defer_refs=transport.collected(os.environ)',(ROOT/script).read_text(),script)
+   step=workflow.split('run: python ./scripts/'+script,1)[0].rsplit('- name:',1)[1]
+   self.assertIn('NATIVE_OUTPUT_RETENTION: ${{ inputs.output_retention }}',step,script)
+
+GATE=len(registry.GATE_CASES)
+EXTRA_CONTEXTS=3 # htkk-builder, htkk-native/candidates and the native harness sample, besides the gating cases
+SYNTHETIC=400
+DECEMBER=datetime.datetime(2026,12,2,tzinfo=datetime.timezone.utc)
+class Anything:
+ """A web fake for collector rounds over synthetic cases: every request is recorded and answered."""
+ def __init__(self):self.calls=[];self.n=0
+ def __call__(self,path,token,payload=None,method=None):
+  self.calls.append(path)
+  if path=='':return {'private':True,'full_name':collect.SOURCE}
+  if path=='/git/trees':return web_t.GIT.tree(payload)
+  if path=='/git/commits':self.n+=1;return {'sha':'%040x'%self.n,'tree':{'sha':payload['tree']},'parents':[{'sha':sha} for sha in payload['parents']]}
+  if path=='/git/ref/heads/main':return {'ref':'refs/heads/main','object':{'type':'commit','sha':SOURCE}}
+  if path.startswith('/git/ref/tags/'):raise http_error(404)
+  if path=='/git/refs' or path.startswith('/git/refs/heads/'):
+   ref=payload.get('ref') or 'refs/heads/'+path[len('/git/refs/heads/'):]
+   return {'ref':ref,'object':{'type':'commit','sha':payload['sha']}}
+  raise AssertionError('Unexpected path '+path)
+
+def print_counts(total,c,whole):
+ if os.environ.get('HTKK_PRINT_BUDGET'):print(json.dumps({'cases':total,'total':whole,**c},sort_keys=True))
+class CollectedReleaseBudget(unittest.TestCase):
+ """The release as it runs now: gating cases direct, candidates collected; per stage, for the registry and 400 cases."""
+ def stages(self,total):
+  result,calls,tree,artifact,_=release();collected=total-GATE;self.assertGreater(collected,0)
+  counts={}
+  # Input publication: measured for the registry; a larger cohort only adds inline tree requests (INLINE_CHUNK each).
+  trees=sum(path=='/git/trees' for path,*_ in calls);size=sum(len(body) for body in tree.values())
+  counts['input publication']=len(calls) if total==len(registry.CASES) else len(calls)-trees+math.ceil(size*total/len(registry.CASES)/p.INLINE_CHUNK)+1
+  # Dispatch: the real dispatcher over `total` cases (the synthetic ones repeat registered candidates).
+  cases=list(result['cases'])+[{'caseId':registry.CANDIDATE_CASES[i%len(registry.CANDIDATE_CASES)],'artifactCommit':artifact} for i in range(total-len(registry.CASES))]
+  sent=[];d.dispatch(dict(result,cases=cases),'actions','status',send=lambda url,token,payload:sent.append(url),now=lambda:DECEMBER,collected=frozenset(registry.CANDIDATE_CASES))
+  counts['dispatch']=sum(url.startswith('https://api.github.com/repos/'+d.REPO+'/') for url in sent)
+  counts['dispatch (builder)']=sum(url.startswith('https://api.github.com/repos/'+d.BUILDER+'/') for url in sent)
+  self.assertEqual(counts['dispatch'],GATE+1);self.assertEqual(counts['dispatch (builder)'],total+1)
+  # Per native job: the fetch (both kinds), then the retention and callback of its kind.
+  counts['job fetch']=max(len(fetch_case(case)[1]) for case,_,_,_ in fx.fixtures())
+  direct=set();kept=set()
+  for module,native,provenance,inputs,fetch,calls_,today,version in publications():
+   del calls_[:];module.publish(native,provenance,TOKEN,retaining(fetch,provenance['sourceCommit'],calls_),today,retain_immutable=True,version=version,inputs=inputs);direct.add(len(calls_))
+   del calls_[:];module.publish(native,provenance,TOKEN,collecting(fetch,calls_),today,retain_immutable=True,version=version,inputs=inputs,defer_refs=True);kept.add(len(calls_))
+  self.assertEqual((direct,kept),({8},{3}));counts['gate job retention']=8;counts['collected job retention']=3
+  contexts=[{'context':'other/'+str(i),'state':'success'} for i in range(GATE+EXTRA_CONTEXTS)]
+  get,read=combined(contexts);guard.allowed(SOURCE,'htkk-native/zero','5','1',TOKEN,TOKEN,get=get)
+  counts['gate job callback']=len(read)+1
+  posted=[]
+  env={'GITHUB_REPOSITORY':d.BUILDER,'NATIVE_OUTPUT_RETENTION':'collected','COMMIT_SHA':SOURCE,'WEB_CASE_ID':registry.CANDIDATE_CASES[0],'PROBE_RESULT':'success','GITHUB_SERVER_URL':'https://github.com','GITHUB_RUN_ID':'5'}
+  with patch.dict(os.environ,env,clear=True),patch.object(report,'publish_status',lambda *a,**k:posted.append(a)),patch('builtins.print'):report.main()
+  counts['collected job callback']=len(posted)
+  # Release gate: polls read the main ref and the combined-status pages (only the gating contexts and a few others now).
+  pages=[];batch.collector.combined_statuses(lambda repo,path:pages.append(path) or {'statuses':contexts[(len(pages)-1)*100:len(pages)*100]},SOURCE)
+  counts['gate poll']=1+len(pages);counts['gate polls']=math.ceil(batch.DEADLINE/batch.POLL)+1;counts['gate verify']=1+GATE
+  # Collector: rounds of at most ROUND_CASES output commits. Worst case: every count-full round, one round per
+  # ROUND_SECONDS until the deadline, and a final index round; each round also updates the aggregate status.
+  web=Anything();entries=[{'caseId':'SYN-%03d'%i,'runId':str(10+i),'runAttempt':1,'conclusion':'success','retained':True,'outputCommit':'%040x'%(0xf000+i),'outputTree':'f'*40,'nativeOutputSha256':'e'*64,'branch':'synthetic-%03d-output'%i} for i in range(collected)]
+  cohort={'sourceCommit':SOURCE,'requestId':REQUEST,'inputCommit':'d'*40,'builderCommit':'c'*40,'planSha256':None,'collectorRunId':'9'}
+  previous=None;rounds=0
+  for start in range(0,collected,collect.ROUND_CASES):
+   batch_=entries[start:start+collect.ROUND_CASES];rounds+=1;previous=collect.write_round(web,TOKEN,cohort,rounds,batch_,previous,entries[:start+len(batch_)])
+  per_round=len(web.calls)-collected # one branch update per case
+  fixed=per_round//rounds;self.assertEqual(per_round,fixed*rounds) # the same fixed requests every round
+  before=len(web.calls);collect.write_round(web,TOKEN,cohort,rounds+1,[],previous,entries);self.assertEqual(len(web.calls)-before,fixed) # a round without new outputs: the same fixed requests
+  counts['collector round']=fixed+1 # plus its aggregate status
+  counts['collector rounds']=math.ceil(collected/collect.ROUND_CASES)+math.ceil(collect.DEADLINE/collect.ROUND_SECONDS)+1
+  counts['collector per case']=1;counts['collector fixed']=3 # the input anchor read, the final main check and the final status
+  counts['gate cases']=GATE;counts['collected cases']=collected
+  return counts
+ def total(self,c):
+  gate=c['gate cases']*(c['job fetch']+c['gate job retention']+c['gate job callback'])
+  kept=c['collected cases']*(c['job fetch']+c['collected job retention']+c['collected job callback']+c['collector per case'])
+  return c['input publication']+c['dispatch']+gate+kept+c['gate poll']*c['gate polls']+c['gate verify']+c['collector round']*c['collector rounds']+c['collector fixed']
+ def test_registry_and_400_case_releases_fit_the_request_budget(self):
+  for total in (len(registry.CASES),SYNTHETIC):
+   with self.subTest(cases=total):
+    c=self.stages(total)
+    self.assertEqual(c['job fetch'],2);self.assertEqual(c['gate job callback'],3);self.assertEqual(c['collected job callback'],0)
+    self.assertEqual(c['gate poll'],2);self.assertEqual(c['collector round'],8)
+    # A collected case costs at most six web requests: its fetch, private check, tree, commit and one branch update.
+    self.assertLessEqual(c['job fetch']+c['collected job retention']+c['collected job callback']+c['collector per case'],6)
+    self.assertLess(self.total(c),REQUEST_BUDGET,c)
+    print_counts(total,c,self.total(c))
+  # The direct release of the whole registry (every job writing its own refs and status) would not fit 400 cases.
+  direct=ReleaseBudget().counts();per_case=max(direct['job fetch'])+8+4
+  self.assertGreater(30+SYNTHETIC+SYNTHETIC*(per_case+3),REQUEST_BUDGET)
+ def test_builder_token_stays_under_its_hourly_limit(self):
+  # GITHUB_TOKEN: 1000 REST requests per hour per repository. The dispatch burst (one workflow dispatch per case
+  # and the collector), then per hour: run listings every POLL seconds (100 runs a page) and two reads (jobs, log)
+  # per completed case, at most 20 concurrent Windows jobs of at least ten minutes each.
+  listing=math.ceil(SYNTHETIC/100)*math.ceil(3600/collect.POLL);completed=20*6
+  self.assertLess(SYNTHETIC+1+listing+2*completed,1000)
 
 if __name__=='__main__':unittest.main()

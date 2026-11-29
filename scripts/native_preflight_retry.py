@@ -348,8 +348,10 @@ def classify(jobs,records,version=None):
   return None
  return None
 
-def recover(status,case,source,builder,input_commit,get,records,send,actions_token,status_token,retried):
- if not actions_token or not status_token:return False
+def recover(status,case,source,builder,input_commit,get,records,send,actions_token,status_token,retried,report=True):
+ # report=False: a collected case (collect-native-outputs.py) has no per-case commit status; the collector records
+ # the retry in its cohort index instead, so no status token is needed or used.
+ if not actions_token or (report and not status_token):return False
  if status.get('state')not in ('failure','error')or not CONTEXT.fullmatch(case):return False
  if not re.fullmatch('[a-f0-9]{40}',source)or not re.fullmatch('[a-f0-9]{40}',builder)or not re.fullmatch('[a-f0-9]{40}',input_commit):return False
  if 'input:'+input_commit not in status.get('description',''):return False
@@ -374,6 +376,6 @@ def recover(status,case,source,builder,input_commit,get,records,send,actions_tok
  if reason is None:return False
  send('https://api.github.com/repos/'+BUILDER+'/actions/runs/'+rid+'/rerun-failed-jobs',actions_token,{})
  retried.add(rid) # Prevent duplicate POSTs during eventual-consistency delays.
- send('https://api.github.com/repos/'+SOURCE+'/statuses/'+source,status_token,{'state':'pending','context':case,'target_url':status['target_url'],'description':'One classified pre-tax retry input:'+input_commit})
+ if report:send('https://api.github.com/repos/'+SOURCE+'/statuses/'+source,status_token,{'state':'pending','context':case,'target_url':status['target_url'],'description':'One classified pre-tax retry input:'+input_commit})
  print('One classified pre-tax retry queued ('+reason+'); whole evidence verification remains required.',flush=True)
  return True

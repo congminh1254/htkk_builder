@@ -1,0 +1,57 @@
+name: HTKK native output collector
+# Public fixed request id only; lets the release dispatcher detect an already-created collector before any retry.
+run-name: HTKK native output collector ${{ inputs.request_id }}
+on:
+  workflow_dispatch:
+    inputs:
+      commit_sha:
+        description: Full private source commit SHA of the release
+        required: true
+      request_id:
+        description: Builder release run id (the request id in every case context)
+        required: true
+      input_commit:
+        description: Immutable private input cohort commit of the release
+        required: true
+      plan_sha256:
+        description: sha256 of the source case plan, or none
+        required: true
+      dispatched_at:
+        description: UTC time the release dispatched its native cases (YYYY-MM-DDTHH:MM:SSZ)
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: htkk-native-collect-${{ inputs.request_id }}
+  cancel-in-progress: false
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # Waits for the collected (candidate) native runs of one release; writes their output refs in rounds.
+    timeout-minutes: 355
+    permissions:
+      contents: read
+      # rerun-failed-jobs for the one classified pre-tax retry of a failed collected case.
+      actions: write
+    steps:
+      - name: Checkout trusted builder
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Test public runner contract
+        run: python3 -m unittest discover -s scripts -p 'test_*.py'
+      # Never executes private source or supplier code; reads only run metadata and logs of this builder, and writes
+      # only fixed refs, one index file and one aggregate status to the private source repository.
+      - name: Retain collected native candidate outputs privately
+        env:
+          SOURCE_PUBLISH_TOKEN: ${{ secrets.SOURCE_PUBLISH_TOKEN || secrets.SOURCE_READ_TOKEN }}
+          SOURCE_STATUS_TOKEN: ${{ secrets.SOURCE_STATUS_TOKEN || secrets.SOURCE_READ_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          BUILDER_ACTIONS_TOKEN: ${{ github.token }}
+          COMMIT_SHA: ${{ inputs.commit_sha }}
+          REQUEST_ID: ${{ inputs.request_id }}
+          INPUT_COMMIT: ${{ inputs.input_commit }}
+          PLAN_SHA256: ${{ inputs.plan_sha256 }}
+          DISPATCHED_AT: ${{ inputs.dispatched_at }}
+        run: python3 scripts/collect-native-outputs.py

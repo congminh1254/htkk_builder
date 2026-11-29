@@ -106,7 +106,9 @@ def read_evidence(directory,run_id,builder_commit,source_commit,case_id,artifact
  validate_native(native,case_id,today,version)
  return native,metadata
 
-def publish(native,metadata,token,fetch=None,today=None,retain_immutable=False,version=oracle.DEFAULT,inputs=None):
+def publish(native,metadata,token,fetch=None,today=None,retain_immutable=False,version=oracle.DEFAULT,inputs=None,defer_refs=False):
+ # A collected retention defers its ref writes to the collector, which checks main == source before them.
+ if defer_refs and not retain_immutable:fail('PROVENANCE')
  # Revalidate even when called independently of the fixed-path staging reader.
  metadata=validate_provenance(json.dumps(metadata).encode('utf-8'),native,metadata.get('runId'),metadata.get('builderCommit'),metadata.get('sourceCommit'),metadata.get('caseId'),metadata.get('artifactCommit'),str(metadata.get('runAttempt','')),version)
  checked=validate_native(native,metadata['caseId'],today,version)
@@ -135,10 +137,18 @@ def publish(native,metadata,token,fetch=None,today=None,retain_immutable=False,v
   'files':{NAMES[0]:{'sha256':metadata['originalOutputSha256'],'bytes':len(native)}},'fullRoundTrip':False,'qualificationGranted':False}
  files={NAMES[0]:native,'manifest.json':(json.dumps(manifest,ensure_ascii=False,sort_keys=True,separators=(',',':'))+'\n').encode('utf-8')}
  if len(files['manifest.json'])>reader.MAX_MANIFEST:fail('MANIFEST')
+ def status_record(commit_sha):return {'format':'htkk-declaration-native-output-publication-status-v1','status':'published','caseId':metadata['caseId'],'sourceCommit':metadata['sourceCommit'],'artifactCommit':commit_sha,'nativeOutputSha256':metadata['originalOutputSha256'],'bytes':len(native),'allTaxValuesMatched':comparison['allTaxValuesMatched'],'mismatchSectionMask':comparison['mismatchSectionMask'],'mismatchLeafOrdinals':[n for n in comparison['mismatchLeafOrdinals'] if type(n) is int and 0<n<=4096][:declaration.MISMATCH_ORDINALS]}
  tree_sha=transport.write_flat_tree(fetch,token,files)
  commit=fetch('/git/commits',token,{'message':'Private original native declaration reexport '+metadata['caseId']+' '+metadata['sourceCommit'],'tree':tree_sha,'parents':[]})
  if not isinstance(commit,dict):fail('API_SHAPE')
  artifact=exact_sha(commit.get('sha'))
+ if defer_refs:
+  # Collected retention (collect-native-outputs.py): this job writes only its content-addressed output commit.
+  # main == source, the append-only anchor and the output branch are written by the collector, which reads this
+  # record from the authenticated run's log; nothing here names a ref.
+  # The collector anchors this exact commit: it must be the parentless commit of the tree written above.
+  if not isinstance(commit.get('tree'),dict) or commit['tree'].get('sha')!=tree_sha or commit.get('parents')!=[]:fail('API_SHAPE')
+  return deferred(status_record(artifact),tree_sha,metadata)
  if retain_immutable:
   transport.assert_current(fetch,token,metadata['sourceCommit']);transport.immutable_refs.retain(fetch,token,'output',metadata['sourceCommit'],metadata['caseId']+oracle.suffix(version),artifact)
  # A non-default oracle keeps its own branch: it never replaces the default cohort's retained output.
@@ -154,7 +164,12 @@ def publish(native,metadata,token,fetch=None,today=None,retain_immutable=False,v
   exact_sha(existing['object'].get('sha'))
   updated=fetch('/git/refs/heads/'+branch,token,{'sha':artifact,'force':True},'PATCH')
  if not isinstance(updated,dict) or updated.get('ref')!='refs/heads/'+branch or not isinstance(updated.get('object'),dict) or updated['object'].get('type')!='commit' or updated['object'].get('sha')!=artifact:fail('API_SHAPE')
- return {'format':'htkk-declaration-native-output-publication-status-v1','status':'published','caseId':metadata['caseId'],'sourceCommit':metadata['sourceCommit'],'artifactCommit':artifact,'nativeOutputSha256':metadata['originalOutputSha256'],'bytes':len(native),'allTaxValuesMatched':comparison['allTaxValuesMatched'],'mismatchSectionMask':comparison['mismatchSectionMask'],'mismatchLeafOrdinals':[n for n in comparison['mismatchLeafOrdinals'] if type(n) is int and 0<n<=4096][:declaration.MISMATCH_ORDINALS]}
+ return status_record(artifact)
+
+def deferred(record,tree_sha,metadata):
+ """The record of a collected retention: the published record's fields, status 'committed', plus the tree and the
+ pinned input the collector checks (collect-native-outputs.py); no branch or tag exists yet."""
+ return {**record,'status':'committed','treeSha':exact_sha(tree_sha),'inputCommit':exact_sha(metadata['artifactCommit'])}
 
 def main():
  directory=pathlib.Path(os.environ.get('RUNNER_TEMP',''))/DIRECTORY
@@ -165,7 +180,7 @@ def main():
   if not directory.exists():print(json.dumps({'format':'htkk-declaration-native-output-publication-status-v1','status':'not-staged'},separators=(',',':')));return
   version=oracle.version(os.environ)
   native,metadata=read_evidence(directory,os.environ.get('GITHUB_RUN_ID'),os.environ.get('GITHUB_SHA'),os.environ.get('EXPECTED_WEB_SOURCE_SHA'),os.environ.get('EXPECTED_WEB_CASE_ID'),os.environ.get('WEB_ARTIFACT_COMMIT'),os.environ.get('GITHUB_RUN_ATTEMPT',''),version=version)
-  print(json.dumps(publish(native,metadata,token,retain_immutable=True,version=version,inputs=transport.job_inputs(metadata)),separators=(',',':')))
+  print(json.dumps(publish(native,metadata,token,retain_immutable=True,version=version,inputs=transport.job_inputs(metadata),defer_refs=transport.collected(os.environ)),separators=(',',':')))
  except Exception as error:
   print(json.dumps(safe_failure(error),separators=(',',':')))
   raise SystemExit('Native declaration output retention failed; no XML, paths, credentials or raw remote error published.')
