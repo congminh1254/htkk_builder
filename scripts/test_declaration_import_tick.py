@@ -59,8 +59,9 @@ def plan_block(case_id):
 
 class Registration(unittest.TestCase):
     def test_u5_310_is_the_only_tick_case_non_gating_on_the_5_8_2_oracle(self):
-        # U5 3.1.0 (ticks) and the 05-1/PBT cases of L7/Z8 (combo edits of Thuế tỉnh/CCT and CQT quản lý).
-        self.assertEqual(registry.DECLARATION_TICK_CASES, (CASE, PL03, '05KK-PBT-two-provinces-Q3-2026', '05KK-TT89-PBT-two-provinces-Q4-2026', Z3))
+        # U5 3.1.0 (ticks) and the 05-1/PBT cases of L7/Z8 (combo edits of Thuế tỉnh/CCT and CQT quản lý); the 01/TTS periods not in
+        # whole months (number edits of the giá on the bảng kê sheet).
+        self.assertEqual(registry.DECLARATION_TICK_CASES, (CASE, PL03, '05KK-PBT-two-provinces-Q3-2026', '05KK-TT89-PBT-two-provinces-Q4-2026', '01TTS-partial-months-Y2025', '01TTS-organization-partial-month-M10-2026', '01TTS-organization-partial-months-Q4-2026', Z3))
         self.assertEqual(registry.input_mode(PL03), registry.IMPORT_TICK_MODE); self.assertEqual(registry.htkk_version(PL03), '5.8.2')
         self.assertIs(registry.CASES[PL03]['releaseGate'], False); self.assertEqual(registry.CASES[PL03]['adapterId'], '01-cnkd-hkd-3.1.0-pl03')
         self.assertEqual(registry.input_mode(CASE), registry.IMPORT_TICK_MODE)
@@ -70,7 +71,7 @@ class Registration(unittest.TestCase):
         self.assertIs(registry.CASES[CASE]['releaseGate'], False)
         self.assertNotIn(CASE, registry.DECLARATION_ENTRY_CASES)
         formats = (ROOT / 'HtkkNativeCaseFormats.ps1').read_text()
-        self.assertIn("$HtkkDeclarationTickCases=@('" + CASE + "','" + PL03 + "','05KK-PBT-two-provinces-Q3-2026','05KK-TT89-PBT-two-provinces-Q4-2026','" + Z3 + "')", formats)
+        self.assertIn("$HtkkDeclarationTickCases=@('" + CASE + "','" + PL03 + "','05KK-PBT-two-provinces-Q3-2026','05KK-TT89-PBT-two-provinces-Q4-2026','01TTS-partial-months-Y2025','01TTS-organization-partial-month-M10-2026','01TTS-organization-partial-months-Q4-2026','" + Z3 + "')", formats)
         # Same adapter, producer case and branches as before: the web input does not change.
         self.assertEqual(registry.CASES[CASE]['adapterId'], '01-cnkd-hkd-3.1.0-pl01')
         self.assertEqual(registry.CASES[CASE]['producerCase'], 'cnkd01-310-pl01-three-groups-q3-2026')
@@ -553,3 +554,45 @@ class ComboGuardAfterPreviousEdit(unittest.TestCase):
         self.assertIn('"declarationTickGuardMask"', ENTRY)
         khbs = (ROOT / 'HtkkDeclarationKhbs.cs').read_text(encoding='utf-8')
         self.assertIn('declarationTickGuardMask=0;declarationTickPreviousListDropped=false;', khbs)
+
+
+class TtsPartialPeriods(unittest.TestCase):
+    """01/TTS periods not in whole months (htkk_web TTS01_PARTIAL_MONTH_RELEASED): FinishImportXML recomputes nothing, so the plan
+    types the giá of one payment row per contract again on the bảng kê sheet (number|sheet|cell|value, the sheet made active by its
+    tab), 1 first and then the file's price, so that CellChange_1/2 run TinhTongGiaTriHD with the real price."""
+    PLANS = {'01TTS-partial-months-Y2025': ['number|01-1|AE67|1', 'number|01-1|AE67|10000001', 'number|01-1|AE73|1', 'number|01-1|AE73|3000000'],
+             '01TTS-organization-partial-month-M10-2026': ['number|01-2|AE75|1', 'number|01-2|AE75|60000000'],
+             '01TTS-organization-partial-months-Q4-2026': ['number|01-2|AE75|1', 'number|01-2|AE75|45000001']}
+
+    def test_registered_on_the_5_8_2_oracle_with_annex_number_edits(self):
+        body = PLANS[PLANS.index(' internal static HtkkDeclarationTickPlan ImportTick(string caseId){'):]
+        for case_id, edits in self.PLANS.items():
+            self.assertEqual(registry.input_mode(case_id), registry.IMPORT_TICK_MODE)
+            self.assertEqual(registry.htkk_version(case_id), '5.8.2')
+            self.assertIs(registry.CASES[case_id]['releaseGate'], False)
+            block = body[body.index('if(caseId=="' + case_id + '")'):]
+            self.assertEqual(string_array(block, 0), edits)
+            self.assertIn('HtkkOracleBaseline.Ntnn03KhbsRateMethodPins()', block[:block.index(';')])
+        # The plan validator accepts the four-part number edit on a sheet other than 01 only.
+        self.assertIn('parts.Length==4&&parts[0]=="number"&&parts[1].Length>0&&parts[1]!="01"', PLANS)
+        # The driver activates that sheet by its tab before the original editor, as the combo edits do.
+        edit = ENTRY[ENTRY.index(' private void EditDeclarationTick(int index){'):]
+        edit = edit[:edit.index('\n }\n')]
+        self.assertIn('if(parts.Length==4){', edit)
+        self.assertLess(edit.index('DeclarationTickActivate(grid,sheet)'), edit.index('DeclarationEntrySelect(grid,sheet,row,column)'))
+
+    def test_independent_oracle_months(self):
+        cases = load('tick_tts_cases_test', 'htkk_declaration_web_cases.py')
+        months = cases.tts_period_months
+        self.assertEqual(months(1, 1, 2025, 31, 3, 2025), 3)
+        self.assertEqual(months(15, 1, 2025, 14, 4, 2025), 3.0)
+        self.assertEqual(months(21, 9, 2025, 10, 12, 2025), 3 - 10 / 31)
+        self.assertEqual(months(11, 12, 2025, 25, 12, 2025), 15 / 31)
+        self.assertEqual(months(15, 4, 2025, 30, 6, 2025), 2 + 16 / 30)
+        self.assertEqual(months(1, 7, 2025, 20, 9, 2025), 2 + 20 / 30)
+        self.assertEqual(months(31, 1, 2025, 28, 2, 2025), 2.0)
+        rows, main = cases.tts_expected('01TTS-partial-months-Y2025')
+        self.assertEqual([r['ct21'] for r in rows], ['113612914', '30000003', '25333336', '26666669', '26774196', '4838710', '6000000', '6000000'])
+        self.assertEqual((rows[0]['ct22'], main['ct24'], main['ct25']), ('10328447', '119612914', '5980646'))
+        rows, main = cases.tts_expected('01TTS-organization-partial-month-M10-2026')
+        self.assertEqual((rows[0]['ct21'], rows[0]['ct22'], main['ct24'], main['ct25']), ('131612903', '65806452', '42580645', '2129032'))

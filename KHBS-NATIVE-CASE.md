@@ -699,6 +699,15 @@ check before the loop), but its sheet loop still starts at index 1: it calls `Ge
 `AutoBindData_0` and cannot clear the stale AJ lock; `ProcessSheet` and `AddFullPLImportXML` are byte-identical in the three releases.
 The case therefore stays unreachable on 5.8.2, 5.8.4 and 5.8.5 with original actions; `KHBS_01CNKD_PL01_RELEASED` stays false.
 
+### `01CNKD-khbs-increase-M10-2026` and `01CNKD-PL03-khbs-Q3-2026` (W5, HTKK 5.8.2, not yet run)
+
+htkk_web gates `KHBS_01CNKD_MONTHLY_RELEASED` and `KHBS_01CNKD_PL03_RELEASED` (off). Menu.xml U5 has one KieuKy 21 entry (tháng, quý,
+lần phát sinh), KieuKHBS "" and VersionKHBS 3.1.0 for every kỳ, so the kỳ tháng bổ sung is the same whole 3.1.0 B file; the case
+runs on adapter `01-cnkd-hkd-3.1.0-khbs` (periods now quý 3/2026 and tháng 10/2026; per-case `period` in
+`htkk_cnkd_khbs_web_cases.py`) with ô [02] tháng ticked (E_29). PL 03 of NQ 43/2026/QH16 on both versions runs on the new adapter
+`01-cnkd-hkd-3.1.0-khbs-pl03` (tick): after each import `KhbsImportTick` repeats the L291 edit of the lần đầu PL 03 case so that
+capNhatToKhai writes the thuế bù CF again (`CnkdKhbsPlan`: sheet 01-5 "PL 03 43/2026/QH16", web B 281 + 4 leaves).
+
 ### `01CNKD-annex13-khbs-Q3-2026`: the phụ lục giảm thuế GTGT on both versions (adapter `01-cnkd-hkd-3.1.0-khbs-annex13`, HTKK 5.8.2)
 
 htkk_web gate `KHBS_01CNKD_ANNEX13_RELEASED` (off). The annex (Menu sheet 01-3 "PL 142/2024/QH15-174/2024/QH15-204/2025/QH15", XML

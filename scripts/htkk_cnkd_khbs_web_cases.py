@@ -43,6 +43,17 @@ CASES = {
     '01CNKD-annex13-khbs-Q3-2026': {'producerCase': 'cnkd01-annex13-khbs-q3-2026', 'menuId': 'U5', 'soLan': 1, 'web': (10711, '8a832f417bf12c2d53795ae049ee6be15cdfa91211b33dc7bc2c31fe57d21eb6'), 'original': (10711, '3f976cc911f831457b6cb44867fb1ae3ba4e09524cc519ccbf9dcde8755470f9'), 'prior': None, 'leafTarget': 290,
         'annexParts': ('PL_NQ142_GTGT',),
         'expected': {'lines': [[_GTGT, '50000000'], [_TNCN, '50000000'], [_VAT, '400000'], [_PIT, '250000'], ['Thuế GTGT được giảm (PL NQ 204/2025/QH15)', '100000']], 'total': ['22900000', '23550000']}},
+    # Kỳ tháng 10/2026 (htkk_web gate KHBS_01CNKD_MONTHLY_RELEASED, off): the plain rows with ô [02] tháng ticked (E_29); group 01
+    # 300tr -> 350tr as the quý increase case. Menu.xml U5 has one KieuKy 21 entry, KieuKHBS "" and VersionKHBS 3.1.0 for every kỳ.
+    '01CNKD-khbs-increase-M10-2026': {'producerCase': 'cnkd01-khbs-increase-m10-2026', 'menuId': 'U5', 'soLan': 1, 'web': (9697, '76acfb6989c6b9d5efb40c3804d8baa7b0f8a446289c4df348a056279a215681'), 'original': (9697, 'a7c19a7a51303822abe2e7aecaaf6a4328204dacaf64a0743a9a71ef0fa72c72'), 'prior': None, 'leafTarget': 271,
+        'period': ('M', '10/2026', '01/10/2026', '31/10/2026'),
+        'expected': {'lines': [[_GTGT, '50000000'], [_TNCN, '50000000'], [_VAT, '500000'], [_PIT, '250000']], 'total': ['23500000', '24250000']}},
+    # PL 03 of NQ 43/2026/QH16 on both versions (htkk_web gate KHBS_01CNKD_PL03_RELEASED, off): the lần đầu of 01CNKD-TT50-310-pl03-two-
+    # groups-Q3-2026 (rows 01 300tr, 04 200tr, PL 03 mục A group 04 300.000); group 04 200tr -> 250tr. After each import the original L291
+    # edit of that case's tick plan runs capNhatToKhai again (KhbsImportTick), as in its lần đầu run.
+    '01CNKD-PL03-khbs-Q3-2026': {'producerCase': 'cnkd01-pl03-khbs-q3-2026', 'menuId': 'U5', 'soLan': 1, 'web': (10149, '4d50a8974f4c46fd326e9139a05a870da7198c3c63e83e1a9d86310d0c352c77'), 'original': (10146, 'e026a380a85580f184af808b3043ad39c2b09d881bcc3cc5fcce7ec077172c02'), 'prior': None, 'leafTarget': 281,
+        'annexParts': ('PLuc_03_PhaiNop_NQ43',), 'inputMode': IMPORT_TICK,
+        'expected': {'lines': [[_GTGT, '50000000'], [_TNCN, '50000000'], [_VAT, '1500000'], [_PIT, '750000']], 'total': ['13800000', '16050000']}},
 }
 for _spec in CASES.values():
     _spec.setdefault('annexParts', ())

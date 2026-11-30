@@ -19,11 +19,16 @@ PLANS = (ROOT / 'HtkkDeclarationCasePlans.cs').read_text(encoding='utf-8')
 CASE = '01GTGT-TT89-other-province-M10-2026'
 # Its kê khai bổ sung lần 1 (driver declaration-amendment-khbs-inspect): the same profile and period place in every round.
 KHBS_CASE = '01GTGT-TT89-khbs-other-province-M10-2026'
-PLACED = (CASE, KHBS_CASE)
+# 01/TCKT 3.1.0 with 02/BK-KTBĐS on HTKK 5.8.5 (web TCKT01_PROPERTY_TAX_OFFICE_RELEASED): the period dialog places the property in
+# Phường Đồ Sơn and takes its office 10309; the profile keeps 10129 (no 0611 for Y7; 0688 refuses only a cấp cục).
+Y7_CASE = '01TCKT-310-bds-other-province-M10-2026'
+PLACED = (Y7_CASE, CASE, KHBS_CASE)
 DEFAULT = ('10100', 'Thuế Thành phố Hà Nội', '10129', 'Thuế cơ sở 16 Thành phố Hà Nội', '101', 'Thành phố Hà Nội', '10129087', 'Phường Sơn Tây',
            '10100', 'Thuế Thành phố Hà Nội', '10129', 'Thuế cơ sở 16 Thành phố Hà Nội')
 OTHER = ('82500', 'Chi cục Thuế doanh nghiệp lớn', '82500', 'Chi cục Thuế doanh nghiệp lớn', '103', 'Thành phố Hải Phòng', '10309019', 'Phường Đồ Sơn',
          '82500', 'Chi cục Thuế doanh nghiệp lớn', '82500', 'Chi cục Thuế doanh nghiệp lớn')
+PROPERTY = ('10100', 'Thuế Thành phố Hà Nội', '10129', 'Thuế cơ sở 16 Thành phố Hà Nội', '103', 'Thành phố Hải Phòng', '10309019', 'Phường Đồ Sơn',
+            '10300', 'Thuế Thành phố Hải Phòng', '10309', 'Thuế cơ sở 6 Thành phố Hải Phòng')
 
 
 def compiled_table():
@@ -72,12 +77,26 @@ class Places(unittest.TestCase):
             with self.subTest(profile=p, location=l), self.assertRaises(ValueError):
                 g.geography({'taxpayerProfile': p, 'periodLocation': l})
 
+    def test_y7_place_follows_0688_not_0611(self):
+        # 0611 (CQT quản lý = the profile's) is checked for D1 / Z5 only; Y7 with 02/BK-KTBĐS takes the office of the property's xã
+        # and refuses a cấp cục (0688), so a Hải Phòng place keeps the Hà Nội profile.
+        place = {'province': '103', 'ward': '10309019', 'taxOfficeHead': '10300', 'taxOffice': '10309'}
+        y7 = {'unit': {'menuId': 'Y7'}, 'periodLocation': place}
+        self.assertEqual(g.geography(y7), (g.DEFAULT_PROFILE, place))
+        for menu in ('Z5', 'D1'):
+            with self.subTest(menu=menu), self.assertRaises(ValueError):
+                g.geography({'unit': {'menuId': menu}, 'periodLocation': place})
+        with self.assertRaises(ValueError):  # 0688: the cấp cục itself
+            g.geography({'unit': {'menuId': 'Y7'}, 'periodLocation': {**place, 'taxOffice': '10300'}})
+
 
 class Registry(unittest.TestCase):
     def test_only_the_other_province_cases_carry_a_place_and_every_other_case_keeps_the_defaults(self):
         self.assertEqual(registry.GEOGRAPHY_CASES, PLACED)
         for case_id in PLACED:
-            self.assertEqual(g.compiled(registry.CASES[case_id]), OTHER)
+            self.assertEqual(g.compiled(registry.CASES[case_id]), PROPERTY if case_id == Y7_CASE else OTHER)
+        self.assertNotIn('taxpayerProfile', registry.CASES[Y7_CASE])
+        self.assertEqual(registry.CASES[Y7_CASE]['unit']['menuId'], 'Y7')
         self.assertEqual({k: registry.CASES[KHBS_CASE][k] for k in g.FIELDS}, {k: registry.CASES[CASE][k] for k in g.FIELDS})
         self.assertEqual(registry.CASES[KHBS_CASE]['adapterId'], '01-gtgt-tt89-3.0.9-khbs')
         self.assertIn(KHBS_CASE, registry.NTNN_KHBS_CASES)
@@ -88,7 +107,7 @@ class Registry(unittest.TestCase):
 
     def test_the_compiled_table_equals_the_registry(self):
         table = compiled_table()
-        self.assertEqual(table, {None: DEFAULT, CASE: OTHER, KHBS_CASE: OTHER})
+        self.assertEqual(table, {None: DEFAULT, Y7_CASE: PROPERTY, CASE: OTHER, KHBS_CASE: OTHER})
         self.assertEqual(set(table) - {None}, set(registry.GEOGRAPHY_CASES))
         for case_id in registry.GEOGRAPHY_CASES:
             self.assertEqual(table[case_id], g.compiled(registry.CASES[case_id]))

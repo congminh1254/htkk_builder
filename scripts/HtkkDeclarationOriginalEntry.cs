@@ -507,8 +507,17 @@ public sealed partial class HtkkGuiReferenceAutomation {
  private void EditDeclarationTick(int index){
   if(index!=declarationTickActionCount||index<0||index>=declarationTickPlan.Edits.Length)throw new InvalidOperationException();
   if(declarationTickPlan.Edits[index].StartsWith("combo|",StringComparison.Ordinal)){EditDeclarationTickCombo(index);return;}
-  Control grid;object sheet=DeclarationEntrySheet(out grid);SetStage(HtkkAutomationStage.DeclarationImportTickEditing);Record();
-  string[] parts=declarationTickPlan.Edits[index].Split('|');int[] at=DeclarationEntryCell(parts[1]);int row=at[0],column=at[1];
+  string[] parts=declarationTickPlan.Edits[index].Split('|');
+  // number|sheet|cell|value (01/TTS bảng kê): the sheet is made active by a real click on its tab (DeclarationTickActivate, as the
+  // combo edits), then the same original editor path as on sheet 01. parts is shifted so parts[1]/parts[2] are cell/value.
+  Control grid;object sheet;
+  if(parts.Length==4){
+   sheet=DeclarationTickSheet(parts[1],out grid);SetStage(HtkkAutomationStage.DeclarationImportTickEditing);Record();
+   int activation=DeclarationTickActivate(grid,sheet);if(activation!=0){DeclarationTickFail(activation);return;}
+   parts=new string[]{parts[0],parts[2],parts[3]};
+  }
+  else{sheet=DeclarationEntrySheet(out grid);SetStage(HtkkAutomationStage.DeclarationImportTickEditing);Record();}
+  int[] at=DeclarationEntryCell(parts[1]);int row=at[0],column=at[1];
   if(row>=Convert.ToInt32(Get(sheet,"RowCount"))||column>=Convert.ToInt32(Get(sheet,"ColumnCount"))){DeclarationTickFail(6);return;}
   object cell=Cell(sheet,row,column);string type=DeclarationEntryCellKind(cell);
   if(Convert.ToBoolean(Get(cell,"Locked"))){declarationTickMismatchMask|=1<<index;DeclarationTickFail(8);return;}
