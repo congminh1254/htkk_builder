@@ -33,6 +33,9 @@ _DECREASE = (8204, 'e9cf8a4fcd07516504defa20143e7ca54a3adfc3c8f762a56eab27aea88d
 _Q4 = ('Q', '4/2026', '01/10/2026', '31/12/2026')
 _QUARTER = (3303, 'b3709bf1a87a009a7be27e58f29aa5d58b40811adddad4c6c426bfe441cb5038')
 _QUARTER_INCREASE = (9236, '9c8172f52b82c2b658340005add4d02c1cbdaa2676878ce16b3e16d4aefd6202')
+# The lần đầu of the PL 204 cases with the annex on both versions, and what both compute.
+_NQ204 = (4333, '6c0c76373cc065b0c7ca4334f41914866b2fcb58501a0419dd59567a5b2c101e')
+_NQ204_EXPECTED = {'rows': ['[27]', '[28]', '[32]', '[33]', '[34]', '[35]', '[36]', '[40a]', '[40]'], 'annexRows': ['(3)', '(6)', '[09]'], 'subitems': [], 'tongCong7': '4000000', 'tongCong8': '0', 'ct10': '0', 'ct3a_1': '', 'ct3a_2': '0', 'ct3b': '0'}
 # Tháng 10/2026 is due 20/11/2026: ngày lập 13/11/2026 is before it. ct10 is 0 in both cases (no tiểu mục on [40] / [43]), so
 # ct3a_1 stays empty (nil) and ct3a_2 / ct3b are 0.
 CASES = {
@@ -69,6 +72,24 @@ CASES = {
     # [09]-[11], so the tables are those without them. Bổ sung: [32] -> 300.000.000, [33] -> 30.000.000: nine rows, ct7 +10.000.000.
     '01GTGT-TT89-khbs-other-province-M10-2026': {'producerCase': 'gtgt01-tt89-khbs-other-province-m10-2026', 'menuId': 'Z5', 'soLan': 1, 'web': (8777, '8cecea6e074feeb59a8f88ce3896454e17202c376bf4d90b1aa865ba7fdf0abb'), 'original': (3447, 'ec0e594ec204823f90dcbccfba73ab48c11023ff3290b34602633e6ec6f46775'), 'prior': None, 'leafTarget': 304,
         'expected': {'rows': ['[27]', '[28]', '[32]', '[33]', '[34]', '[35]', '[36]', '[40a]', '[40]'], 'subitems': [], 'tongCong7': '10000000', 'tongCong8': '0', 'ct10': '0', 'ct3a_1': '', 'ct3a_2': '0', 'ct3b': '0'}},
+    # PL 204/2025/QH15 (Menu sheet 01_11, XML PLuc/PL_NQ142_GTGT; htkk_web gates GTGT01_TT89_KHBS_NQ204_RELEASED and
+    # GTGT01_TT89_KHBS_NQ204_ADD_RELEASED, off), not yet run. htkk_web reading of HTKK 5.8.4 / 5.8.5 (the same IL in 5.8.2): MapMCT Z5
+    # has five static items of SheetIndex 9 ((3), (4) mua vào, (3), (6) bán ra, [09]; LoaiThue empty), GetDMToKhaiPhuLucKHBS lists
+    # that sheet after the tờ khai, and CollectionStatic01_1_KHBS compares them with ReadSheet_LanTruoc(9) in a second hồ sơ group
+    # (ma_HSo 002609 by GetMaHoSo_01_1_KHBS, ten_HSo the MapMCT SheetName), ct7 0. Lần đầu: the inputs of 01GTGT-TT89-nq204-M10-2026
+    # (native-matched on 5.8.4 and 5.8.5). Bổ sung: the second sale 100.000.025 -> 150.000.025, [32] 350.000.025, [33] 28.000.002:
+    # the nine increase rows (ct7 +4.000.000 on [40]) and PL 204 rows (3) bán ra, (6), [09].
+    '01GTGT-TT89-khbs-nq204-increase-M10-2026': {'producerCase': 'gtgt01-tt89-khbs-nq204-increase-m10-2026', 'menuId': 'Z5', 'soLan': 1, 'web': (10731, '61286b748865722e88f8dfa3c65cb7e92c41cc15838d17f0d4832f9cefd57d5c'), 'original': _NQ204, 'prior': None, 'leafTarget': 363,
+        'annexParts': ('PL_NQ142_GTGT',), 'expected': _NQ204_EXPECTED},
+    # The same on quý 4/2026 (hạn nộp 31/01/2027).
+    '01GTGT-TT89-khbs-nq204-Q4-2026': {'producerCase': 'gtgt01-tt89-khbs-nq204-q4-2026', 'menuId': 'Z5', 'period': _Q4, 'soLan': 1, 'web': (10728, 'fc2f91628d6c8e680d5080788ae79d15929a33691a0c5fef891263bd32ca4e2b'), 'original': (4332, '457031af41580280748c7cfda4649998d1a2027e4f1ae30bf31389be5969e7d0'), 'prior': None, 'leafTarget': 363,
+        'annexParts': ('PL_NQ142_GTGT',), 'expected': _NQ204_EXPECTED},
+    # PL 204 ADDED by the bổ sung: the lần đầu without phụ lục (round 0 opens and imports without it, HtkkDeclarationCasePlans
+    # KhbsAnnexAddedCaseIds), the bổ sung with it. The saved lần trước has no data file for sheet 9 (ReadSheet_LanTruoc null), so
+    # every one of the five items gets a row with ct04 "0", [09] 0 -> 0 included: what this case decides.
+    '01GTGT-TT89-khbs-nq204-add-annex-M10-2026': {'producerCase': 'gtgt01-tt89-khbs-nq204-add-annex-m10-2026', 'menuId': 'Z5', 'soLan': 1, 'web': (10145, '550a831ac24dd20c0dc8dcab036801f8ee9e66abdfa6d9176c130c3d72c62855'), 'original': (3278, 'e50255ee208abcfc7d44294d63705b93f3e251d287d0de9a847228e8330d5b7f'), 'prior': None, 'leafTarget': 345,
+        'annexParts': ('PL_NQ142_GTGT',), 'originalAnnexParts': (),
+        'expected': {'rows': ['[28]', '[33]', '[35]', '[36]', '[40a]', '[40]'], 'annexRows': ['(3)', '(4)', '(3)', '(6)', '[09]'], 'subitems': [], 'tongCong7': '-2000000', 'tongCong8': '0', 'ct10': '0', 'ct3a_1': '', 'ct3a_2': '0', 'ct3b': '0'}},
 }
 # Public HTKK catalogue texts of Z5: Menu.xml sheet name and MaHoSo of the tờ khai, the MapMCT Z5 MauToKhai, the MCT codes and
 # captions of its 30 main-sheet items (as written there), and the DM_MaTM names of tiểu mục 1701 and 7551.
@@ -106,10 +127,20 @@ _ITEMS = (
     ('[43]', 'Thuế giá trị gia tăng còn được khấu trừ chuyển kỳ sau ([43]=[41]-[42])'),
 )
 _SUBITEMS = ('Thuế giá trị gia tăng hàng sản xuất, kinh doanh trong nước (gồm cả dịch vụ trong lĩnh vực dầu khí)', 'Hoàn thuế giá trị gia tăng')
-CATALOGUE_TEXTS = frozenset(_SHEETS + tuple(code for code, _ in _ITEMS) + tuple(caption for _, caption in _ITEMS) + _SUBITEMS)
+# PL 204/2025/QH15 group of 01-1/KHBS: the MapMCT SheetName, the Menu MaHoSo and the five MapMCT codes and captions of SheetIndex 9.
+_NQ204_SHEET = ('PL 142/2024/QH15-174/2024/QH15-204/2025/QH15', '002609')
+_NQ204_ITEMS = (
+    ('(3)', 'Tổng cộng giá trị hàng hóa, dịch vụ mua vào chưa có thuế GTGT được khấu trừ trong kỳ'),
+    ('(4)', 'Tổng cộng thuế GTGT của hàng hóa, dịch vụ mua vào được khấu trừ trong kỳ'),
+    ('(3)', 'Tổng cộng giá trị hàng hóa, dịch vụ chưa có thuế GTGT'),
+    ('(6)', 'Tổng cộng thuế GTGT của hàng hóa, dịch vụ bán ra được giảm'),
+    ('[09]', 'Chênh lệch thuế GTGT của hàng hoá, dịch vụ bán ra và mua vào trong kỳ được áp dụng mức thuế suất thuế giá trị gia tăng 8%'),
+)
+CATALOGUE_TEXTS = frozenset(_SHEETS + tuple(code for code, _ in _ITEMS) + tuple(caption for _, caption in _ITEMS) + _SUBITEMS
+                            + _NQ204_SHEET + tuple(code for code, _ in _NQ204_ITEMS) + tuple(caption for _, caption in _NQ204_ITEMS))
 for _spec in CASES.values():
     _spec['catalogueTexts'] = CATALOGUE_TEXTS
     _spec['inputMode'] = IMPORT
-    _spec['annexParts'] = ()
+    _spec.setdefault('annexParts', ())
     _spec['htkkVersion'] = HTKK_VERSION
     _spec['producer'], _spec['exporter'] = PRODUCER, EXPORTER

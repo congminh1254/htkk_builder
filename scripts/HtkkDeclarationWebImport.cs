@@ -275,7 +275,8 @@ public sealed partial class HtkkGuiReferenceAutomation {
   declarationAnnexListMask|=2;declarationAnnexListFailed=false;declarationAnnexMatched=true;Record();
  }
  private void SelectDeclarationAnnexes(Control period){
-  HtkkDeclarationCasePlan plan=declarationPlan;bool[] found=new bool[plan.Annexes.Length];
+  // Round 0 of a bổ sung that adds its phụ lục opens without it (HtkkDeclarationCasePlans.RoundPlan); every other round, the case plan.
+  HtkkDeclarationCasePlan plan=HtkkDeclarationCasePlans.RoundPlan(declarationPlan,DeclarationKhbsMode()?declarationKhbsRound:-1);bool[] found=new bool[plan.Annexes.Length];
   Control[] annexes=period.Controls.Find("axfpsPhuLuc",true);
   if(annexes.Length!=1||!IsSpread(annexes[0])){declarationAnnexMatched=plan.Annexes.Length==0;return;}
   Control grid=annexes[0];bool hidden=HtkkDeclarationCasePlans.AnnexPanelHidden(plan);
@@ -445,7 +446,7 @@ public sealed partial class HtkkGuiReferenceAutomation {
   if(declarationClock==null)declarationClock=Stopwatch.StartNew();
   object sheet=Get(grid,"ActiveSheet");bool ready=Convert.ToBoolean(Get(sheet,"AutoCalculation"))&&forms[0].Enabled&&grid.Enabled&&!OriginalMessageVisible();
   declarationIdentityMatched=DeclarationIdentity();declarationSourcePinsMatched=DeclarationPinsMatched();ObserveDeclarationPeriodShape();
-  bool matched=ready&&declarationIdentityMatched&&declarationSourcePinsMatched&&declarationSheetCount>=1+(HtkkDeclarationCasePlans.ImportAddsAllAnnexes(declarationPlan)?0:declarationPlan.Annexes.Length)&&declarationSheetCount<=64;
+  bool matched=ready&&declarationIdentityMatched&&declarationSourcePinsMatched&&declarationSheetCount>=1+(HtkkDeclarationCasePlans.ImportAddsAllAnnexes(declarationPlan)?0:HtkkDeclarationCasePlans.RoundPlan(declarationPlan,DeclarationKhbsMode()?declarationKhbsRound:-1).Annexes.Length)&&declarationSheetCount<=64;
   // Original load may pump a progress form while sheet binding is still in flight.
   if(!matched&&declarationClock.Elapsed.TotalSeconds<3){SetStage(HtkkAutomationStage.DeclarationSheetWaiting);Record();return;}
   if(!matched){DeclarationTerminal(HtkkAutomationStage.DeclarationSheetContractNotMatched);return;}

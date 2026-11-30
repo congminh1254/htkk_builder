@@ -690,6 +690,24 @@ by `AutoBindData_0`; trụ sở chính G_260), and pressing one would change the
 original ticks, HTKK 5.8.2 gives no original action that re-runs `lockUnLockA_TK` for sheet 0 in a U5 bổ sung round, so this case
 cannot reach Kết xuất. `01CNKD-PL01-khbs-Q3-2026` stays registered as a non-gating observation case; htkk_web keeps
 `KHBS_01CNKD_PL01_RELEASED` false and refuses a 01/CNKD bổ sung with a phụ lục giảm thuế ("Trường hợp này lập bằng HTKK.").
+
+Re-check for HTKK 5.8.4 and 5.8.5 (work/w1, static, nothing dispatched): `CnkdHkd01TT50Nckt310.lockUnLockA_TK`, `AutoBindData_0` and
+`ButtonClick_0` have the same IL bodies in the 5.8.2, 5.8.4 and 5.8.5 Business.dll, and their only callers of `lockUnLockA_TK` are still
+`AutoBindData_0` and `ButtonClick_0`. The "Thêm phụ lục" route (`frmWinSelectPhuLuc.btnDongY_Click`) changed in 5.8.4 (a Z5-only 0716
+check before the loop), but its sheet loop still starts at index 1: it calls `GetHTKKSheetInfo`, `WinSpreadProcess.ProcessSheet` and
+`WinDoWorkEvent.RefreshSheet` (`Refresh_<index>`) only for annex sheets newly ticked there, never for sheet 0, so it cannot run
+`AutoBindData_0` and cannot clear the stale AJ lock; `ProcessSheet` and `AddFullPLImportXML` are byte-identical in the three releases.
+The case therefore stays unreachable on 5.8.2, 5.8.4 and 5.8.5 with original actions; `KHBS_01CNKD_PL01_RELEASED` stays false.
+
+### `01CNKD-annex13-khbs-Q3-2026`: the phụ lục giảm thuế GTGT on both versions (adapter `01-cnkd-hkd-3.1.0-khbs-annex13`, HTKK 5.8.2)
+
+htkk_web gate `KHBS_01CNKD_ANNEX13_RELEASED` (off). The annex (Menu sheet 01-3 "PL 142/2024/QH15-174/2024/QH15-204/2025/QH15", XML
+`PLuc/PL_NQ142_GTGT`) is ticked in every round's period dialog and imported with the file; unlike PL 01 its rows are typed in the
+annex itself, not pushed by sheet-0 ticks, so the stale lock above does not apply and the rounds are the plain import. U5 has no
+01/KHBS, so the B file is the whole declaration again with the annex. Lần đầu: the plain cases' rows plus an 8% purchase and a mục I
+sale of group 01 (300tr, reduction 600.000). Bổ sung: group 01 and the annex sale 300tr → 350tr. Web leaf target 290. No 3.1.0 lần đầu
+with this annex has run natively yet, so the case decides both the import and the bổ sung.
+
 ## 02/QTT-TNCN TT80 (B8 2.7.3): mode `declaration-amendment-khbs-inspect` (observation cases)
 
 htkk_web (docs/KE-KHAI-BO-SUNG-02-QTT-TNCN.md, `lib/htkk-qtt02-khbs.ts`, hidden behind `KHBS_02QTT_RELEASED=false`) read the KHBS of
@@ -997,6 +1015,41 @@ Registry: adapters `01-gtgt-tt89-3.0.9-khbs` / `-khbs-lan2` now also allow quart
 takes the quarter period of `01GTGT-TT89-quarter-Q4-2026` for the `-Q4-2026` cases (leaf counts 334 / 308 / 308); `KhbsSoLan` 2 for the
 quý lần 2. What only these runs decide: that HTKK compares quý lần 2 with quý lần 1, and that with [09]–[11] the bổ sung tờ khai and
 its 01/KHBS, 01-1/KHBS are the same as without them (rows, captions, no row for [09]–[11]).
+
+## Kê khai bổ sung with the NQ 204/2025/QH15 annex: Z5 PL 204/2025/QH15 and D1 01-10/GTGT (observation cases, work/w1)
+
+htkk_web gates (all off): `GTGT01_TT89_KHBS_NQ204_RELEASED`, `GTGT01_TT89_KHBS_NQ204_ADD_RELEASED` (Z5), `KHBS_01GTGT_ANNEX10_RELEASED`,
+`KHBS_01GTGT_ANNEX10_ADD_RELEASED` (D1). Static reading (HTKK.exe; `TongHopKhbsMoi`, `CollectionStatic01_1_KHBS`, `GetDMToKhaiPhuLucKHBS`,
+`ReadSheet_LanTruoc`, `FormatValueLanTruocStatic`, `SetSheetNameToTableHeader`, `GetMaHoSo_01_1_KHBS` have the same IL bodies in 5.8.2,
+5.8.4 and 5.8.5; `RemoveTableF7IfNull` differs between 5.8.2 and 5.8.4):
+
+- MapMCT has five static items with ToSheetIndex 01-1 for the reduction annex: SheetIndex 7 for D1 (Menu sheet 01_10), 9 for Z5 (Menu
+  sheet 01_11): (3) and (4) of mục I, (3) and (6) of mục II, [09]. LoaiThue is empty for all five, so their ct7 is 0 and nothing of the
+  annex reaches 01/KHBS directly; the reduction reaches it through the main sheet ([33] = ROUND([32] × 10% − I9), then [40]).
+- `GetDMToKhaiPhuLucKHBS` lists every MapMCT sheet with a 01-1 item (main sheet, then the annex); `TongHopKhbsMoi` reads each sheet's
+  lần trước with `ReadSheet_LanTruoc(index)` (null when the saved previous version has no data file for that sheet) and writes one hồ
+  sơ group per sheet: ten_HSo = the MapMCT SheetName "PL 142/2024/QH15-174/2024/QH15-204/2025/QH15", ma_HSo = `GetMaHoSo_01_1_KHBS`
+  (Menu MaHoSo 002609); an empty group is removed.
+- `CollectionStatic01_1_KHBS` writes a row when the value differs from the lần trước (string, then numeric equality); with no lần trước
+  sheet it skips the comparison, so EVERY item gets a row with ct04 "0" (`FormatValueLanTruocStatic` of an empty controltype 16 value),
+  equal values included. A sheet present before and absent now takes another branch (removal): htkk_web refuses it.
+
+Cases (driver `declaration-amendment-khbs-inspect`, every round the original import; `HtkkDeclarationCasePlans.RoundPlan` opens round 0
+of an "add" case without the annex, `KhbsAnnexAddedCaseIds`):
+
+| Case | Adapter, oracle | Shape | Web leaf target |
+| --- | --- | --- | --- |
+| `01GTGT-TT89-khbs-nq204-increase-M10-2026` | `01-gtgt-tt89-3.0.9-khbs-nq204`, 5.8.4 | PL 204 on both (lần đầu = `01GTGT-TT89-nq204-M10-2026`); sale 2 100.000.025 → 150.000.025: nine main rows, PL 204 rows (3) bán ra, (6), [09] | 363 |
+| `01GTGT-TT89-khbs-nq204-Q4-2026` | same, quý 4/2026 | the same on quý 4/2026 | 363 |
+| `01GTGT-TT89-khbs-nq204-add-annex-M10-2026` | `01-gtgt-tt89-3.0.9-khbs-nq204-add`, 5.8.4 | lần đầu without phụ lục, PL 204 added ([09] 0): six main rows, all five PL 204 rows with ct04 0 | 345 |
+| `01GTGT-khbs-annex10-increase-M10-2026` | `01-gtgt-2.8.3-khbs-annex10-decl`, 5.8.2 | 01-10 on both; the same sale change; tiểu mục 1701, ct10 +4.000.000 | 329 |
+| `01GTGT-khbs-annex10-Q3-2026` | same, quý 3/2026 | the same on quý 3/2026 (14 late days, ct3b 16.800) | 329 |
+| `01GTGT-khbs-add-annex10-M10-2026` | `01-gtgt-2.8.3-khbs-annex10-decl-add`, 5.8.2 | 01-10 added: six main rows, all five 01-10 rows with ct04 0 | 311 |
+
+The D1 cases are the first D1 cases on this driver (`Gtgt01KhbsAnnex10Plan`: menu 101 → 101_1 → D1, Gtgt01TT80Nckt283, KieuKy 19, the
+5.8.2 workbook / layout pins, `KHBS_01_GTGT_TT80_283.xsd` over `TKhaiThue.xsd`): the older D1 KHBS driver types its lần đầu and cannot
+carry the annex. Whether this driver's generic period dialog and import suit D1 is part of what the first runs show. Pins only; not
+dispatched.
 
 ## Case 25: negative amounts on 01-1/KHBS (non-gating; adapter `01-gtgt-2.8.3-khbs`, HTKK 5.8.2)
 
