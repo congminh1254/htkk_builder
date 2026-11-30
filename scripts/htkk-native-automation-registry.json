@@ -2051,7 +2051,8 @@
     "declarationAnnex12TableShape",
     "declarationAnnex12HeaderMask",
     "declarationAnnex12CellZeroMask",
-    "declarationAnnex12TotalMask"
+    "declarationAnnex12TotalMask",
+    "declarationKhbsAnnexStateMask"
   ],
   "controlKinds": [
     "form",
@@ -4939,6 +4940,15 @@
       "maximum": 8191,
       "activeModes": [
         "declaration-web-import-inspect",
+        "declaration-amendment-khbs-inspect"
+      ]
+    },
+    "declarationKhbsAnnexStateMask": {
+      "kind": "integer",
+      "default": 0,
+      "minimum": 0,
+      "maximum": 1023,
+      "activeModes": [
         "declaration-amendment-khbs-inspect"
       ]
     }

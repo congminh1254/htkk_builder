@@ -717,6 +717,15 @@ annex itself, not pushed by sheet-0 ticks, so the stale lock above does not appl
 sale of group 01 (300tr, reduction 600.000). Bổ sung: group 01 and the annex sale 300tr → 350tr. Web leaf target 290. No 3.1.0 lần đầu
 with this annex has run natively yet, so the case decides both the import and the bổ sung.
 
+Run 46309326942 (builder 8dbed56, web 79e930be, HTKK 5.8.2): every round ran (step mask 3607: no "Tổng hợp KHBS", 2048), the
+Bổ sung period dialog showed its list and the annex was ticked (annex list mask 0, one selected), the B file imported, then
+`declaration-export-not-matched` with tree mask 32 and kind 3 at web element 2 (`HSoKhaiThue` child count). The retained export
+has NO `PLuc`: the 19 annex leaves are missing, every other leaf matches the web file. `WinDoWorkExportXML` writes an annex only
+when `SheetInfos[i]` exists and `WinSettings.DicSheet` has its SheetName, and removes an empty PLuc; which of these failed is not
+in the result. `declarationKhbsAnnexStateMask` (after each bổ sung round's input: DicSheet readable 2, has the annex 4, value 1 / 2
+8 / 16, SheetInfos entry 32, CoDuLieu 64, spread sheet 128, visible 256, read failed 512) tells it on the next run. The web file
+is unchanged and `KHBS_01CNKD_ANNEX13_RELEASED` stays false.
+
 ## 02/QTT-TNCN TT80 (B8 2.7.3): mode `declaration-amendment-khbs-inspect` (observation cases)
 
 htkk_web (docs/KE-KHAI-BO-SUNG-02-QTT-TNCN.md, `lib/htkk-qtt02-khbs.ts`, hidden behind `KHBS_02QTT_RELEASED=false`) read the KHBS of
@@ -1037,8 +1046,10 @@ htkk_web gates (all off): `GTGT01_TT89_KHBS_NQ204_RELEASED`, `GTGT01_TT89_KHBS_N
   annex reaches 01/KHBS directly; the reduction reaches it through the main sheet ([33] = ROUND([32] × 10% − I9), then [40]).
 - `GetDMToKhaiPhuLucKHBS` lists every MapMCT sheet with a 01-1 item (main sheet, then the annex); `TongHopKhbsMoi` reads each sheet's
   lần trước with `ReadSheet_LanTruoc(index)` (null when the saved previous version has no data file for that sheet) and writes one hồ
-  sơ group per sheet: ten_HSo = the MapMCT SheetName "PL 142/2024/QH15-174/2024/QH15-204/2025/QH15", ma_HSo = `GetMaHoSo_01_1_KHBS`
-  (Menu MaHoSo 002609); an empty group is removed.
+  sơ group per sheet: ten_HSo = the MapMCT SheetName "PL 142/2024/QH15-174/2024/QH15-204/2025/QH15", ma_HSo =
+  `GetMaHoSo_01_1_KHBS(SheetIndex, SheetName)`: the MaHoSo of the first Menu sheet with exactly that SheetName, else the first sheet's
+  for SheetIndex 0 only, else "". D1 names its Menu sheet 01_10 with the MapMCT name (002609); Z5 names 01_11 "PL 204/2025/QH15", so
+  its ma_HSo is EMPTY (see the cohort below). An empty group is removed.
 - `CollectionStatic01_1_KHBS` writes a row when the value differs from the lần trước (string, then numeric equality); with no lần trước
   sheet it skips the comparison, so EVERY item gets a row with ct04 "0" (`FormatValueLanTruocStatic` of an empty controltype 16 value),
   equal values included. A sheet present before and absent now takes another branch (removal): htkk_web refuses it.
@@ -1054,6 +1065,12 @@ of an "add" case without the annex, `KhbsAnnexAddedCaseIds`):
 | `01GTGT-khbs-annex10-increase-M10-2026` | `01-gtgt-2.8.3-khbs-annex10-decl`, 5.8.2 | 01-10 on both; the same sale change; tiểu mục 1701, ct10 +4.000.000 | 329 |
 | `01GTGT-khbs-annex10-Q3-2026` | same, quý 3/2026 | the same on quý 3/2026 (14 late days, ct3b 16.800) | 329 |
 | `01GTGT-khbs-add-annex10-M10-2026` | `01-gtgt-2.8.3-khbs-annex10-decl-add`, 5.8.2 | 01-10 added: six main rows, all five 01-10 rows with ct04 0 | 311 |
+
+Cohort 8dbed56 (web 79e930be, release 46306827611, HTKK 5.8.4): the three Z5 cases ran every round and stopped at
+`declaration-export-not-matched` with one text difference each (tree mask 16 = PLuc, kind 5, native text class 1 = empty): web
+element 385 (increase, Q4) / 337 (add-annex) = `ma_HSo` of the PL 204 group (`mismatchLeafOrdinals` 322 / 278). The retained exports
+write `<ma_HSo/>` where the web file had 002609; every row, ct04 "0" of the five added rows included, matched. htkk_web follows HTKK
+(empty ma_HSo) and re-pinned the three web files; `_NQ204_SHEET` no longer lists 002609. The three D1 01-10 cases matched.
 
 The D1 cases are the first D1 cases on this driver (`Gtgt01KhbsAnnex10Plan`: menu 101 → 101_1 → D1, Gtgt01TT80Nckt283, KieuKy 19, the
 5.8.2 workbook / layout pins, `KHBS_01_GTGT_TT80_283.xsd` over `TKhaiThue.xsd`): the older D1 KHBS driver types its lần đầu and cannot

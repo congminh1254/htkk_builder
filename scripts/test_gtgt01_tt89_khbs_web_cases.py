@@ -200,8 +200,10 @@ class Gtgt01Tt89KhbsNativeRetention(unittest.TestCase):
             self.assertIn(text, extra)
         # The 30 main-sheet codes and [09] of PL 204/2025/QH15.
         self.assertEqual(len([t for t in z5.CATALOGUE_TEXTS if re.fullmatch(r'\[[0-9]{2}[ab]?\]', t)]), 31)
-        for text in ('PL 142/2024/QH15-174/2024/QH15-204/2025/QH15', '002609', '(3)', '(4)', '(6)', 'Tổng cộng thuế GTGT của hàng hóa, dịch vụ bán ra được giảm'):
+        for text in ('PL 142/2024/QH15-174/2024/QH15-204/2025/QH15', '(3)', '(4)', '(6)', 'Tổng cộng thuế GTGT của hàng hóa, dịch vụ bán ra được giảm'):
             self.assertIn(text, extra)
+        # HTKK writes the PL 204 group's ma_HSo empty (runs 46309318229, 46309319743, 46309321316), so the Menu MaHoSo is no catalogue text.
+        self.assertNotIn('002609', extra)
         self.assertNotIn('0026', m.catalogue_texts('05KK-khbs-increase-Q3-2026', [], frozenset()))
 
 

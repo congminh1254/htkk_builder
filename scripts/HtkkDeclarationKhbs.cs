@@ -12,6 +12,7 @@
 // and frmHTKKPeriod.UpdatePeriodByVerSion hides the phụ lục list of its Bổ sung period dialog (SelectDeclarationAnnexes: the
 // annexes then come from the saved previous version; the imported sheets are checked after the import).
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
@@ -35,6 +36,31 @@ public sealed partial class HtkkGuiReferenceAutomation {
  // bits (DeclarationKhbsPrime) and the repair outcome (DeclarationKhbsFirstKeyRepair); up to c741595 the high byte held the
  // length before (0 in every Y8 run) and then the three attempt outcomes. Run 43705699385 (part1): 2825, 30 of 31 characters.
  private int declarationKhbsEntryShape=0,declarationKhbsEntryLengths=0;
+ // 01CNKD-annex13-khbs-Q3-2026 (run 46309326942, HTKK 5.8.2): the annex was ticked in the bổ sung period dialog and the B file
+ // imported, yet the export had no PLuc at all (tree mask 32, child count of HSoKhaiThue; every other leaf matched).
+ // WinDoWorkEvent.WinDoWorkExportXML writes sheet i >= 1 only when SheetInfos[i] exists and WinSettings.DicSheet has its SheetName,
+ // and removes an empty PLuc; WinFnProcess.OpenToKhai builds DicSheet of a U5 (KieuKHBS "") bổ sung from GetPhuLucDaKeKhai (the
+ // annexes with saved data files) plus, only when pnVT2_PhuLucKeKhai is visible, the newly ticked ones (GetPhuLucThemMoi).
+ // Value-free, after the bổ sung input of a plan with annexes, for its FIRST annex label: declarationKhbsAnnexStateMask bits
+ // 1 recorded, 2 DicSheet readable, 4 DicSheet has the annex, 8 its DicSheet value is 1, 16 it is 2, 32 a SheetInfos entry
+ // has that SheetName, 64 its CoDuLieu is true, 128 the spread sheet of that index exists, 256 it is visible, 512 a read failed.
+ private int declarationKhbsAnnexStateMask=0;
+ private void ObserveDeclarationKhbsAnnexState(){
+  HtkkDeclarationCasePlan plan=declarationPlan;if(plan==null||plan.Annexes.Length==0||declarationKhbsRound<1)return;
+  int mask=1;string label=plan.Annexes[0].Split('|')[0];
+  try{
+   System.Collections.IDictionary sheets=Global("DicSheet") as System.Collections.IDictionary;
+   if(sheets!=null){mask|=2;if(sheets.Contains(label)){mask|=4;int value=Convert.ToInt32(sheets[label],CultureInfo.InvariantCulture);if(value==1)mask|=8;else if(value==2)mask|=16;}}
+   System.Collections.IList infos=Annex12Property(Global("ToKhaiInfo"),"SheetInfos") as System.Collections.IList;
+   int found=-1;
+   if(infos!=null&&infos.Count<=32)for(int index=0;index<infos.Count;index++){if(infos[index]!=null&&Convert.ToString(Annex12Property(infos[index],"SheetName"),CultureInfo.InvariantCulture)==label){found=index;break;}}
+   if(found>=0){mask|=32;if(Convert.ToBoolean(Annex12Property(infos[found],"CoDuLieu"),CultureInfo.InvariantCulture))mask|=64;
+    List<Control> grids=new List<Control>();int nodes=0;GatherSpreads(roundtripOwner,grids,ref nodes);
+    if(grids.Count==1){object views=Get(grids[0],"Sheets");int count=Convert.ToInt32(Get(views,"Count"),CultureInfo.InvariantCulture);PropertyInfo item=views.GetType().GetProperty("Item",new Type[]{typeof(int)});
+     if(item!=null&&found<count&&count<=64){mask|=128;if(Convert.ToBoolean(Get(item.GetValue(views,new object[]{found}),"Visible"),CultureInfo.InvariantCulture))mask|=256;}}}
+  }catch(Exception){mask|=512;}
+  declarationKhbsAnnexStateMask=mask;
+ }
  private bool declarationKhbsPromptAnswered=false;
  private string webOriginalPath="",webOriginalSha256="",webPriorFilePath="",webPriorFileSha256="";
  private Stopwatch declarationKhbsClock=null;
@@ -56,8 +82,8 @@ public sealed partial class HtkkGuiReferenceAutomation {
  private string DeclarationKhbsJson(){
   string q=((char)34).ToString();StringBuilder json=new StringBuilder();
   json.Append(","+q+"declarationKhbsPromptAnswered"+q+":"+Bool(declarationKhbsPromptAnswered));
-  string[] names=new string[]{"declarationKhbsRound","declarationKhbsStepMask","declarationKhbsMessageId","declarationKhbsEntryShape","declarationKhbsEntryLengths"};
-  int[] counts=new int[]{declarationKhbsRound,declarationKhbsStepMask,declarationKhbsMessageId,declarationKhbsEntryShape,declarationKhbsEntryLengths};
+  string[] names=new string[]{"declarationKhbsRound","declarationKhbsStepMask","declarationKhbsMessageId","declarationKhbsEntryShape","declarationKhbsEntryLengths","declarationKhbsAnnexStateMask"};
+  int[] counts=new int[]{declarationKhbsRound,declarationKhbsStepMask,declarationKhbsMessageId,declarationKhbsEntryShape,declarationKhbsEntryLengths,declarationKhbsAnnexStateMask};
   for(int index=0;index<names.Length;index++)json.Append(","+q+names[index]+q+":"+counts[index].ToString(CultureInfo.InvariantCulture));
   return json.ToString();
  }
@@ -85,7 +111,7 @@ public sealed partial class HtkkGuiReferenceAutomation {
  }
  // The round's input (import or entry) and the sheet checks passed.
  private void DeclarationKhbsInputDone(){
-  declarationKhbsStepMask|=declarationKhbsRound==0?1:16;declarationKhbsClock=null;
+  declarationKhbsStepMask|=declarationKhbsRound==0?1:16;declarationKhbsClock=null;ObserveDeclarationKhbsAnnexState();
   if(declarationKhbsRound>0&&!HtkkDeclarationCasePlans.KhbsSummary(webCaseId)){
    // No original summary for this form: observe the button only, then go on as after an acknowledged summary.
    Control[] summary=roundtripOwner.Controls.Find("btnTongHopKHBS",true);
