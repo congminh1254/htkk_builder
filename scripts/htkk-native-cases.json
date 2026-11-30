@@ -2667,6 +2667,27 @@
       }
     },
     {
+      "caseId": "01TTS-organization-declared-M10-2026",
+      "producerCase": "tts01-organization-declared-m10-2026",
+      "adapterId": "01-tts-tt40-2.8.3-bk2",
+      "htkkVersion": "5.8.2",
+      "format": "htkk-web-tts01-organization-declared-m10-2026-input-v1",
+      "stagingDirectory": "htkk-web-reference-tts01-organization-declared-m10-2026-input",
+      "inputBranch": "declaration-web-reference-tts01-organization-declared-m10-2026-input",
+      "outputBranch": "declaration-web-native-tts01-organization-declared-m10-2026-output",
+      "statusContext": "htkk-native/tts01-organization-declared-m10-2026",
+      "releaseGate": false,
+      "unit": {
+        "menuId": "G7",
+        "adapterVersion": "2.8.3",
+        "periodType": "month",
+        "periodValue": "10/2026",
+        "activityCode": "00",
+        "annexes": ["01-2"],
+        "amendmentOrder": 0
+      }
+    },
+    {
       "caseId": "01TTS-partial-months-Y2025",
       "producerCase": "tts01-partial-months-y2025",
       "adapterId": "01-tts-tt40-2.8.3-bk1-tick",
@@ -2705,6 +2726,27 @@
         "periodValue": "10/2026",
         "activityCode": "00",
         "annexes": ["01-2"],
+        "amendmentOrder": 0
+      }
+    },
+    {
+      "caseId": "01TTS-mixed-declared-first-Y2025",
+      "producerCase": "tts01-mixed-declared-first-y2025",
+      "adapterId": "01-tts-tt40-2.8.3-bk1",
+      "htkkVersion": "5.8.2",
+      "format": "htkk-web-tts01-mixed-declared-first-y2025-input-v1",
+      "stagingDirectory": "htkk-web-reference-tts01-mixed-declared-first-y2025-input",
+      "inputBranch": "declaration-web-reference-tts01-mixed-declared-first-y2025-input",
+      "outputBranch": "declaration-web-native-tts01-mixed-declared-first-y2025-output",
+      "statusContext": "htkk-native/tts01-mixed-declared-first-y2025",
+      "releaseGate": false,
+      "unit": {
+        "menuId": "G7",
+        "adapterVersion": "2.8.3",
+        "periodType": "year",
+        "periodValue": "2025",
+        "activityCode": "00",
+        "annexes": ["01-1"],
         "amendmentOrder": 0
       }
     },
@@ -2926,6 +2968,27 @@
       "inputBranch": "declaration-web-reference-tckt01-310-rates-midpoint-q4-2026-input",
       "outputBranch": "declaration-web-native-tckt01-310-rates-midpoint-q4-2026-output",
       "statusContext": "htkk-native/tckt01-310-rates-midpoint-q4-2026",
+      "releaseGate": false,
+      "unit": {
+        "menuId": "Y7",
+        "adapterVersion": "3.1.0",
+        "periodType": "quarter",
+        "periodValue": "4/2026",
+        "activityCode": "00",
+        "annexes": ["01-1"],
+        "amendmentOrder": 0
+      }
+    },
+    {
+      "caseId": "01TCKT-310-rate-half-percent-Q4-2026",
+      "producerCase": "tckt01-310-rate-half-percent-q4-2026",
+      "adapterId": "01-tckt-tt89-3.1.0-bk1",
+      "htkkVersion": "5.8.2",
+      "format": "htkk-web-tckt01-310-rate-half-percent-q4-2026-input-v1",
+      "stagingDirectory": "htkk-web-reference-tckt01-310-rate-half-percent-q4-2026-input",
+      "inputBranch": "declaration-web-reference-tckt01-310-rate-half-percent-q4-2026-input",
+      "outputBranch": "declaration-web-native-tckt01-310-rate-half-percent-q4-2026-output",
+      "statusContext": "htkk-native/tckt01-310-rate-half-percent-q4-2026",
       "releaseGate": false,
       "unit": {
         "menuId": "Y7",

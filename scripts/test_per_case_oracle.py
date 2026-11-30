@@ -67,9 +67,9 @@ class Registry(unittest.TestCase):
                  # Kê khai bổ sung with the NQ 204/2025/QH15 annex on HTKK 5.8.2: D1 with 01-10/GTGT, U5 with the phụ lục giảm thuế GTGT.
                  '01GTGT-khbs-annex10-increase-M10-2026', '01GTGT-khbs-annex10-Q3-2026', '01GTGT-khbs-add-annex10-M10-2026', '01CNKD-annex13-khbs-Q3-2026', '01CNKD-khbs-increase-M10-2026', '01CNKD-PL03-khbs-Q3-2026',
                  # 01/TTS contracts already declared and periods not in whole months (web W5 flags), HTKK 5.8.2.
-                 '01TTS-declared-changed-Y2025', '01TTS-partial-months-Y2025', '01TTS-organization-partial-month-M10-2026', '01TTS-organization-declared-Q4-2026', '01TTS-organization-partial-months-Q4-2026',
+                 '01TTS-declared-changed-Y2025', '01TTS-organization-declared-M10-2026', '01TTS-partial-months-Y2025', '01TTS-organization-partial-month-M10-2026', '01TTS-mixed-declared-first-Y2025', '01TTS-organization-declared-Q4-2026', '01TTS-organization-partial-months-Q4-2026',
                  # 01/TCKT nhóm 01 / 04 rates (web TCKT01_DECIMAL_RATE_RELEASED), HTKK 5.8.2.
-                 '01TCKT-310-rates-midpoint-Q4-2026'}
+                 '01TCKT-310-rates-midpoint-Q4-2026', '01TCKT-310-rate-half-percent-Q4-2026'}
 
         # HTKK 5.8.3 observation cases: X9/Y1 with đến ngày 07/10/2026 and Y8 with one part II table (HTKK-5.8.3-IMPACT.md);
         # C9/D6 to 06/10/2026 (0719) and X9/Y1 with từ ngày before 01/07/2026 (no 0441 in 5.8.3).
