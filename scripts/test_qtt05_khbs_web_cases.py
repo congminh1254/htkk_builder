@@ -23,8 +23,19 @@ qtt05 = load('htkk_qtt05_khbs_web_cases_test', 'htkk_qtt05_khbs_web_cases.py')
 support = load('ntnn_khbs_test_support_qtt05', 'ntnn_khbs_test_support.py')
 sm = support.pin(load('htkk_ntnn_khbs_web_cases_qtt05_pinned', 'htkk_ntnn_khbs_web_cases.py'))
 registry = load('htkk_native_cases_qtt05', 'htkk_native_cases.py')
-CASES = ('05QTT-khbs-increase-Y2025', '05QTT-khbs-lan2-Y2025', '05QTT-khbs-decrease-Y2025')
+RELEASED = ('05QTT-khbs-increase-Y2025', '05QTT-khbs-lan2-Y2025', '05QTT-khbs-decrease-Y2025')
+# W8 (htkk_web KHBS_05QTT_PEOPLE / DEPENDANTS / ANNEX_SET / HEADER_RELEASED, false until these match): people, 05-3, a bảng kê or the
+# Header changed.
+W8 = ('05QTT-khbs-add-employee-Y2025', '05QTT-khbs-remove-employee-Y2025', '05QTT-khbs-replace-employee-Y2025', '05QTT-khbs-authorise-Y2025',
+      '05QTT-khbs-lan2-add-employee-Y2025', '05QTT-khbs-dependants-Y2025', '05QTT-khbs-add-annex-05-2-Y2025', '05QTT-khbs-header-Y2025')
+CASES = RELEASED + W8
 LAN2, DECREASE = '05QTT-khbs-lan2-Y2025', '05QTT-khbs-decrease-Y2025'
+LATER = (LAN2, '05QTT-khbs-lan2-add-employee-Y2025')
+# Web B file leaf counts (contract leafTarget), from the htkk_web producer files pinned in htkk_qtt05_khbs_web_cases.py.
+LEAVES = {'05QTT-khbs-increase-Y2025': 393, '05QTT-khbs-lan2-Y2025': 393, '05QTT-khbs-decrease-Y2025': 341,
+          '05QTT-khbs-add-employee-Y2025': 471, '05QTT-khbs-remove-employee-Y2025': 328, '05QTT-khbs-replace-employee-Y2025': 406,
+          '05QTT-khbs-authorise-Y2025': 341, '05QTT-khbs-lan2-add-employee-Y2025': 471, '05QTT-khbs-dependants-Y2025': 380,
+          '05QTT-khbs-add-annex-05-2-Y2025': 393, '05QTT-khbs-header-Y2025': 393}
 ANNEXES = ('PLuc_05_1_BK_QTT', 'PLuc_05_2_BK_QTT', 'PLuc_05_3_BK_QTT')
 
 
@@ -38,7 +49,7 @@ def manifest(case_id, module):
 
 
 class Qtt05KhbsWebCases(unittest.TestCase):
-    def test_three_cases_merged_with_their_own_producer_menu_and_period(self):
+    def test_cases_merged_with_their_own_producer_menu_and_period(self):
         self.assertEqual(m.QTT05_CASES, CASES)
         self.assertEqual(set(qtt05.CASES), set(CASES))
         self.assertFalse((set(m.NTNN_CASES) | set(m.KK05_CASES) | set(m.CNKD_CASES) | set(m.QTT02_CASES)) & set(CASES))
@@ -48,7 +59,7 @@ class Qtt05KhbsWebCases(unittest.TestCase):
             c = m.CASES[case_id]
             self.assertEqual(m.producer(case_id), 'scripts/generate-htkk-web-qtt05-khbs-reference.mjs')
             self.assertEqual(m.manifest_fields(case_id)['exporter'], 'lib/htkk-qtt05-khbs.ts')
-            self.assertEqual(m.names(case_id), (m.ORIGINAL_NAME,) + ((m.PRIOR_NAME,) if case_id == LAN2 else ()) + (m.WEB_NAME, m.MANIFEST_NAME))
+            self.assertEqual(m.names(case_id), (m.ORIGINAL_NAME,) + ((m.PRIOR_NAME,) if case_id in LATER else ()) + (m.WEB_NAME, m.MANIFEST_NAME))
             self.assertEqual(m.input_mode(case_id), 'khbs-web-xml-import-reexport')
             self.assertEqual(c['annexParts'], ANNEXES)
             self.assertEqual(c['originalAnnexParts'], ('PLuc_05_1_BK_QTT', 'PLuc_05_3_BK_QTT'))
@@ -56,11 +67,16 @@ class Qtt05KhbsWebCases(unittest.TestCase):
             self.assertTrue(m.khbs_summary(case_id))
             self.assertEqual(m.validate_manifest(manifest(case_id, m))['caseId'], case_id)
             self.assertEqual(set(c['expected']), {'rows', 'subitems', 'ct10', 'ct3a_1', 'ct3a_2', 'ct3b'})
-            self.assertEqual((c['expected']['ct3a_1'], c['expected']['ct3a_2']), ('2026-11-13', '227'))
-        self.assertEqual(m.CASES[LAN2]['prior'], m.CASES['05QTT-khbs-increase-Y2025']['web'])
+            # 227 late days when 1001 moves; no ct3a when it does not (a person without ủy quyền added, removed or replaced).
+            self.assertEqual((c['expected']['ct3a_1'], c['expected']['ct3a_2']), ('2026-11-13', '227') if c['expected']['subitems'] else ('', '0'))
+            self.assertEqual(c['expected']['ct10'] == '0', not c['expected']['subitems'])
+            # B9 has no dynamic MapMCT item: every row is a tờ khai item (0) or a 05-1 / 05-2 total (1, 2), never a row per person.
+            self.assertTrue(all(row[0] in '012' and row[1] == '[' for row in c['expected']['rows']))
+        for case_id in LATER:
+            self.assertEqual(m.CASES[case_id]['prior'], m.CASES['05QTT-khbs-increase-Y2025']['web'])
         self.assertEqual(len({m.CASES[c]['original'] for c in CASES}), 1)
-        self.assertEqual(m.tax_leaf_count(DECREASE), 341)
-        self.assertEqual({m.tax_leaf_count(c) for c in CASES if c != DECREASE}, {393})
+        self.assertEqual({c: m.tax_leaf_count(c) for c in CASES}, LEAVES)
+        self.assertIn('2[17]', m.CASES['05QTT-khbs-add-annex-05-2-Y2025']['expected']['rows'])
 
     def test_registered_as_observation_cases_with_summary(self):
         for case_id in CASES:
@@ -70,6 +86,7 @@ class Qtt05KhbsWebCases(unittest.TestCase):
             self.assertEqual(registry.driver(case_id), 'declaration-amendment-khbs-inspect')
             self.assertEqual(row['format'], m.manifest_fields(case_id)['format'])
             self.assertEqual(row['unit']['amendmentOrder'], m.CASES[case_id]['soLan'])
+            self.assertEqual(row['adapterId'], '05-qtt-tncn-2.9.3-khbs' + ('-lan2' if case_id in LATER else ''))
             self.assertEqual((row['unit']['menuId'], row['unit']['adapterVersion'], row['unit']['periodType'], row['unit']['periodValue']), ('B9', '2.9.3', 'year', '2025'))
             self.assertEqual(row['unit']['annexes'], ['05-1', '05-3'])
         self.assertTrue(set(CASES) <= set(registry.NTNN_KHBS_CASES))
@@ -124,12 +141,19 @@ class Qtt05KhbsDriverWiring(unittest.TestCase):
         plans = (ROOT / 'HtkkDeclarationCasePlans.cs').read_text(encoding='utf-8')
         ids = set(re.findall('"([^"]+)"', re.search(r'KhbsCaseIds=new string\[\]\{(.*?)\};', plans, re.S).group(1)))
         self.assertTrue(set(CASES) <= ids)
-        self.assertRegex(plans, r'KhbsSoLan\(string caseId\)\{return [^;]*caseId=="05QTT-khbs-lan2-Y2025"[^;]*\?2:')
+        for case_id in LATER:
+            self.assertRegex(plans, r'KhbsSoLan\(string caseId\)\{return [^;]*caseId=="%s"[^;]*\?2:' % re.escape(case_id))
         self.assertIn('if(caseId.StartsWith("05QTT-",StringComparison.Ordinal))return Qtt05KhbsPlan(caseId);', plans)
         body = plans[plans.index('private static HtkkDeclarationCasePlan Qtt05KhbsPlan('):]
         body = body[:body.index('\n }\n')]
         self.assertIn('"Validate/KHBS_05_QTT_TNCN_TT80_293.xsd","8f885a0f5c6abc500b1c6268891fdfcc78ffb7b96146ec088908c4c4f579931d",TKhaiThueDbhc,TKhaiThueDbhcSha256', body)
-        self.assertIn('WorkbookService,caseId=="05QTT-khbs-decrease-Y2025"?%d:%d,new string[0],new string[0]' % (m.tax_leaf_count(DECREASE) + 4, m.tax_leaf_count(CASES[0]) + 4), body)
+        self.assertIn('WorkbookService,Qtt05KhbsLeaves(caseId),new string[0],new string[0]', body)
+        leaves = plans[plans.index('private static int Qtt05KhbsLeaves(string caseId){'):]
+        leaves = leaves[:leaves.index('\n }\n')]
+        default = int(re.search(r'default:return (\d+);', leaves).group(1))
+        for case_id in CASES:
+            found = re.search(r'case "%s":(?:case "[^"]+":)*return (\d+);' % re.escape(case_id), leaves) or re.search(r'(?:case "[^"]+":)*case "%s":return (\d+);' % re.escape(case_id), leaves)
+            self.assertEqual(int(found.group(1)) if found else default, m.tax_leaf_count(case_id) + 4, case_id)
         self.assertIn('new HtkkDeclarationCasePlan(caseId,"B9","2.9.3","953","TncnQtt05TT80Nckt293",new string[]{"101","101_11","B9"},"year","12","2025","","01/2025","12/2025",false,', body)
         first = plans[plans.index('case "05QTT-two-employees-Y2025":'):]
         first = first[:first.index(';\n')]
@@ -145,7 +169,8 @@ class Qtt05KhbsDriverWiring(unittest.TestCase):
         formats = (ROOT / 'HtkkNativeCaseFormats.ps1').read_text(encoding='utf-8')
         listed = re.search(r"\$HtkkNtnnKhbsCases=@\((.*?)\)\n", formats).group(1)
         self.assertTrue(set(CASES) <= set(re.findall("'([^']+)'", listed)))
-        self.assertIn("'05QTT-khbs-lan2-Y2025'", re.search(r"\$HtkkNtnnKhbsLan2Cases=@\((.*?)\)\n", formats).group(1))
+        for case_id in LATER:
+            self.assertIn("'%s'" % case_id, re.search(r"\$HtkkNtnnKhbsLan2Cases=@\((.*?)\)\n", formats).group(1))
         reader = (ROOT / 'Get-HtkkSafeGuiReferenceResult.ps1').read_text(encoding='utf-8')
         for case_id in CASES:
             self.assertIn("'%s'" % case_id, reader)

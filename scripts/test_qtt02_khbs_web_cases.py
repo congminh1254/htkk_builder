@@ -23,7 +23,15 @@ qtt02 = load('htkk_qtt02_khbs_web_cases_test', 'htkk_qtt02_khbs_web_cases.py')
 support = load('ntnn_khbs_test_support_qtt02', 'ntnn_khbs_test_support.py')
 sm = support.pin(load('htkk_ntnn_khbs_web_cases_qtt02_pinned', 'htkk_ntnn_khbs_web_cases.py'))
 registry = load('htkk_native_cases_qtt02', 'htkk_native_cases.py')
-CASES = ('02QTT-khbs-increase-Y2025', '02QTT-khbs-lan2-Y2025', '02QTT-khbs-decrease-Y2025', '02QTT-khbs-refund-Y2025')
+RELEASED = ('02QTT-khbs-increase-Y2025', '02QTT-khbs-lan2-Y2025', '02QTT-khbs-decrease-Y2025', '02QTT-khbs-refund-Y2025')
+# W8 (htkk_web KHBS_02QTT_DEPENDANTS / ANNEX_SET / HEADER_RELEASED, false until these match): 02-1 rows, the bảng kê or the Header changed.
+W8 = ('02QTT-khbs-add-dependant-Y2025', '02QTT-khbs-remove-dependant-Y2025', '02QTT-khbs-add-annex-Y2025', '02QTT-khbs-remove-annex-Y2025', '02QTT-khbs-header-Y2025')
+CASES = RELEASED + W8
+ADD_ANNEX = '02QTT-khbs-add-annex-Y2025'
+# Web B file leaf counts (contract leafTarget), from the htkk_web producer files pinned in htkk_qtt02_khbs_web_cases.py.
+LEAVES = {'02QTT-khbs-increase-Y2025': 326, '02QTT-khbs-lan2-Y2025': 326, '02QTT-khbs-decrease-Y2025': 300, '02QTT-khbs-refund-Y2025': 326,
+          '02QTT-khbs-add-dependant-Y2025': 427, '02QTT-khbs-remove-dependant-Y2025': 355, '02QTT-khbs-add-annex-Y2025': 391,
+          '02QTT-khbs-remove-annex-Y2025': 381, '02QTT-khbs-header-Y2025': 326}
 LAN2, DECREASE, REFUND = '02QTT-khbs-lan2-Y2025', '02QTT-khbs-decrease-Y2025', '02QTT-khbs-refund-Y2025'
 ANNEX = 'PLuc_02_1_BK_QTT_TNCN'
 
@@ -38,7 +46,7 @@ def manifest(case_id, module):
 
 
 class Qtt02KhbsWebCases(unittest.TestCase):
-    def test_four_cases_merged_with_their_own_producer_menu_and_period(self):
+    def test_cases_merged_with_their_own_producer_menu_and_period(self):
         self.assertEqual(m.QTT02_CASES, CASES)
         self.assertEqual(set(qtt02.CASES), set(CASES))
         self.assertFalse((set(m.NTNN_CASES) | set(m.KK05_CASES) | set(m.CNKD_CASES)) & set(CASES))
@@ -55,16 +63,25 @@ class Qtt02KhbsWebCases(unittest.TestCase):
             self.assertEqual(c['khbsParts'], ('PL01_KHBS', 'PL01_1_KHBS'))
             self.assertTrue(m.khbs_summary(case_id))
             self.assertEqual(m.validate_manifest(manifest(case_id, m))['caseId'], case_id)
-            self.assertEqual(set(c['expected']), {'rows', 'subitems', 'refund', 'ct10', 'ct13', 'ct3a_1', 'ct3a_2', 'ct3b'})
+            # The W8 cases also pin the 02-1 rows of 01-1/KHBS (mct, key, ct04, ct05) the producer computed.
+            self.assertEqual(set(c['expected']), {'rows', 'subitems', 'refund', 'ct10', 'ct13', 'ct3a_1', 'ct3a_2', 'ct3b'} | ({'annexRows'} if case_id in W8 else set()))
             # Năm 2025 is due 31/03/2026 (GetHanNopToKhai KieuKy Y): 227 days to ngày lập 13/11/2026.
             self.assertEqual((c['expected']['ct3a_1'], c['expected']['ct3a_2']), ('2026-11-13', '227'))
         # Lần 2 starts from the lần-1 file of the increase case; the payable cases share one lần đầu, the refund case has its own.
         self.assertEqual(m.CASES[LAN2]['prior'], m.CASES['02QTT-khbs-increase-Y2025']['web'])
-        self.assertEqual(len({m.CASES[c]['original'] for c in CASES if c != REFUND}), 1)
+        self.assertEqual(len({m.CASES[c]['original'] for c in CASES if c not in (REFUND, ADD_ANNEX)}), 1)
+        # The lần đầu of the add-annex case has no 02-1; every B file has it.
+        self.assertEqual(m.CASES[ADD_ANNEX]['originalAnnexParts'], ())
+        self.assertEqual({c for c in CASES if 'originalAnnexParts' in m.CASES[c]}, {ADD_ANNEX})
+        # A new dependant comes against "" (pass 1), a removed one against "" (pass 2); [16] / [17] of every row as always.
+        rows = m.CASES['02QTT-khbs-add-dependant-Y2025']['expected']['annexRows']
+        self.assertEqual([r[0] for r in rows], ['[14]', '[15]', '[16]', '[16]', '[16]', '[17]', '[17]', '[17]'])
+        self.assertEqual([r[2] for r in rows if r[1].startswith('NGUOI PHU THUOC C')], ['', '', '', ''])
+        removed = m.CASES['02QTT-khbs-remove-dependant-Y2025']['expected']['annexRows']
+        self.assertEqual([r[3] for r in removed if r[1].startswith('NGUOI PHU THUOC B')], ['', '', '', ''])
         self.assertNotEqual(m.CASES[REFUND]['original'], m.CASES[DECREASE]['original'])
         self.assertEqual(m.CASES[REFUND]['expected']['refund'], [['1001', '2000000']])
-        self.assertEqual(m.tax_leaf_count(DECREASE), 300)
-        self.assertEqual({m.tax_leaf_count(c) for c in CASES if c != DECREASE}, {326})
+        self.assertEqual({c: m.tax_leaf_count(c) for c in CASES}, LEAVES)
 
     def test_registered_as_observation_cases_with_summary(self):
         for case_id in CASES:
@@ -85,7 +102,7 @@ class Qtt02KhbsWebCases(unittest.TestCase):
         for case_id in CASES:
             files = support.files(sm, case_id)
             self.assertEqual(sm.validate_files(files, manifest(case_id, sm))['amendmentLeafTarget'], sm.CASES[case_id]['leafTarget'])
-            self.assertIn(b'<' + ANNEX.encode() + b'>', files[sm.ORIGINAL_NAME])
+            self.assertEqual(b'<' + ANNEX.encode() + b'>' in files[sm.ORIGINAL_NAME], case_id != ADD_ANNEX)
         # A B file without its 02-1 annex, or with the annex after the KHBS fragments, is refused (pins switched off for the check).
         body = support.files(sm, REFUND)[sm.WEB_NAME].decode('utf-8')
         annex = re.search('<%s>.*?</%s>' % (ANNEX, ANNEX), body).group(0)
@@ -136,7 +153,13 @@ class Qtt02KhbsDriverWiring(unittest.TestCase):
         body = plans[plans.index('private static HtkkDeclarationCasePlan Qtt02KhbsPlan('):]
         body = body[:body.index('\n }\n')]
         self.assertIn('"Validate/KHBS_02_QTT_TNCN_TT80_273.xsd","b534fbed4424b694cb45dc9a37a65b8cfd9084daadeb810e7946c184303e7529"', body)
-        self.assertIn('WorkbookService,caseId=="02QTT-khbs-decrease-Y2025"?%d:%d,new string[0],new string[0]' % (m.tax_leaf_count(DECREASE) + 4, m.tax_leaf_count(CASES[0]) + 4), body)
+        self.assertIn('WorkbookService,Qtt02KhbsLeaves(caseId),new string[0],new string[0]', body)
+        leaves = plans[plans.index('private static int Qtt02KhbsLeaves(string caseId){'):]
+        leaves = leaves[:leaves.index('\n }\n')]
+        default = int(re.search(r'default:return (\d+);', leaves).group(1))
+        for case_id in CASES:
+            found = re.search(r'case "%s":return (\d+);' % re.escape(case_id), leaves)
+            self.assertEqual(int(found.group(1)) if found else default, m.tax_leaf_count(case_id) + 4, case_id)
         # The lần đầu B8 plan (02QTT-dependants-Y2025): year 2025, KieuKy 12, annex 02-1, the same workbook and layout pins.
         self.assertIn('new HtkkDeclarationCasePlan(caseId,"B8","2.7.3","952","TncnQtt02TT80Nckt273",new string[]{"101","101_11","B8"},"year","12","2025","","01/2025","12/2025",false,', body)
         self.assertIn('new string[]{"02-1/BK-QTT-TNCN"},new string[]{"02|Tờ khai","02-1|02-1/BK-QTT-TNCN"},', body)

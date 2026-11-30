@@ -1,5 +1,5 @@
 """Input contract data of the kê khai bổ sung (KHBS) cases of 05/QTT-TNCN TT80 (menu B9, 2.9.3; quyết toán thuế TNCN của tổ chức trả
-thu nhập, kèm 05-1, 05-3/BK-QTT-TNCN in these cases).
+thu nhập, kèm 05-1, 05-3/BK-QTT-TNCN in these cases; 05-2 too in 05QTT-khbs-add-annex-05-2-Y2025).
 
 The htkk_web producer scripts/generate-htkk-web-qtt05-khbs-reference.mjs (docs/KE-KHAI-BO-SUNG-05-QTT-TNCN.md there) stages per
 case the same files as the other KHBS cases: declaration-original.xml (the lần đầu C0), declaration-prior.xml (bổ sung lần N-1,
@@ -36,6 +36,32 @@ CASES = {
         'expected': {'rows': _ROWS, 'subitems': [['1001', '2000000']], 'ct10': '2000000', 'ct3a_1': '2026-11-13', 'ct3a_2': '227', 'ct3b': '136200'}},
     '05QTT-khbs-decrease-Y2025': {'producerCase': 'qtt05-khbs-decrease-y2025', 'menuId': 'B9', 'soLan': 1, 'web': (9386, '70ed280f721ea010d22d4acd013cf0ac0f68ef6dd66a0f28674b50bc641994a3'), 'original': _ORIGINAL, 'prior': None, 'leafTarget': 341,
         'expected': {'rows': ['0[31]', '0[32]', '0[36]', '0[41]', '1[38]', '1[41]'], 'subitems': [['1001', '-1000000']], 'ct10': '-1000000', 'ct3a_1': '2026-11-13', 'ct3a_2': '227', 'ct3b': '-68100'}},
+    # W8 (htkk_web KHBS_05QTT_PEOPLE / DEPENDANTS / ANNEX_SET / HEADER_RELEASED, all false until these match): B9 has no dynamic MapMCT
+    # item in HTKK 5.8.2 or 5.8.5, so a person added, removed or changed shows only through the static totals; there is no row key.
+    # W8: employee C added (CCCD, 150tr, khấu trừ 0,9tr): [16] 2 → 3; Muc_I.1 default row, no late days.
+    '05QTT-khbs-add-employee-Y2025': {'producerCase': 'qtt05-khbs-add-employee-y2025', 'menuId': 'B9', 'soLan': 1, 'web': (11919, 'ee9c4367bf74d9979ca3ab7fd7d6ac8542d1577d05463dd188f970e76c7f26ca'), 'original': _ORIGINAL, 'prior': None, 'leafTarget': 471,
+        'expected': {'rows': ['0[16]', '0[17]', '0[18]', '0[19]', '0[23]', '0[24]', '0[28]', '0[29]', '0[31]', '0[32]', '1[28]', '1[33]', '1[37]', '1[38]'], 'subitems': [], 'ct10': '0', 'ct3a_1': '', 'ct3a_2': '0', 'ct3b': '0'}},
+    # W8: employee B removed: [16] 2 → 1.
+    '05QTT-khbs-remove-employee-Y2025': {'producerCase': 'qtt05-khbs-remove-employee-y2025', 'menuId': 'B9', 'soLan': 1, 'web': (8935, '39ebc915697977ca03f395e86981b6eac56dccf4a7116a3086ce1ce025d330cd'), 'original': _ORIGINAL, 'prior': None, 'leafTarget': 328,
+        'expected': {'rows': ['0[16]', '0[17]', '0[23]', '0[24]', '1[28]', '1[33]', '1[37]'], 'subitems': [], 'ct10': '0', 'ct3a_1': '', 'ct3a_2': '0', 'ct3b': '0'}},
+    # W8: B replaced by C on row 2.
+    '05QTT-khbs-replace-employee-Y2025': {'producerCase': 'qtt05-khbs-replace-employee-y2025', 'menuId': 'B9', 'soLan': 1, 'web': (10590, '6f08a140ef375960ecf329abacd15734c61e410fe30c38968befec34832fe845'), 'original': _ORIGINAL, 'prior': None, 'leafTarget': 406,
+        'expected': {'rows': ['0[18]', '0[19]', '0[23]', '0[24]', '0[28]', '0[29]', '0[31]', '0[32]', '1[28]', '1[37]', '1[38]'], 'subitems': [], 'ct10': '0', 'ct3a_1': '', 'ct3a_2': '0', 'ct3b': '0'}},
+    # W8: A no longer ủy quyền (05-1 [10]): [35], [36], [38], [41]; 1001 +8.120.000.
+    '05QTT-khbs-authorise-Y2025': {'producerCase': 'qtt05-khbs-authorise-y2025', 'menuId': 'B9', 'soLan': 1, 'web': (9326, 'ee9e13de844ac616085c2ce5fc85a96e22fc989cd032aa757d523e06b92ccc3a'), 'original': _ORIGINAL, 'prior': None, 'leafTarget': 341,
+        'expected': {'rows': ['0[35]', '0[36]', '0[38]', '0[41]', '1[40]', '1[41]'], 'subitems': [['1001', '8120000']], 'ct10': '8120000', 'ct3a_1': '2026-11-13', 'ct3a_2': '227', 'ct3b': '552972'}},
+    # W8: lần 2 on the increase case, C added.
+    '05QTT-khbs-lan2-add-employee-Y2025': {'producerCase': 'qtt05-khbs-lan2-add-employee-y2025', 'menuId': 'B9', 'soLan': 2, 'web': (11919, '166ded99129451198b304687b284239f9131374436ac605c7c71acef2d3b71c2'), 'original': _ORIGINAL, 'prior': _INCREASE, 'leafTarget': 471,
+        'expected': {'rows': ['0[16]', '0[17]', '0[18]', '0[19]', '0[23]', '0[24]', '0[28]', '0[29]', '0[31]', '0[32]', '1[28]', '1[33]', '1[37]', '1[38]'], 'subitems': [], 'ct10': '0', 'ct3a_1': '', 'ct3a_2': '0', 'ct3b': '0'}},
+    # W8: dependant C of A added on 05-3 (no MapMCT item): [22] and A's giảm trừ follow.
+    '05QTT-khbs-dependants-Y2025': {'producerCase': 'qtt05-khbs-dependants-y2025', 'menuId': 'B9', 'soLan': 1, 'web': (10280, 'ef8eb68ae10314fb5dbd66e12a707a015ab037fbb25e9dfb41603c399e4ad0eb'), 'original': _ORIGINAL, 'prior': None, 'leafTarget': 380,
+        'expected': {'rows': ['0[22]', '0[38]', '0[41]', '1[32]', '1[33]', '1[37]', '1[40]', '1[41]'], 'subitems': [['1001', '-3080000']], 'ct10': '-3080000', 'ct3a_1': '2026-11-13', 'ct3a_2': '227', 'ct3b': '-209748'}},
+    # W8: 05-2 added with D (100tr, khấu trừ 10tr): hồ sơ 000402 [17], [21] against 0.
+    '05QTT-khbs-add-annex-05-2-Y2025': {'producerCase': 'qtt05-khbs-add-annex-05-2-y2025', 'menuId': 'B9', 'soLan': 1, 'web': (10409, '4761c7794d70dd6a34e9b0132a1773f283228d3ff680a70c785d3fb3e32c2ef6'), 'original': _ORIGINAL, 'prior': None, 'leafTarget': 393,
+        'expected': {'rows': ['0[18]', '0[19]', '0[23]', '0[24]', '0[28]', '0[29]', '0[31]', '0[32]', '2[17]', '2[21]'], 'subitems': [], 'ct10': '0', 'ct3a_1': '', 'ct3a_2': '0', 'ct3b': '0'}},
+    # W8: Header [04] (toChucCoQTTTheoUyQuyen) ticked with A 300tr → 330tr: rows as the increase case.
+    '05QTT-khbs-header-Y2025': {'producerCase': 'qtt05-khbs-header-y2025', 'menuId': 'B9', 'soLan': 1, 'web': (10485, '90a88e8fc7a4a77b3bf5df38d5d740e9f99d3944ea16235fb2fc8143d9b09814'), 'original': _ORIGINAL, 'prior': None, 'leafTarget': 393,
+        'expected': {'rows': ['0[23]', '0[24]', '0[28]', '0[29]', '0[38]', '0[41]', '1[28]', '1[37]', '1[40]', '1[41]'], 'subitems': [['1001', '3000000']], 'ct10': '3000000', 'ct3a_1': '2026-11-13', 'ct3a_2': '227', 'ct3b': '204300'}},
 }
 # Public HTKK 5.8.2 catalogue texts of B9: Menu.xml sheet names and captions, the MapMCT B9 MauToKhai / SheetNames, the codes of
 # the 05-1 / 05-2 total items and every MapMCT B9 caption.

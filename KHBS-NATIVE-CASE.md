@@ -806,6 +806,37 @@ htkk_web 2d7ead18 writes every bảng kê into a B9 bổ sung and reproduces eve
 lần đầu annexes (`originalAnnexParts`: 05-1, 05-3) from those of a B file (05-1, 05-2, 05-3); new pins, leaf targets 393 / 341
 (plans 397 / 345). The KHBS groups (0004, 000401 "05-1/BK-TNCN", changed totals only), ct7 of [41], 227 days and ct3b held.
 
+### W8: 05/QTT-TNCN and 02/QTT-TNCN bổ sung with people changed (observation cases, flags off in htkk_web)
+
+htkk_web keeps every W8 widening behind its own flag in `lib/launch-hidden.ts`, all false: `KHBS_05QTT_PEOPLE_RELEASED`,
+`KHBS_05QTT_DEPENDANTS_RELEASED`, `KHBS_05QTT_ANNEX_SET_RELEASED`, `KHBS_05QTT_HEADER_RELEASED`, `KHBS_02QTT_DEPENDANTS_RELEASED`,
+`KHBS_02QTT_ANNEX_SET_RELEASED`, `KHBS_02QTT_HEADER_RELEASED`. The producers make these files with `unreleasedScope`; the released
+files and goldens are unchanged. Static reading (HTKK 5.8.2 and 5.8.5, same IL modulo compiler names): `TongHopKhbsMoi` calls
+`CollectionDynamic01_1_KHBS` only for MapMCT items with `Dynamic="1"`. B9 has none, so a person added, removed or renamed shows only
+in the static totals (no row key); B8 has [14]…[17] of 02-1 (key `ct10###ct11###ct13`), written in two passes (current rows against
+the first previous row of the key or "", then previous rows whose key has no row yet against the only current row or "").
+
+| Case | Files | Web leaf target |
+| --- | --- | --- |
+| `05QTT-khbs-add-employee-Y2025` (employee C added, CCCD, not ủy quyền: no 1001, ct3a empty) | original, web | 471 |
+| `05QTT-khbs-remove-employee-Y2025` (employee B removed) | original, web | 328 |
+| `05QTT-khbs-replace-employee-Y2025` (B replaced by C) | original, web | 406 |
+| `05QTT-khbs-authorise-Y2025` (A no longer ủy quyền: [35], 1001 +8.120.000) | original, web | 341 |
+| `05QTT-khbs-lan2-add-employee-Y2025` (lần 2 on the increase case, C added) | original, prior (= the increase web file), web | 471 |
+| `05QTT-khbs-dependants-Y2025` (dependant C of A added on 05-3) | original, web | 380 |
+| `05QTT-khbs-add-annex-05-2-Y2025` (05-2 added with D: hồ sơ 000402) | original, web | 393 |
+| `05QTT-khbs-header-Y2025` (Header [04] ticked, A 330tr) | original, web | 393 |
+| `02QTT-khbs-add-dependant-Y2025` (dependant C added: [14]…[17] of C against "") | original, web | 427 |
+| `02QTT-khbs-remove-dependant-Y2025` (dependant B removed: pass 2) | original, web | 355 |
+| `02QTT-khbs-add-annex-Y2025` (lần đầu without 02-1) | original (no 02-1), web | 391 |
+| `02QTT-khbs-remove-annex-Y2025` (02-1 removed: written as HTKK's default sheet) | original, web | 381 |
+| `02QTT-khbs-header-Y2025` (tenTCCT, dchiTCCT written, [21] 330tr) | original, web | 326 |
+
+Same driver and plans as the released cases (`Qtt05KhbsPlan`, `Qtt02KhbsPlan`, leaf counts in `Qtt05KhbsLeaves` / `Qtt02KhbsLeaves`).
+What only these runs decide: that a B9 bổ sung lists no row per person; Muc_I.1 of a B9 bổ sung without a 1001 change; whether HTKK
+keeps the Header of the imported bổ sung; the ct04 / ct05 texts HTKK writes for a new or removed dependant ([14] dd/MM/yyyy, months
+MM/yyyy, "" on the missing side); and whether a B8 bổ sung without 02-1 carries the default 02-1 sheet (web assumption, as B9 05-2).
+
 ## 03/TNDN TT80 (N8 2.9.4): mode `declaration-amendment-khbs-inspect` (observation cases)
 
 htkk_web (docs/KE-KHAI-BO-SUNG-03-TNDN.md, `lib/htkk-tndn03-khbs.ts`, hidden behind `KHBS_03TNDN_RELEASED` / `_LATER_RELEASED` = false)
