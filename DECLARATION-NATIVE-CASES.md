@@ -51,8 +51,15 @@ báo cáo không hoạt động liên tục (dòng 260–372 cùng sheet) nhưng
 `ExportXML_0` nhận `xmlNode` là phần tử HSoThueDTu (`WinDoWorkExportXML`); đường dẫn thứ hai của nó bắt đầu lại bằng `HSoThueDTu/`
 nên trả null và ném lỗi trong try của chính nó: ngayLap không được chép vào `TKhaiThue/ngayKy`, ngày ký là ngày kết xuất
 (`ExportDatePaths`, như A2 và Y7). Ca đặt ngayLap 25/11/2026 khác ngày lập để thấy điều này. `BCTC99-LT-direct-Y2026` có ct25,
-ct26 > 0: công thức XLS của ct30 (V69) là 20 + 21 + 22 − 23 + 25 + 26, còn Mẫu B 02 - DN của Thông tư 99/2025/TT-BTC ghi
-30 = 20 + 21 + 22 − (23 + 25 + 26); ô kiểm `01-1|V69` và lá ct30 chờ 1.300.000.000 (số web tính theo XLS). Chưa chạy trên Windows.
+ct26 > 0 để quan sát ct30 (V69).
+
+**Run 46309315260** (builder 8dbed56, web 79e930be, HTKK 5.8.5): `declaration-import-sheet-not-matched`, 18 ô kiểm,
+`declarationCellMismatchMask` 65536 = chỉ ô thứ 17 (`01-1|V69`, chờ 1.300.000.000) lệch, `declarationCellZeroMask` 0 (HTKK có số, khác
+0), `declarationCellLockedMask` 229376 = ba ô công thức V252, V69, V108 khóa; các ô nhập V52 ([01]), V55 ([11]), V64 ([25]),
+V68 ([26]) đều khớp. Dãy token BIFF của V69 là `V56 V60 + V61 + V62 V64 + V68 + tParen tSub`, tức 20 + 21 + 22 − (23 + 25 + 26), **đúng** Mẫu B 02 - DN
+của Thông tư 99/2025/TT-BTC: HTKK tính 1.000.000.000 − 300.000.000 = **700.000.000**. Số 1.300.000.000 của web đến từ xlrd 2.0.2, vốn bỏ
+ngoặc của toán hạng phải cùng bậc của `-` khi dựng lại chuỗi công thức (`V56+V60+V61-V62+V64+V68`). htkk_web sửa cách dựng lại
+(`scripts/htkk_xlrd_paren.py`) cho mọi importer; ô kiểm `01-1|V69` và lá ct30, ct60 nay chờ 700.000.000 (ct50 cũng 700.000.000).
 
 N8 thuế suất C7 15% / 17% (`03TNDN-rate15-Y2025`, `03TNDN-rate17-Y2025`, non-gating, `htkkVersion` 5.8.2, adapter
 `03-tndn-2.9.4` như ca profit20; producer htkk_web `tndn03-rate15-y2025` / `tndn03-rate17-y2025`, plan

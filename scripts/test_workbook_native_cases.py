@@ -83,7 +83,7 @@ class WorkbookNativeCases(unittest.TestCase):
 
     def test_tt99_plan_copy_is_the_reviewed_web_plan_on_the_585_oracle(self):
         # Pinned to htkk_web data/htkk-workbook-native-cases-tt99.json (work/w7): BCTC năm TT99/2025 (U9), going-concern branch.
-        self.assertEqual(hashlib.sha256(w.PLAN_TT99_FILE.read_bytes()).hexdigest(), 'a9cd689c831eecb712770a17d14e12e51199ba5dd11d40fecbc2cd75bb3df79d')
+        self.assertEqual(hashlib.sha256(w.PLAN_TT99_FILE.read_bytes()).hexdigest(), '8f6d80309e88ee057344ec56cd54af8118deaa1a0ef40e42387bbf9477d78e24')
         self.assertEqual([(c['caseId'], c['selected']) for c in w.PLAN_TT99['cases']], [('BCTC99-LT-basic-Y2026', ['01_1', '01_3']), ('BCTC99-LT-direct-Y2026', ['01_1', '01_2']), ('BCTC99-LT-capital-Y2026', ['01_1', '01_3'])])
         for case, annexes in (('BCTC99-LT-basic-Y2026', ['01-1', '01-3']), ('BCTC99-LT-direct-Y2026', ['01-1', '01-2']), ('BCTC99-LT-capital-Y2026', ['01-1', '01-3'])):
             self.assertEqual(registry.htkk_version(case), '5.8.5'); self.assertEqual(registry.driver(case), 'declaration-web-import-inspect')
