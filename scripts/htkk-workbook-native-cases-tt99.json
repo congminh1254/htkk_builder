@@ -4,7 +4,7 @@
   "nativeQualified": false,
   "filingEnabled": false,
   "driverImplemented": false,
-  "scope": "Synthetic web→HTKK cases for the BCTC năm TT99/2025 (menu U9, BctcTt99Nckt305, XML 3.0.5, going-concern branch LT) on the HTKK 5.8.5 oracle. Menu.xml U9, 99_BCTC_305.xls/.xsd, the four controls and _xml_ templates and the class IL are the same in HTKK 5.8.1 to 5.8.5. Only synthetic MST 9999999997. ngayLap (W385) is the draft sign date and differs from the creation day: BctcTt99Nckt305.ExportXML_0 throws before it can copy ngayLap into TKhaiThue/ngayKy, so HTKK keeps the export day there. Expected values are the web engine result from source formulas; native evidence does not exist until the builder imports the draft XML into HTKK 5.8.5 and re-exports it. BCTC99-LT-direct-Y2026 has selling and administrative expenses (ct25, ct26 > 0): the 99_BCTC_305 formula of ct30 is V56+V60+V61-V62+V64+V68 (20 + 21 + 22 - 23 + 25 + 26), while Mẫu B 02 - DN of Thông tư 99/2025/TT-BTC (Phụ lục IV, Công báo số 1577 + 1578) defines 30 = 20 + 21 + 22 - (23 + 25 + 26); the case observes which one HTKK writes.",
+  "scope": "Synthetic web→HTKK cases for the BCTC năm TT99/2025 (menu U9, BctcTt99Nckt305, XML 3.0.5, going-concern branch LT) on the HTKK 5.8.5 oracle. Menu.xml U9, 99_BCTC_305.xls/.xsd, the four controls and _xml_ templates and the class IL are the same in HTKK 5.8.1 to 5.8.5. Only synthetic MST 9999999997. ngayLap (W385) is the draft sign date and differs from the creation day: BctcTt99Nckt305.ExportXML_0 throws before it can copy ngayLap into TKhaiThue/ngayKy, so HTKK keeps the export day there. Expected values are the web engine result from source formulas; native evidence does not exist until the builder imports the draft XML into HTKK 5.8.5 and re-exports it. BCTC99-LT-direct-Y2026 has selling and administrative expenses (ct25, ct26 > 0): the 99_BCTC_305 tokens of ct30 (01_1!V69) are V56 V60 + V61 + V62 V64 + V68 + tParen tSub, i.e. V56+V60+V61-(V62+V64+V68) = 20 + 21 + 22 - (23 + 25 + 26), as Mẫu B 02 - DN of Thông tư 99/2025/TT-BTC (Phụ lục IV, Công báo số 1577 + 1578) defines it. xlrd 2.0.2 decompiled them without the brackets (scripts/htkk_xlrd_paren.py), and builder run 46309315260 (HTKK 5.8.5) read 01_1!V69 back as not 1.300.000.000, the unbracketed value; ct30 = ct50 = ct60 = 700.000.000.",
   "header": {
     "taxId": "9999999997",
     "taxpayerName": "DỮ LIỆU GIẢ LẬP — KHÔNG NỘP THUẾ",
@@ -112,8 +112,8 @@
         "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongLienTuc/ngayLap": "2026-11-25",
         "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongKhongLienTuc/SoCuoiNam/ct440": "0",
         "HSoThueDTu/HSoKhaiThue/PLuc/PL_KQHDSXKD/NamNay/ct20": "1000000000",
-        "HSoThueDTu/HSoKhaiThue/PLuc/PL_KQHDSXKD/NamNay/ct30": "1300000000",
-        "HSoThueDTu/HSoKhaiThue/PLuc/PL_KQHDSXKD/NamNay/ct60": "1300000000",
+        "HSoThueDTu/HSoKhaiThue/PLuc/PL_KQHDSXKD/NamNay/ct30": "700000000",
+        "HSoThueDTu/HSoKhaiThue/PLuc/PL_KQHDSXKD/NamNay/ct60": "700000000",
         "HSoThueDTu/HSoKhaiThue/PLuc/PL_KQHDSXKD/NamTruoc/ct60": "0",
         "HSoThueDTu/HSoKhaiThue/PLuc/PL_LCTTTT/NamNay/ct20": "200000000",
         "HSoThueDTu/HSoKhaiThue/PLuc/PL_LCTTTT/NamNay/ct70": "700000000"

@@ -76,18 +76,19 @@ CASES = {
     # GTGT01_TT89_KHBS_NQ204_ADD_RELEASED, off), not yet run. htkk_web reading of HTKK 5.8.4 / 5.8.5 (the same IL in 5.8.2): MapMCT Z5
     # has five static items of SheetIndex 9 ((3), (4) mua vào, (3), (6) bán ra, [09]; LoaiThue empty), GetDMToKhaiPhuLucKHBS lists
     # that sheet after the tờ khai, and CollectionStatic01_1_KHBS compares them with ReadSheet_LanTruoc(9) in a second hồ sơ group
-    # (ma_HSo 002609 by GetMaHoSo_01_1_KHBS, ten_HSo the MapMCT SheetName), ct7 0. Lần đầu: the inputs of 01GTGT-TT89-nq204-M10-2026
+    # (ten_HSo the MapMCT SheetName; ma_HSo empty: GetMaHoSo_01_1_KHBS finds no Menu sheet of that name, see below), ct7 0. Lần đầu: the
+    # inputs of 01GTGT-TT89-nq204-M10-2026
     # (native-matched on 5.8.4 and 5.8.5). Bổ sung: the second sale 100.000.025 -> 150.000.025, [32] 350.000.025, [33] 28.000.002:
     # the nine increase rows (ct7 +4.000.000 on [40]) and PL 204 rows (3) bán ra, (6), [09].
-    '01GTGT-TT89-khbs-nq204-increase-M10-2026': {'producerCase': 'gtgt01-tt89-khbs-nq204-increase-m10-2026', 'menuId': 'Z5', 'soLan': 1, 'web': (10731, '61286b748865722e88f8dfa3c65cb7e92c41cc15838d17f0d4832f9cefd57d5c'), 'original': _NQ204, 'prior': None, 'leafTarget': 363,
+    '01GTGT-TT89-khbs-nq204-increase-M10-2026': {'producerCase': 'gtgt01-tt89-khbs-nq204-increase-m10-2026', 'menuId': 'Z5', 'soLan': 1, 'web': (10717, '49c72c53b9a3921267265a7ee70b145116cbed3d02694ea86e1852f1289aae07'), 'original': _NQ204, 'prior': None, 'leafTarget': 363,
         'annexParts': ('PL_NQ142_GTGT',), 'expected': _NQ204_EXPECTED},
     # The same on quý 4/2026 (hạn nộp 31/01/2027).
-    '01GTGT-TT89-khbs-nq204-Q4-2026': {'producerCase': 'gtgt01-tt89-khbs-nq204-q4-2026', 'menuId': 'Z5', 'period': _Q4, 'soLan': 1, 'web': (10728, 'fc2f91628d6c8e680d5080788ae79d15929a33691a0c5fef891263bd32ca4e2b'), 'original': (4332, '457031af41580280748c7cfda4649998d1a2027e4f1ae30bf31389be5969e7d0'), 'prior': None, 'leafTarget': 363,
+    '01GTGT-TT89-khbs-nq204-Q4-2026': {'producerCase': 'gtgt01-tt89-khbs-nq204-q4-2026', 'menuId': 'Z5', 'period': _Q4, 'soLan': 1, 'web': (10714, 'fe6e84654bf5f89590f5b9c682dc291f7861c75e978de0bbbab37dee78cf59bb'), 'original': (4332, '457031af41580280748c7cfda4649998d1a2027e4f1ae30bf31389be5969e7d0'), 'prior': None, 'leafTarget': 363,
         'annexParts': ('PL_NQ142_GTGT',), 'expected': _NQ204_EXPECTED},
     # PL 204 ADDED by the bổ sung: the lần đầu without phụ lục (round 0 opens and imports without it, HtkkDeclarationCasePlans
     # KhbsAnnexAddedCaseIds), the bổ sung with it. The saved lần trước has no data file for sheet 9 (ReadSheet_LanTruoc null), so
     # every one of the five items gets a row with ct04 "0", [09] 0 -> 0 included: what this case decides.
-    '01GTGT-TT89-khbs-nq204-add-annex-M10-2026': {'producerCase': 'gtgt01-tt89-khbs-nq204-add-annex-m10-2026', 'menuId': 'Z5', 'soLan': 1, 'web': (10145, '550a831ac24dd20c0dc8dcab036801f8ee9e66abdfa6d9176c130c3d72c62855'), 'original': (3278, 'e50255ee208abcfc7d44294d63705b93f3e251d287d0de9a847228e8330d5b7f'), 'prior': None, 'leafTarget': 345,
+    '01GTGT-TT89-khbs-nq204-add-annex-M10-2026': {'producerCase': 'gtgt01-tt89-khbs-nq204-add-annex-m10-2026', 'menuId': 'Z5', 'soLan': 1, 'web': (10131, '47428192f8778633b16b630039f5b2dea96ded699eb71a27ef83c44cb7550a20'), 'original': (3278, 'e50255ee208abcfc7d44294d63705b93f3e251d287d0de9a847228e8330d5b7f'), 'prior': None, 'leafTarget': 345,
         'annexParts': ('PL_NQ142_GTGT',), 'originalAnnexParts': (),
         'expected': {'rows': ['[28]', '[33]', '[35]', '[36]', '[40a]', '[40]'], 'annexRows': ['(3)', '(4)', '(3)', '(6)', '[09]'], 'subitems': [], 'tongCong7': '-2000000', 'tongCong8': '0', 'ct10': '0', 'ct3a_1': '', 'ct3a_2': '0', 'ct3b': '0'}},
 }
@@ -127,8 +128,11 @@ _ITEMS = (
     ('[43]', 'Thuế giá trị gia tăng còn được khấu trừ chuyển kỳ sau ([43]=[41]-[42])'),
 )
 _SUBITEMS = ('Thuế giá trị gia tăng hàng sản xuất, kinh doanh trong nước (gồm cả dịch vụ trong lĩnh vực dầu khí)', 'Hoàn thuế giá trị gia tăng')
-# PL 204/2025/QH15 group of 01-1/KHBS: the MapMCT SheetName, the Menu MaHoSo and the five MapMCT codes and captions of SheetIndex 9.
-_NQ204_SHEET = ('PL 142/2024/QH15-174/2024/QH15-204/2025/QH15', '002609')
+# PL 204/2025/QH15 group of 01-1/KHBS: the MapMCT SheetName and the five MapMCT codes and captions of SheetIndex 9. Its ma_HSo is
+# empty: runs 46309318229, 46309319743, 46309321316 (web 79e930be, HTKK 5.8.4) exported <ma_HSo/> where the web file had the Menu
+# sheet 01_11 MaHoSo 002609, the only difference of the three. GetMaHoSo_01_1_KHBS looks the sheet up by SheetName only (01_11 is
+# named "PL 204/2025/QH15"), with a fallback for SheetIndex 0 only; htkk_web re-pinned the three web files with <ma_HSo/>.
+_NQ204_SHEET = ('PL 142/2024/QH15-174/2024/QH15-204/2025/QH15',)
 _NQ204_ITEMS = (
     ('(3)', 'Tổng cộng giá trị hàng hóa, dịch vụ mua vào chưa có thuế GTGT được khấu trừ trong kỳ'),
     ('(4)', 'Tổng cộng thuế GTGT của hàng hóa, dịch vụ mua vào được khấu trừ trong kỳ'),
