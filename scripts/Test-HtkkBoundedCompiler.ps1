@@ -70,9 +70,18 @@ try{
  if($script:htkkHelperJobsStopped){throw 'Compiler cleanup failure permitted credentials'}
  $script:fixture='normal';$null=Invoke-HtkkBoundedCompiler -Executable fixture -WorkingDirectory $directory
  if($script:htkkHelperJobsStopped){throw 'Later compiler success erased unsafe cleanup'}
+ # Opt-in retry: only a verified-cleanup timeout is compiled once more; an exit, failed cleanup or tool failure is not.
+ $script:htkkHelperJobsStopped=$true
+ foreach($retry in @(@('timeout','process-timeout',2),@('normal','exited',1),@('cleanup','cleanup-not-verified',1),@('missing','process-tool-failure',0),@('oversize','compiler-output-invalid',1))){
+  $script:fixture=$retry[0];$before=$script:disposeCalls
+  $value=Invoke-HtkkBoundedCompiler -Executable fixture -WorkingDirectory $directory -RetryVerifiedTimeoutOnce
+  if($value.status -cne $retry[1] -or ($script:disposeCalls-$before) -ne $retry[2] -or $value.Count -ne 11){throw 'Compiler timeout retry policy mismatch'}
+  if($retry[0] -eq 'timeout' -and ($value.diagnosticsVerified -or -not $value.timedOut)){throw 'Retried timeout treated as complete diagnostics'}
+ }
+ if($script:htkkHelperJobsStopped){throw 'Compiler retry erased unsafe cleanup'}
  Set-Item Function:New-HtkkBoundedCompilerOwner $productionFactory
  Set-Item Function:Get-HtkkBoundedCompilerCodes $productionReader
- Write-Host 'Bounded compiler policy checks passed: 14 scenarios; raw output excluded'
+ Write-Host 'Bounded compiler policy checks passed: 19 scenarios; raw output excluded'
  if(-not $IsWindows){Write-Host 'Bounded compiler Win32 integration NOT RUN on this platform';return}
 
  # Mocked cleanup-failure cases intentionally leave their files untouched.
@@ -83,7 +92,7 @@ try{
  $compiler=Join-Path $env:WINDIR 'Microsoft.NET/Framework/v4.0.30319/csc.exe'
  if(-not(Test-Path -LiteralPath $compiler -PathType Leaf)){throw 'Trusted Windows compiler fixture missing'}
  $script:htkkHelperJobsStopped=$true
- $actual=Invoke-HtkkBoundedCompiler -Executable $compiler -WorkingDirectory $nativeDirectory -Arguments @('/nologo','/target:exe',('/out:'+(Join-Path $nativeDirectory 'fixture.exe')),$source)
+ $actual=Invoke-HtkkBoundedCompiler -Executable $compiler -WorkingDirectory $nativeDirectory -Arguments @('/nologo','/target:exe',('/out:'+(Join-Path $nativeDirectory 'fixture.exe')),$source) -RetryVerifiedTimeoutOnce
  if($actual.status -cne 'exited' -or $actual.exitCode -eq 0 -or -not $actual.diagnosticsVerified -or -not $actual.jobCleanupVerified -or $actual.compilerErrorCodes -cnotcontains 'CS1525'){throw 'Actual compiler diagnostic capture failed'}
  if(($actual|ConvertTo-Json -Compress) -match 'private|fixture|\.cs|stdout|stderr'){throw 'Actual compiler source/path escaped'}
  if(@(Get-ChildItem -LiteralPath $nativeDirectory -Filter 'compiler-*').Count){throw 'Private compiler output files were not removed'}
