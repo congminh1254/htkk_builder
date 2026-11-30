@@ -118,15 +118,24 @@ def transient(error,kind):
   # A job's log can briefly read 404 right after the job completed; any other 4xx is final.
   return error.code in TRANSIENT_HTTP or (kind=='job-log' and error.code==404)
  return transport.transient(error)
+# A secondary rate limit can answer 403 without Retry-After or X-RateLimit-Remaining (GitHub: then wait at least a
+# minute). Such a bare 403 on a repeatable request waits once, FORBIDDEN_WAIT seconds; a second 403 fails as AUTH.
+FORBIDDEN_WAIT=60
+def bare_forbidden(error):return isinstance(error,urllib.error.HTTPError) and error.code==403 and not dispatch.rate.rate_limited(error)
 def retrying(call,kind,where,sleep,log,retry):
- attempt=0
+ attempt=0;forbidden=False
  while True:
   where.request=kind
   try:return call()
   except Exception as error:
+   stage=where.stage if where.stage in STAGES else 'unknown'
+   if retry and not forbidden and bare_forbidden(error):
+    forbidden=True;error.close()
+    log('GitHub API refusal (HTTP 403, possibly a secondary rate limit) at stage '+stage+', request '+kind+'; one bounded retry after '+str(FORBIDDEN_WAIT)+' s.',flush=True)
+    sleep(FORBIDDEN_WAIT);continue
    if not retry or attempt>=len(RETRY_DELAYS) or not transient(error,kind):raise
    status=http_status(error)
-   log('Transient GitHub API error ('+('HTTP '+str(status) if status is not None else 'network')+') at stage '+(where.stage if where.stage in STAGES else 'unknown')+', request '+kind+'; bounded retry '+str(attempt+1)+' of '+str(len(RETRY_DELAYS))+'.',flush=True)
+   log('Transient GitHub API error ('+('HTTP '+str(status) if status is not None else 'network')+') at stage '+stage+', request '+kind+'; bounded retry '+str(attempt+1)+' of '+str(len(RETRY_DELAYS))+'.',flush=True)
    if isinstance(error,urllib.error.HTTPError):error.close()
   sleep(RETRY_DELAYS[attempt]);attempt+=1
 def reliable_get(get,where,sleep,log):

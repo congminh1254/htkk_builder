@@ -385,6 +385,24 @@ class CollectorReliability(unittest.TestCase):
    with self.subTest(expected=expected),self.assertRaises(urllib.error.HTTPError) as raised:run_collect(Web(),flaky,cases=cases,where=where)
    self.assertEqual(c.safe_failure(raised.exception,where),{'format':'htkk-native-output-collection-status-v1','status':'rejected',**expected})
    self.assertEqual(len(flaky.seen),tries)
+ def test_a_bare_403_waits_once_and_a_second_one_fails_as_auth(self):
+  # A secondary rate limit may answer 403 without rate-limit headers: one wait of a minute, then AUTH.
+  builder,cases=finished(2,1700);logs=[];clock=Clock()
+  result,_,_=run_collect(Flaky(Web(),lambda path,token,payload=None,method=None:method=='PATCH',[http_error(403)]),builder,cases=cases,logs=logs,clock=clock)
+  self.assertEqual(result['retained'],2)
+  self.assertEqual([l for l in logs if '403' in l],['GitHub API refusal (HTTP 403, possibly a secondary rate limit) at stage round, request branch-update; one bounded retry after 60 s.'])
+  builder,cases=finished(1,1800);where=c.Where();flaky=Flaky(builder,lambda repo,path:'/runs?' in path,[http_error(403)]*3)
+  with self.assertRaises(urllib.error.HTTPError) as raised:run_collect(Web(),flaky,cases=cases,where=where)
+  self.assertEqual(c.safe_failure(raised.exception,where),{'format':'htkk-native-output-collection-status-v1','status':'rejected','code':'AUTH','httpStatus':403,'stage':'poll','request':'run-list'})
+  self.assertEqual(len(flaky.seen),2)
+  # A 403 on the rerun request is never repeated.
+  case=CANDIDATES[0];builder=Builder();builder.add(case,1900,[],conclusion='failure');posts=[]
+  def recover(status,context,source,builder_sha,input_commit,get,records,send,actions_token,status_token,retried,report=True):
+   send('https://api.github.com/repos/'+c.BUILDER+'/actions/runs/1900/rerun-failed-jobs',actions_token,{})
+  def send(url,token,payload):posts.append(url);raise http_error(403)
+  with patch.object(c.preflight,'recover',recover),patch.object(c,'collected_cases',lambda at:(case,)),patch('builtins.print'),self.assertRaises(urllib.error.HTTPError):
+   c.collect(COHORT,DISPATCHED,'publish-token','status-token','actions-token',COLLECTOR_URL,get=builder,fetch=Web(),send=send,sleep=lambda s:None,clock=Clock(),log=lambda *a,**k:None)
+  self.assertEqual(len(posts),1)
  def test_web_requests_are_retried_only_where_a_repeat_converges(self):
   # A forced branch update to one exact sha, the tree and the main check: retried, and the round completes.
   for match,kind in ((lambda path,token,payload=None,method=None:method=='PATCH','branch-update'),(lambda path,token,payload=None,method=None:path=='/git/trees','tree'),(lambda path,token,payload=None,method=None:path=='/git/ref/heads/main','main-check'),(lambda path,token,payload=None,method=None:path=='/git/commits','commit')):

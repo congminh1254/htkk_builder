@@ -126,7 +126,10 @@ read right after it.
   error. A log read that returns 404 right after its job completed is retried the same way. A rerun request
   (`rerun-failed-jobs`) is never repeated. The status delivery keeps its own bounded retry. Rate-limit waits
   (429, or 403 with `Retry-After` or `X-RateLimit-Remaining: 0`) use the shared bounded budget, which is reset each
-  poll instead of once per process.
+  poll instead of once per process. A secondary rate limit can also answer a bare 403. The publish token's
+  content-creating requests (each candidate job's tree and commit, plus the collector's rounds) can come close to
+  GitHub's 80 per minute and 500 per hour. So a bare 403 on a repeatable request waits once for 60 seconds, and a
+  second 403 fails as `AUTH`.
 - **Rerun after a partial write.** A rerun of the same collector run (`GITHUB_RUN_ATTEMPT` > 1) first reads the index
   branch. It resumes from that index commit only if all of these hold: the commit message names this source and
   request, `index.json` is the commit's whole tree (checked by git ids) and names exactly this cohort (collector run
