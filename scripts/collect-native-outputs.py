@@ -19,8 +19,15 @@ commit status. This collector (native-collect.yml, dispatched by the release) th
 
 Requests to the web repository per round are fixed (about nine) plus one branch update per case; every run, job and
 log read is a builder-repository request. Nothing printed names a path, a value, a token or a remote reply.
+
+Reliability: every builder read (run listing, run, jobs, log) and every web request whose repetition converges (reads,
+content-addressed objects, ref writes to one exact sha) gets a few bounded retries on a transient GitHub error (5xx or
+a network error; rate-limit refusals wait within a per-poll budget). A failure names only fixed words: the HTTP status,
+the stage, the round and the request kind. A rerun of this collector run (run attempt > 1) resumes from the rounds an
+earlier attempt wrote, if the index branch still holds this exact cohort's index and its append-only tag anchors it;
+a ref that already points at the exact intended commit is accepted, never moved.
 """
-import datetime,importlib.util,json,os,pathlib,re,time,urllib.error,urllib.parse
+import base64,binascii,datetime,importlib.util,json,os,pathlib,re,time,urllib.error,urllib.parse
 
 def module(name,file):
  spec=importlib.util.spec_from_file_location(name,pathlib.Path(__file__).with_name(file));value=importlib.util.module_from_spec(spec);spec.loader.exec_module(value);return value
@@ -50,13 +57,98 @@ class CollectError(ValueError):
 def check(value,code='COLLECT'):
  if not value:raise CollectError(code)
 def sha(value,code='COLLECT'):check(isinstance(value,str) and re.fullmatch('[0-9a-f]{40}',value),code);return value
-def safe_failure(error):
+# Value-free diagnostics: where a failure happened, by fixed names only (never a path, body, value or token).
+STAGES=('request','release','input-anchor','resume','poll','read','round','final-round','final-check','status')
+REQUESTS=('run-list','run','run-jobs','job-log','rerun','status','repository','blob','tree','commit','main-check','input-anchor','tag-read','tag-create','branch-read','branch-update','branch-create','index-read','index-commit','index-file','other')
+class Where:
+ """The stage, round and request kind in progress; the collector is sequential, so the last one named is the failing one."""
+ def __init__(self):self.stage='request';self.round=None;self.request=None
+ def at(self,stage,round_no=None):self.stage=stage;self.round=round_no;self.request=None
+ def fields(self):
+  value={}
+  if self.stage in STAGES:value['stage']=self.stage
+  if type(self.round) is int and 0<self.round<=1000:value['round']=self.round
+  if self.request in REQUESTS:value['request']=self.request
+  return value
+def http_status(error):
+ code=getattr(error,'code',None) if isinstance(error,urllib.error.HTTPError) else None
+ return code if type(code) is int and 100<=code<=599 else None
+def safe_failure(error,where=None):
  if isinstance(error,CollectError):code=error.code
  elif isinstance(error,transport.PublicationError) and error.code in CODES:code=error.code
  else:
   code=transport.safe_failure(error)['code']
   code=code if code in CODES else 'INTERNAL'
- return {'format':'htkk-native-output-collection-status-v1','status':'superseded' if code=='STALE_SOURCE' else 'rejected','code':code}
+ failure={'format':'htkk-native-output-collection-status-v1','status':'superseded' if code=='STALE_SOURCE' else 'rejected','code':code}
+ if http_status(error) is not None:failure['httpStatus']=http_status(error)
+ if where is not None:failure.update(where.fields())
+ return failure
+
+def builder_kind(path):
+ if re.fullmatch(r'actions/workflows/[a-z-]+\.yml/runs\?.*',path):return 'run-list'
+ if re.fullmatch(r'actions/runs/\d+/attempts/\d+/jobs\?.*',path):return 'run-jobs'
+ if re.fullmatch(r'actions/jobs/\d+/logs',path):return 'job-log'
+ if re.fullmatch(r'actions/runs/\d+',path):return 'run'
+ return 'other'
+def web_kind(path,payload=None,method=None):
+ verb=method or ('GET' if payload is None else 'POST')
+ if path=='':return 'repository'
+ if path in ('/git/blobs','/git/trees','/git/commits'):return path[len('/git/'):-1]
+ if path.startswith('/git/commits/'):return 'index-commit'
+ if path.startswith('/contents/'):return 'index-file'
+ if path=='/git/ref/heads/main':return 'main-check'
+ if path=='/git/ref/heads/'+INDEX_BRANCH and verb=='GET':return 'index-read'
+ if path.startswith('/git/ref/tags/htkk-case-input/'):return 'input-anchor'
+ if path.startswith('/git/ref/tags/'):return 'tag-read'
+ if path.startswith('/git/ref/heads/'):return 'branch-read'
+ if path.startswith('/git/refs/heads/') and verb=='PATCH':return 'branch-update'
+ if path=='/git/refs' and isinstance(payload,dict) and isinstance(payload.get('ref'),str):return 'tag-create' if payload['ref'].startswith('refs/tags/') else 'branch-create'
+ return 'other'
+def send_kind(url):return 'status' if '/statuses/' in url else 'rerun' if url.endswith('/rerun-failed-jobs') else 'other'
+
+# Bounded retries of transient GitHub errors, on requests whose repetition is safe. The web transport already retries
+# each such request twice within seconds; these waits ride out a longer GitHub incident (about a minute in all).
+RETRY_DELAYS=(5,15,40)
+TRANSIENT_HTTP=frozenset((500,502,503,504))
+# A web request is repeated only if it converges: a read, a content-addressed object, a forced ref update to one exact
+# sha, or a ref create, whose repetition can only meet a ref that must then point at exactly the intended sha.
+WEB_RETRY=frozenset(('repository','blob','tree','commit','main-check','input-anchor','tag-read','tag-create','branch-read','branch-update','branch-create','index-read','index-commit','index-file'))
+def transient(error,kind):
+ if isinstance(error,urllib.error.HTTPError):
+  # A job's log can briefly read 404 right after the job completed; any other 4xx is final.
+  return error.code in TRANSIENT_HTTP or (kind=='job-log' and error.code==404)
+ return transport.transient(error)
+def retrying(call,kind,where,sleep,log,retry):
+ attempt=0
+ while True:
+  where.request=kind
+  try:return call()
+  except Exception as error:
+   if not retry or attempt>=len(RETRY_DELAYS) or not transient(error,kind):raise
+   status=http_status(error)
+   log('Transient GitHub API error ('+('HTTP '+str(status) if status is not None else 'network')+') at stage '+(where.stage if where.stage in STAGES else 'unknown')+', request '+kind+'; bounded retry '+str(attempt+1)+' of '+str(len(RETRY_DELAYS))+'.',flush=True)
+   if isinstance(error,urllib.error.HTTPError):error.close()
+  sleep(RETRY_DELAYS[attempt]);attempt+=1
+def reliable_get(get,where,sleep,log):
+ """Builder reads (GET only): retried on a transient error and named by request kind."""
+ def read(repo,path):
+  kind=builder_kind(path) if repo==BUILDER else 'other'
+  return retrying(lambda:get(repo,path),kind,where,sleep,log,True)
+ return read
+def reliable_fetch(fetch,where,sleep,log):
+ """Web requests: named by kind; retried only where repetition converges (WEB_RETRY)."""
+ def request(path,token,payload=None,method=None):
+  kind=web_kind(path,payload,method)
+  return retrying(lambda:fetch(path,token,payload,method) if method is not None else fetch(path,token,payload) if payload is not None else fetch(path,token),kind,where,sleep,log,kind in WEB_RETRY)
+ return request
+def named_send(send,where):
+ """Status and rerun POSTs are named, not retried here: the status delivery has its own bounded retry, and a rerun
+ request is not idempotent."""
+ def post(url,token,payload):where.request=send_kind(url);return send(url,token,payload)
+ return post
+def fresh_rate_budgets():
+ # Rate-limit waits are bounded per poll, not per process: the collector polls for up to 340 minutes.
+ dispatch.rate.reset_process_budget();transport.rate.reset_process_budget()
 check(set(FORMATS)==set(registry.DRIVERS),'INTERNAL')
 
 def collected_cases(dispatched_at):
@@ -133,18 +225,82 @@ def outcome(case,runs,source,input_commit,get,retry=None):
  return {'caseId':case,'conclusion':'ambiguous','retained':False}
 
 def point(fetch,token,name,commit):
- """Force one branch to a commit: one PATCH; a 422 creates it only after an explicit GET 404."""
+ """Force one branch to a commit: one PATCH; a 422 creates it only after an explicit GET 404.
+
+ A refused write (409/422) is accepted only when a fresh read shows the branch already at exactly this commit (an
+ earlier attempt of this collector, or a concurrent identical write); a branch elsewhere is never guessed at."""
  sha(commit);ref='refs/heads/'+name
- try:updated=fetch('/git/refs/heads/'+name,token,{'sha':commit,'force':True},'PATCH')
- except urllib.error.HTTPError as error:
-  if error.code!=422:raise
-  error.close()
-  try:fetch('/git/ref/heads/'+name,token)
+ def current():
+  try:value=fetch('/git/ref/heads/'+name,token)
   except urllib.error.HTTPError as missing:
    if missing.code!=404:raise
-   missing.close();updated=fetch('/git/refs',token,{'ref':ref,'sha':commit})
+   missing.close();return None
+  check(isinstance(value,dict) and value.get('ref')==ref and isinstance(value.get('object'),dict) and value['object'].get('type')=='commit','API_SHAPE')
+  return value
+ try:updated=fetch('/git/refs/heads/'+name,token,{'sha':commit,'force':True},'PATCH')
+ except urllib.error.HTTPError as error:
+  if error.code not in (409,422):raise
+  error.close();existing=current()
+  if existing is None:
+   if error.code!=422:raise error
+   try:updated=fetch('/git/refs',token,{'ref':ref,'sha':commit})
+   except urllib.error.HTTPError as conflict:
+    if conflict.code not in (409,422):raise
+    conflict.close();updated=current()
+    if updated is None or updated['object'].get('sha')!=commit:raise CollectError('API_SHAPE')
+  elif existing['object'].get('sha')==commit:updated=existing
+  elif error.code==409:raise error
   else:raise CollectError('API_SHAPE') # The branch exists, yet the update was refused: never guess.
  check(isinstance(updated,dict) and updated.get('ref')==ref and isinstance(updated.get('object'),dict) and updated['object'].get('type')=='commit' and updated['object'].get('sha')==commit,'API_SHAPE')
+
+def round_message(cohort,round_no):return 'Private native output cohort '+cohort['sourceCommit']+' request '+cohort['requestId']+' round '+str(round_no)
+ENTRY_KEYS=frozenset(('caseId','runId','runAttempt','conclusion','retained','outputCommit','outputTree','nativeOutputSha256','branch'))
+def resume(fetch,token,cohort,cases):
+ """On a rerun of this collector run: (previous anchor, round, retained entries by case, listed cases) of the rounds an
+ earlier attempt wrote, or (None, 0, {}, []) to start afresh.
+
+ Resumes only when the index branch's commit is this cohort's index commit (its message, its one-file tree whose
+ index.json names exactly this cohort, verified by its git ids) and its append-only tag anchors it. Anything else
+ starts afresh, which rewrites the same refs to the same commits."""
+ fresh=(None,0,{},[])
+ try:ref=fetch('/git/ref/heads/'+INDEX_BRANCH,token)
+ except urllib.error.HTTPError as error:
+  if error.code!=404:raise
+  error.close();return fresh
+ check(isinstance(ref,dict) and ref.get('ref')=='refs/heads/'+INDEX_BRANCH and isinstance(ref.get('object'),dict) and ref['object'].get('type')=='commit','API_SHAPE')
+ anchor=sha(ref['object'].get('sha'),'API_SHAPE')
+ commit=fetch('/git/commits/'+anchor,token)
+ check(isinstance(commit,dict) and commit.get('sha')==anchor and isinstance(commit.get('tree'),dict) and isinstance(commit.get('parents'),list) and isinstance(commit.get('message'),str),'API_SHAPE')
+ prefix=round_message(cohort,'');round_text=commit['message'][len(prefix):]
+ if not commit['message'].startswith(prefix) or not re.fullmatch('[1-9][0-9]{0,3}',round_text):return fresh
+ value=fetch('/contents/'+INDEX+'?ref='+anchor,token)
+ check(isinstance(value,dict) and value.get('type')=='file' and value.get('encoding')=='base64' and isinstance(value.get('content'),str),'API_SHAPE')
+ try:body=base64.b64decode(''.join(value['content'].split()),validate=True)
+ except (binascii.Error,ValueError):raise CollectError('API_SHAPE') from None
+ check(value.get('sha')==transport.git_blob_sha(body) and commit['tree'].get('sha')==transport.flat_tree_sha({INDEX:body}),'API_SHAPE')
+ try:index=json.loads(body.decode('ascii'))
+ except (UnicodeDecodeError,ValueError):raise CollectError('API_SHAPE') from None
+ check(isinstance(index,dict),'API_SHAPE')
+ if index.get('format')!='htkk-native-output-cohort-v1' or any(index.get(key)!=item for key,item in cohort.items()) or index.get('round')!=int(round_text):return fresh
+ previous=index.get('previous');check(previous is None or isinstance(previous,str) and re.fullmatch('[0-9a-f]{40}',previous),'API_SHAPE')
+ listed=index.get('cases');check(isinstance(listed,list),'API_SHAPE')
+ order={case:i for i,case in enumerate(cases)};entries={};positions=[]
+ for entry in listed:
+  check(isinstance(entry,dict) and entry.get('caseId') in order and entry['caseId'] not in positions and type(entry.get('retained')) is bool and isinstance(entry.get('conclusion'),str),'API_SHAPE')
+  case=entry['caseId'];positions.append(case)
+  if not entry['retained']:continue
+  check(set(entry)-{'allTaxValuesMatched'}==ENTRY_KEYS and type(entry.get('allTaxValuesMatched',False)) is bool and entry['branch']==branch(case) and isinstance(entry['runId'],str) and re.fullmatch('[1-9][0-9]{0,19}',entry['runId']) and type(entry['runAttempt']) is int and entry['runAttempt']>=1 and isinstance(entry['nativeOutputSha256'],str) and re.fullmatch('[0-9a-f]{64}',entry['nativeOutputSha256']),'API_SHAPE')
+  sha(entry['outputCommit'],'API_SHAPE');sha(entry['outputTree'],'API_SHAPE');entries[case]=entry
+ check(positions==sorted(positions,key=order.get),'API_SHAPE')
+ # The latest index commit's parents: the previous index commit, then only outputs this index retains.
+ parents=[p.get('sha') if isinstance(p,dict) else None for p in commit['parents']];outputs={e['outputCommit'] for e in entries.values()}
+ check((parents[:1]==[previous] if previous else True) and set(parents[1 if previous else 0:])<=outputs,'API_SHAPE')
+ try:tag=fetch('/git/ref/tags/htkk-case-output/'+cohort['sourceCommit']+'/'+COHORT+'/'+anchor,token)
+ except urllib.error.HTTPError as error:
+  if error.code!=404:raise
+  error.close();return fresh
+ check(isinstance(tag,dict) and tag.get('ref')=='refs/tags/htkk-case-output/'+cohort['sourceCommit']+'/'+COHORT+'/'+anchor and isinstance(tag.get('object'),dict) and tag['object'].get('type')=='commit' and tag['object'].get('sha')==anchor,'API_SHAPE')
+ return anchor,int(round_text),entries,listed
 
 def write_round(fetch,token,cohort,round_no,entries,previous,index_cases):
  """One round of web writes: the private check, the index commit (parents: the previous index commit and this round's
@@ -156,7 +312,7 @@ def write_round(fetch,token,cohort,round_no,entries,previous,index_cases):
  files={INDEX:(json.dumps(index,sort_keys=True,separators=(',',':'))+'\n').encode('ascii')}
  tree=transport.create_tree(fetch,token,files,transport.flat_tree_sha(files))
  parents=([previous] if previous else [])+[e['outputCommit'] for e in entries]
- commit=fetch('/git/commits',token,{'message':'Private native output cohort '+cohort['sourceCommit']+' request '+cohort['requestId']+' round '+str(round_no),'tree':tree,'parents':parents})
+ commit=fetch('/git/commits',token,{'message':round_message(cohort,round_no),'tree':tree,'parents':parents})
  check(isinstance(commit,dict) and isinstance(commit.get('tree'),dict) and commit['tree'].get('sha')==tree and isinstance(commit.get('parents'),list) and [p.get('sha') if isinstance(p,dict) else None for p in commit['parents']]==parents,'API_SHAPE')
  anchor=sha(commit.get('sha'),'API_SHAPE')
  # Outputs are retained only while their source commit is web main: checked before the first ref write.
@@ -173,12 +329,22 @@ def summary(state,cases,anchor):
  passed=pending==0 and all(e['conclusion']=='success' and e.get('retained') for e in final)
  return description,passed
 
-def collect(cohort,dispatched_at,token,status_token,actions_token,collector_url,get=evidence.api,fetch=transport.api,send=dispatch.post,sleep=time.sleep,clock=time.monotonic,log=print):
+def collect(cohort,dispatched_at,token,status_token,actions_token,collector_url,get=evidence.api,fetch=transport.api,send=dispatch.post,sleep=time.sleep,clock=time.monotonic,log=print,where=None,resume_rounds=False):
  source=sha(cohort['sourceCommit']);builder=sha(cohort['builderCommit']);input_commit=sha(cohort['inputCommit']);request_id=dispatch.exact_request(cohort['requestId'])
  cases=collected_cases(dispatched_at);since=(dispatched_at-CLOCK_SKEW).astimezone(datetime.timezone.utc)
+ where=where if where is not None else Where()
+ get=reliable_get(get,where,sleep,log);fetch=reliable_fetch(fetch,where,sleep,log);send=named_send(send,where)
  status_url='https://api.github.com/repos/'+SOURCE+'/statuses/'+source;budget=dispatch.rate.Budget(sleep=sleep)
- def report(state,description):dispatch.deliver(send,status_url,status_token,{'state':state,'context':dispatch.COLLECTED_CONTEXT,'description':description[:140],'target_url':collector_url},sleep,budget=budget)
- state={case:None for case in cases};unwritten=[];written=set();previous=None;round_no=0;recorded=0;deadline=clock()+DEADLINE;waiting_since=None;retried=set();declined=set()
+ def report(state,description):
+  stage,round_no=where.stage,where.round;where.at('status',round_no)
+  dispatch.deliver(send,status_url,status_token,{'state':state,'context':dispatch.COLLECTED_CONTEXT,'description':description[:140],'target_url':collector_url},sleep,budget=budget)
+  where.at(stage,round_no)
+ state={case:None for case in cases};unwritten=[];written=set();previous=None;round_no=0;recorded=[];deadline=clock()+DEADLINE;waiting_since=None;retried=set();declined=set()
+ if resume_rounds:
+  # A rerun of this collector run: the rounds an earlier attempt wrote stay written (resume()).
+  where.at('resume');previous,round_no,kept,recorded=resume(fetch,token,cohort,cases)
+  for case,entry in kept.items():state[case]=entry;written.add(case)
+  if previous is not None:log(json.dumps({'format':'htkk-native-output-collection-status-v1','status':'resumed','round':round_no,'written':len(written)},separators=(',',':')),flush=True)
  def retry(case,run,memo):
   # The one classified pre-tax retry of a failed first attempt; no per-case status (report=False).
   key=run['id']
@@ -190,11 +356,12 @@ def collect(cohort,dispatched_at,token,status_token,actions_token,collector_url,
  def index_cases():
   return [state[c] for c in cases if state[c] is not None and (not state[c]['retained'] or c in written)]
  while True:
-  cache={}
+  cache={};fresh_rate_budgets()
   def memo(repo,path):
    if (repo,path) not in cache:cache[repo,path]=get(repo,path)
    return cache[repo,path]
-  runs=by_case(list_runs(memo,builder,since),cases,builder)
+  where.at('poll');runs=by_case(list_runs(memo,builder,since),cases,builder)
+  where.at('read')
   for case in cases:
    if state[case] is not None or case not in runs:continue
    # A record that fails its checks rejects that case alone (nothing of it is written); any other error stops.
@@ -208,7 +375,7 @@ def collect(cohort,dispatched_at,token,status_token,actions_token,collector_url,
   done=all(state[c] is not None for c in cases);expired=clock()>=deadline
   while unwritten and (len(unwritten)>=ROUND_CASES or done or expired or clock()-waiting_since>=ROUND_SECONDS):
    batch=unwritten[:ROUND_CASES];del unwritten[:ROUND_CASES];round_no+=1;written.update(e['caseId'] for e in batch)
-   listed=index_cases();previous=write_round(fetch,token,cohort,round_no,batch,previous,listed);recorded=len(listed);waiting_since=clock() if unwritten else None
+   where.at('round',round_no);listed=index_cases();previous=write_round(fetch,token,cohort,round_no,batch,previous,listed);recorded=listed;waiting_since=clock() if unwritten else None
    description,_=summary(state,cases,previous)
    if not (done or expired) or unwritten:report('pending',description)
    log(json.dumps({'format':'htkk-native-output-collection-status-v1','status':'round','round':round_no,'written':len(batch)},separators=(',',':')),flush=True)
@@ -218,9 +385,9 @@ def collect(cohort,dispatched_at,token,status_token,actions_token,collector_url,
      if state[case] is None:state[case]={'caseId':case,'conclusion':'not-collected','retained':False}
    # The final index records every result, also those without an output (failed, ambiguous, not collected).
    listed=index_cases()
-   if len(listed)!=recorded:round_no+=1;previous=write_round(fetch,token,cohort,round_no,[],previous,listed);recorded=len(listed)
+   if listed!=recorded:round_no+=1;where.at('final-round',round_no);previous=write_round(fetch,token,cohort,round_no,[],previous,listed);recorded=listed
    # As the per-case callback guard does: no status once the source commit is no longer web main.
-   transport.assert_current(fetch,token,source)
+   where.at('final-check');transport.assert_current(fetch,token,source)
    description,passed=summary(state,cases,previous);report('success' if passed else 'failure',description)
    return {'format':'htkk-native-output-collection-status-v1','status':'complete','cases':len(cases),'retained':len(written),'rounds':round_no,'anchor':previous}
   sleep(POLL)
@@ -246,17 +413,22 @@ def request_from(environment):
  cohort={'sourceCommit':source,'requestId':request_id,'inputCommit':input_commit,'builderCommit':builder,'planSha256':None if plan=='none' else plan,'collectorRunId':run}
  return cohort,dispatched_at,'https://github.com/'+BUILDER+'/actions/runs/'+run
 
+def run_attempt(environment):
+ value=environment.get('GITHUB_RUN_ATTEMPT') or '1';check(re.fullmatch('[1-9][0-9]{0,3}',value),'BUILDER');return int(value)
+
 def main():
+ where=Where()
  try:
-  cohort,dispatched_at,url=request_from(os.environ)
+  cohort,dispatched_at,url=request_from(os.environ);attempt=run_attempt(os.environ)
   token=os.environ.get('SOURCE_PUBLISH_TOKEN') or os.environ.get('SOURCE_READ_TOKEN')
   check(token and os.environ.get('SOURCE_STATUS_TOKEN') and os.environ.get('BUILDER_ACTIONS_TOKEN') and os.environ.get('GH_TOKEN'),'AUTH')
-  release=release_run(evidence.api,cohort['requestId'],cohort['builderCommit'])
+  log=print;sleep=time.sleep
+  where.at('release');release=release_run(reliable_get(evidence.api,where,sleep,log),cohort['requestId'],cohort['builderCommit'])
   check(datetime.datetime.strptime(release.get('created_at',''),'%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=datetime.timezone.utc)<=dispatched_at<=datetime.datetime.now(datetime.timezone.utc)+CLOCK_SKEW,'RELEASE')
-  input_anchor(transport.api,token,cohort['sourceCommit'],cohort['inputCommit'])
-  print(json.dumps(collect(cohort,dispatched_at,token,os.environ.get('SOURCE_STATUS_TOKEN'),os.environ.get('BUILDER_ACTIONS_TOKEN'),url),separators=(',',':')))
+  where.at('input-anchor');input_anchor(reliable_fetch(transport.api,where,sleep,log),token,cohort['sourceCommit'],cohort['inputCommit'])
+  print(json.dumps(collect(cohort,dispatched_at,token,os.environ.get('SOURCE_STATUS_TOKEN'),os.environ.get('BUILDER_ACTIONS_TOKEN'),url,where=where,resume_rounds=attempt>1),separators=(',',':')))
  except Exception as error:
-  failure=safe_failure(error);print(json.dumps(failure,separators=(',',':')))
+  failure=safe_failure(error,where);print(json.dumps(failure,separators=(',',':')))
   # A moved web main ends collection by design: outputs are retained only while their source commit is main.
   if failure['status']=='superseded':return
   raise SystemExit('Native output collection failed; no XML, path, credential or raw remote error published.')

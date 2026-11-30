@@ -108,6 +108,38 @@ The builder's own `GITHUB_TOKEN` is limited to 1,000 requests per hour per repos
 A further cut is still open: the release could pass the cohort tree id to the jobs, so the fetch drops its commit read
 (1 per case, about 390 at 400 cases). It needs a new publication format and workflow input.
 
+## Failures, retries and reruns
+
+Collector runs 46468302871 (attempt 1, before any round) and 46481623758 (after rounds 1 and 2) failed with only
+`{"status":"rejected","code":"HTTP"}` and both passed on rerun. Each failure came 2 to 50 seconds into a poll that
+started 180 seconds after the previous one ended. Every web write already had two quick 5xx retries in the shared
+transport, but the builder reads (run listing, jobs, log) had none. The most likely failing request is the run
+listing (`actions/workflows/probe-htkk-windows.yml/runs`), which is the first request of a poll, or a readiness log
+read right after it.
+
+- **Diagnostics.** A failure record now also carries `httpStatus`, `stage` (`release`, `input-anchor`, `resume`,
+  `poll`, `read`, `round`, `final-round`, `final-check`, `status`), `round`, and `request`, a fixed request kind
+  (`run-list`, `run-jobs`, `job-log`, `rerun`, `tree`, `commit`, `main-check`, `tag-read`, `tag-create`,
+  `branch-update`, ...). It never includes a path, body, value or token.
+- **Bounded retries.** Builder reads, and web requests whose repetition converges (reads, content-addressed objects,
+  forced ref updates to one exact sha, ref creates), are retried after 5, 15 and 40 seconds on a 5xx or network
+  error. A log read that returns 404 right after its job completed is retried the same way. A rerun request
+  (`rerun-failed-jobs`) is never repeated. The status delivery keeps its own bounded retry. Rate-limit waits
+  (429, or 403 with `Retry-After` or `X-RateLimit-Remaining: 0`) use the shared bounded budget, which is reset each
+  poll instead of once per process.
+- **Rerun after a partial write.** A rerun of the same collector run (`GITHUB_RUN_ATTEMPT` > 1) first reads the index
+  branch. It resumes from that index commit only if all of these hold: the commit message names this source and
+  request, `index.json` is the commit's whole tree (checked by git ids) and names exactly this cohort (collector run
+  included), the latest commit's parents are the previous index commit and retained outputs, and the round's
+  append-only tag points at the commit. Otherwise it starts afresh, which rewrites the same branches to the same
+  commits. The first attempt makes no extra request.
+- **409/422 on refs.** If a branch update or create is refused, a fresh read follows. The write is accepted only
+  when the branch already points at exactly the intended commit. A missing branch is still created only after an
+  explicit GET 404, and a branch at any other commit still fails (`API_SHAPE`, or the 409 itself). The same applies
+  to append-only tags (`immutable_case_refs.retain`): a create that meets an existing tag is accepted only if the tag
+  points at exactly the same commit. A tag is never moved. `STALE_SOURCE`, the private check and the main check before
+  any ref write are unchanged.
+
 ## Rollback
 
 Set the builder repository variable `NATIVE_CANDIDATE_RETENTION` to `direct`. Candidates are then dispatched exactly as
