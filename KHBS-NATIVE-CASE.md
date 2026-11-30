@@ -1153,3 +1153,39 @@ to 5.8.1), (13) is `IF(… − BH < 0, 0, …)`, and Header rows 28 / 38 / 39 re
 
 01/GTGT TT80 (D1) from tháng 01/2027 gets no case: HTKK 5.8.4 refuses it in the period dialog, and the native framework has no
 expected-refusal mode (every driver ends with an export to compare). `notBefore` only defers a case that is expected to export.
+
+## 04/GTGT (D4 TT80 2.7.4, Z3 TT89 3.0.9) on HTKK 5.8.5: seven observation cases (`htkk_gtgt04_khbs_web_cases.py`)
+
+htkk_web reads the rules statically from HTKK 5.8.5 (`scripts/import-htkk-gtgt04-khbs-rules.py`, `data/htkk-04-gtgt-khbs-rules.json`
+there; the 04/GTGT control files, KHBS workbooks KHBS_TT80_274.xls / _309.xls, KHBS controls, output templates and KHBS schemas are
+byte-identical in 5.8.2, 5.8.4 and 5.8.5, the D4 / Z3 entries of Menu.xml, MapMCT.xml and MapMCT_TieuMuc.xml equal, and the
+token-normalised IL of TongHopKhbsMoi, CollectionStatic01_1_KHBS, CollectionDynamic01_1_KHBS, GetDMToKhaiPhuLucKHBS, GetMaHoSo_01_1_KHBS,
+ReadSheet_LanTruoc and GetHanNopToKhai the same in the three releases):
+
+- Menu.xml: D4 and Z3 have KieuKHBS 3 and VersionKHBS = VersionXML; the rounds run "Tổng hợp KHBS". Neither menu is in the DVT
+  ("I7,I4,…"), DIA_BAN ("D1,N8,…") or "Z5,Z6," lists of GetHTKKSheetInfo / WinLoadFromFile / Createa_PL_KHBS /
+  WinDoWorkGetExportSheetXML, so HTKK writes KHBS_01_TT80_xml.xml (no Muc_B table) and KHBS_01_1_TT80_xml.xml, as for 01/TCKT.
+- 01-1/KHBS: one row per changed MapMCT item of the tờ khai (SheetIndex 0, LoaiChiTieu 2; ma_HSo 0029, ten_HSo "04/GTGT"); [31] and
+  [37] have LoaiThue 0 and tiểu mục 1701 (MapMCT_TieuMuc MaTieuMuc), so ct7 and 01/KHBS Muc_I.1 come from [31]; D4's [21] is an
+  amount and is compared. Mục B ([33]–[35]) is a dynamic table keyed by its name, empty in these files.
+- GetDMToKhaiPhuLucKHBS lists Z3 indices 0 and 3. The MapMCT Z3 index-3 items are copies of D4's PL 01-3 items (paths PL_NQ142_GTGT/…),
+  but the Z3 workbook has four sheets (tờ khai, PL 01-1 "PL 204/2025/QH15", 01-KHBS, 01-1/KHBS): index 3 is the 01-1/KHBS sheet,
+  CollectionStatic01_1_KHBS returns when no static cell Path equals the MCTPath and no table matches the TablePath, and
+  RemoveTableF7IfNull drops the empty group (its ma_HSo would be "": GetMaHoSo_01_1_KHBS matches the Menu SheetName exactly, else the
+  first sheet's MaHoSo for index 0 only). The real PL 01-1 sheet has no MapMCT item: a Z3 bổ sung with the annex lists only tờ khai rows.
+- Hạn nộp: GetHanNopToKhai has no D4 / Z3 branch (month: the 20th of the next month; quý as D1); tiền chậm nộp 0,03 % a day on ct10.
+
+| Case | Adapter | Lần đầu | Bổ sung | Web B (bytes, leaves) |
+|---|---|---|---|---|
+| `04GTGT-TT89-khbs-increase-M10-2026` | `04-gtgt-tt89-3.0.9-khbs` | 04GTGT-TT89-one-group-M10-2026 | [22] 200tr → 250tr; 1701 +500.000 | 6997, 229 (plan 233) |
+| `04GTGT-TT89-khbs-decrease-M10-2026` | `04-gtgt-tt89-3.0.9-khbs` | same | [22] → 150tr, [21a] 5tr → 3tr; 1701 −500.000 | 7270, 242 (246) |
+| `04GTGT-TT89-khbs-lan2-increase-M10-2026` | `04-gtgt-tt89-3.0.9-khbs-lan2` | same; prior = the increase B | [22] 250tr → 280tr; 1701 +300.000 | 6997, 229 (233) |
+| `04GTGT-TT89-khbs-increase-Q4-2026` | `04-gtgt-tt89-3.0.9-khbs` | 04GTGT-TT89-quarter-Q4-2026 | [24] 150tr → 170tr; 1701 +1.000.000 | 7069, 229 (233) |
+| `04GTGT-TT89-khbs-annex-M10-2026` | `04-gtgt-tt89-3.0.9-khbs-pl011` (tick) | 04GTGT-TT89-reduction-annex-M10-2026 | row A 123.456.750 → 150.000.000; 1701 +212.347 | 8726, 262 (266) |
+| `04GTGT-TT80-khbs-increase-M09-2026` | `04-gtgt-tt80-2.7.4-khbs` | 04GTGT-TT80-one-group-M09-2026 | [22] 200tr → 260tr; 1701 +600.000; 24 days, ct3b 4.320 | 6472, 205 (209) |
+| `04GTGT-TT80-khbs-decrease-Q3-2026` | `04-gtgt-tt80-2.7.4-khbs` | 04GTGT-TT80-quarter-Q3-2026 | [28] 30tr → 20tr, [21] 0 → 2tr; 1701 −200.000; 14 days, ct3b −840 | 6748, 218 (222) |
+
+Ngày lập 13/11/2026 in every file and round. The annex case completes each round's import with the thuế suất choices of
+`04GTGT-TT89-reduction-annex-M10-2026` (`KhbsImportTick`; Gtgt04TT89Nckt309.FinishImportXML clears column E of the annex rows). All seven
+are `releaseGate: false`; the web gates GTGT04_TT89_KHBS_RELEASED, GTGT04_TT89_KHBS_LATER_RELEASED, GTGT04_TT89_KHBS_ANNEX_RELEASED and
+GTGT04_TT80_KHBS_RELEASED stay false until they match. Not dispatched.
