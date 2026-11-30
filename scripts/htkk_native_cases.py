@@ -41,6 +41,9 @@ GTGT01_TT89_KHBS_PRODUCER='scripts/generate-htkk-web-gtgt01-tt89-khbs-reference.
 # Kê khai bổ sung of 01/GTGT TT80 (D1 2.8.3, HTKK 5.8.2) with phụ lục 01-10/GTGT on the same driver (htkk_gtgt01_khbs_annex10_web_cases.py,
 # merged the same way): every round imported, unlike the older D1 KHBS driver above.
 GTGT01_KHBS_ANNEX10_PRODUCER='scripts/generate-htkk-web-gtgt01-khbs-annex10-reference.mjs'
+# Kê khai bổ sung of 04/GTGT (D4 2.7.4, Z3 3.0.9; HTKK 5.8.5; htkk_gtgt04_khbs_web_cases.py, merged the same way): own producer;
+# KieuKHBS 3, so the rounds run "Tổng hợp KHBS"; every round imported.
+GTGT04_KHBS_PRODUCER='scripts/generate-htkk-web-gtgt04-khbs-reference.mjs'
 _d1={'driver':D1_DRIVER,'menuId':'D1','xmlVersion':'2.8.3','periods':{'month':('10/2026',),'quarter':('4/2026',)}}
 # Native-case input modes of the declaration driver: the original "Nhập từ XML" of the web XML, or
 # typing a compiled fixed plan into the original grid (HtkkDeclarationCasePlans.Entry) when the
@@ -252,6 +255,14 @@ TRUSTED_ADAPTERS={
  # D1 with phụ lục 01-10/GTGT (Menu sheet 01_10) on the declaration KHBS driver, HTKK 5.8.2: on both versions, or added.
  '01-gtgt-2.8.3-khbs-annex10-decl':{'producer':GTGT01_KHBS_ANNEX10_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':['01_10'],'driver':NTNN_KHBS_DRIVER,'menuId':'D1','xmlVersion':'2.8.3','periods':{'month':('10/2026',),'quarter':('3/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.2'},
  '01-gtgt-2.8.3-khbs-annex10-decl-add':{'producer':GTGT01_KHBS_ANNEX10_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':['01_10'],'driver':NTNN_KHBS_DRIVER,'menuId':'D1','xmlVersion':'2.8.3','periods':{'month':('10/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.2'},
+ # 04/GTGT KHBS on HTKK 5.8.5 (the 04/GTGT files and KHBS methods are the same in 5.8.2 and 5.8.4): Z3 lần 1 (tháng 10/2026, quý
+ # 4/2026), lần 2 (the previous bổ sung imported, summarised and saved before round 2), Z3 with PL 01-1/GTGT (Menu sheet 01-1, ticked
+ # in every round's period dialog; each import completed by the thuế suất choices of 04GTGT-TT89-reduction-annex-M10-2026, KhbsImportTick)
+ # and D4 lần 1 (tháng 9/2026, quý 3/2026).
+ '04-gtgt-tt89-3.0.9-khbs':{'producer':GTGT04_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':[],'driver':NTNN_KHBS_DRIVER,'menuId':'Z3','xmlVersion':'3.0.9','periods':{'month':('10/2026',),'quarter':('4/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.5'},
+ '04-gtgt-tt89-3.0.9-khbs-lan2':{'producer':GTGT04_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':[],'driver':NTNN_KHBS_DRIVER,'menuId':'Z3','xmlVersion':'3.0.9','periods':{'month':('10/2026',)},'amendmentOrder':2,'htkkVersion':'5.8.5'},
+ '04-gtgt-tt89-3.0.9-khbs-pl011':{'producer':GTGT04_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':['01-1'],'driver':NTNN_KHBS_DRIVER,'menuId':'Z3','xmlVersion':'3.0.9','periods':{'month':('10/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.5','tick':True},
+ '04-gtgt-tt80-2.7.4-khbs':{'producer':GTGT04_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':[],'driver':NTNN_KHBS_DRIVER,'menuId':'D4','xmlVersion':'2.7.4','periods':{'month':('09/2026',),'quarter':('3/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.5'},
  '01-gtgt-tt89-3.0.9-nq204':{**_declaration('Z5','3.0.9',{'month':('10/2026','12/2026')},['01_11']),'htkkVersion':'5.8.4'},
  # With PL 01-6/GTGT (CSSX: Menu sheet 01_6, ĐTVT: 01_6_2, ticked in the period dialog; XML PLuc/Pluc_01_6_GTGT_CSSX / _DVVT): XML
  # import → re-export (FinishImportXML runs TinhTongTheoTinhPl01_3 / TinhCot_17_21_Pl_01_6CSSX / TinhTongTheoTinhPl01_4). Column H

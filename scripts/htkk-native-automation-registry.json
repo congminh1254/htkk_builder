@@ -3528,7 +3528,14 @@
         "01GTGT-TT80-refused-Q1-2027",
         "02NTNN-TT80-refused-to-07-10-2026",
         "04NTNN-TT89-refused-to-06-10-2026",
-        "05QTT-dissolution-M06-2026"
+        "05QTT-dissolution-M06-2026",
+        "04GTGT-TT89-khbs-increase-M10-2026",
+        "04GTGT-TT89-khbs-decrease-M10-2026",
+        "04GTGT-TT89-khbs-lan2-increase-M10-2026",
+        "04GTGT-TT89-khbs-increase-Q4-2026",
+        "04GTGT-TT89-khbs-annex-M10-2026",
+        "04GTGT-TT80-khbs-increase-M09-2026",
+        "04GTGT-TT80-khbs-decrease-Q3-2026"
       ]
     },
     "webCaseEditCount": {
