@@ -26,6 +26,8 @@ public sealed partial class HtkkGuiReferenceAutomation {
  private string declarationPhase="not-started";
  private bool declarationSheetBusy=false,declarationFlowStarted=false;
  private Stopwatch declarationClock=null;
+ // Expected-refusal plans: the period dialog's message had the reviewed catalogue id and exact text (RefusalMatched).
+ private bool declarationPeriodRefusalTextMatched=false;
  private bool declarationMenuClicked=false,declarationPeriodObserved=false,declarationPeriodMatched=false,declarationAnnexMatched=false,declarationSheetObserved=false,declarationIdentityMatched=false,declarationSourcePinsMatched=false,declarationImportSheetMatched=false,declarationSchemaValid=false,declarationServiceIdentityMatched=false,declarationCreationDateValid=false,declarationTreeMatched=false;
  // The Y7 0699 notice of the current period confirmation was closed (once per period dialog; see InspectDeclarationSheetCore).
  private bool declarationPeriodInfoClosed=false;
@@ -109,8 +111,8 @@ public sealed partial class HtkkGuiReferenceAutomation {
  private bool DeclarationMode(){return modeEnum==HtkkAutomationMode.DeclarationWebImportInspect||DeclarationKhbsMode();}
  private string DeclarationJson(){
   string q=((char)34).ToString();StringBuilder json=new StringBuilder();
-  string[] names=new string[]{"declarationMenuClicked","declarationPeriodObserved","declarationPeriodMatched","declarationAnnexMatched","declarationSheetObserved","declarationIdentityMatched","declarationSourcePinsMatched","declarationImportSheetMatched","declarationSchemaValid","declarationServiceIdentityMatched","declarationCreationDateValid","declarationTreeMatched"};
-  bool[] values=new bool[]{declarationMenuClicked,declarationPeriodObserved,declarationPeriodMatched,declarationAnnexMatched,declarationSheetObserved,declarationIdentityMatched,declarationSourcePinsMatched,declarationImportSheetMatched,declarationSchemaValid,declarationServiceIdentityMatched,declarationCreationDateValid,declarationTreeMatched};
+  string[] names=new string[]{"declarationMenuClicked","declarationPeriodObserved","declarationPeriodMatched","declarationAnnexMatched","declarationSheetObserved","declarationIdentityMatched","declarationSourcePinsMatched","declarationImportSheetMatched","declarationSchemaValid","declarationServiceIdentityMatched","declarationCreationDateValid","declarationTreeMatched","declarationPeriodRefusalTextMatched"};
+  bool[] values=new bool[]{declarationMenuClicked,declarationPeriodObserved,declarationPeriodMatched,declarationAnnexMatched,declarationSheetObserved,declarationIdentityMatched,declarationSourcePinsMatched,declarationImportSheetMatched,declarationSchemaValid,declarationServiceIdentityMatched,declarationCreationDateValid,declarationTreeMatched,declarationPeriodRefusalTextMatched};
   for(int index=0;index<names.Length;index++)json.Append(","+q+names[index]+q+":"+Bool(values[index]));
   names=new string[]{"declarationPeriodRejectedMessageId","declarationPeriodInfoMessageId","declarationAnnexSelectedCount","declarationSheetCount","declarationCellCheckCount","declarationCellMismatchMask","declarationCellLockedMask","declarationCellZeroMask","declarationXmlCheckCount","declarationXmlMismatchMask","declarationTreeMismatchMask","declarationTreeLeafCount","declarationInvalidSheetMask","declarationInvalidCellCount","declarationInvalidCell1","declarationInvalidCell2","declarationInvalidCell3","declarationInvalidCell4"};
   int[] counts=new int[]{declarationPeriodRejectedMessageId,declarationPeriodInfoMessageId,declarationAnnexSelectedCount,declarationSheetCount,declarationCellCheckCount,declarationCellMismatchMask,declarationCellLockedMask,declarationCellZeroMask,declarationXmlCheckCount,declarationXmlMismatchMask,declarationTreeMismatchMask,declarationTreeLeafCount,declarationInvalidSheetMask,declarationInvalidCellCount,declarationInvalidCell1,declarationInvalidCell2,declarationInvalidCell3,declarationInvalidCell4};
@@ -139,6 +141,8 @@ public sealed partial class HtkkGuiReferenceAutomation {
   if(plan==null||(declarationPlan!=null&&declarationPlan.CaseId!=id)||(caseGeographyId!=null&&caseGeographyId!=id))throw new InvalidOperationException();
   declarationPlan=plan;webCaseId=id;
   webInputPath=host+".web-input.xml";webImportInputSha256=ReadOwnHexSidecar(host+".web-input.sha256",64);webSourceSha=ReadOwnHexSidecar(host+".web-source.sha",40);
+  // An expected-refusal case stages the app's refusal record of the period, never a declaration (htkk_period_refusal_cases.py).
+  if(HtkkDeclarationCasePlans.PeriodRefusal(plan)){if(DeclarationKhbsMode())throw new InvalidOperationException();VerifyPeriodRefusalRecord(plan);webInputVerified=true;Record();return;}
   XmlDocument document=ReadBoundedOriginalXml(webInputPath);if(Hash(webInputPath)!=webImportInputSha256)throw new InvalidOperationException();
   if(FixedWebLeaf(document,"TTinChung/TTinTKhaiThue/NNT/mst")!=Mst||FixedWebLeaf(document,"TTinChung/TTinTKhaiThue/NNT/tenNNT")!=FakeName||FixedWebLeaf(document,"TTinChung/TTinTKhaiThue/TKhaiThue/nguoiKy")!=FakeSigner)throw new InvalidOperationException();
   if(FixedWebLeaf(document,"TTinChung/TTinDVu/maDVu")!="CCKK"||FixedWebLeaf(document,"TTinChung/TTinDVu/tenDVu")!=plan.WebServiceName||FixedWebLeaf(document,"TTinChung/TTinDVu/ttinNhaCCapDVu")!="hotrokekhai.net — Công cụ Kê khai, công cụ độc lập"||!Regex.IsMatch(FixedWebLeaf(document,"TTinChung/TTinDVu/pbanDVu"),"^[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}$"))throw new InvalidOperationException();
@@ -147,6 +151,27 @@ public sealed partial class HtkkGuiReferenceAutomation {
   if((HtkkDeclarationCasePlans.KhbsSoLan(id)>0)!=DeclarationKhbsMode())throw new InvalidOperationException();
   if(DeclarationKhbsMode())VerifyDeclarationKhbsInputs(host);
   webInputVerified=true;Record();
+ }
+
+ // The refusal record (period-refusal.xml): bounded, no DTD, root HtkkPeriodRefusal in its own namespace, exactly the nine fixed
+ // leaves, each equal to the compiled plan: the case, the menu identity, the period as typed and the app's refusal text, which
+ // must be the text HTKK is expected to show. The trusted Python validator already accepted only its exact bytes.
+ private const string PeriodRefusalNamespace="urn:hotrokekhai:htkk-period-refusal:v1";
+ private void VerifyPeriodRefusalRecord(HtkkDeclarationCasePlan plan){
+  FileInfo file=new FileInfo(webInputPath);if(!file.Exists||(file.Attributes&FileAttributes.ReparsePoint)!=0||file.Length<1||file.Length>4096)throw new InvalidOperationException();
+  if(Hash(webInputPath)!=webImportInputSha256)throw new InvalidOperationException();
+  XmlReaderSettings settings=new XmlReaderSettings();settings.ProhibitDtd=true;settings.XmlResolver=null;XmlDocument document=new XmlDocument();document.XmlResolver=null;
+  using(XmlReader reader=XmlReader.Create(webInputPath,settings))document.Load(reader);
+  XmlElement root=document.DocumentElement;if(root==null||root.LocalName!="HtkkPeriodRefusal"||root.NamespaceURI!=PeriodRefusalNamespace||root.Attributes.Count!=1)throw new InvalidOperationException();
+  string kieuKy=plan.PeriodKind=="month"?"M":plan.PeriodKind=="quarter"?"Q":"Y";
+  string kyKKhai=plan.PeriodKind=="month"?plan.PeriodNumber+"/"+plan.Year:plan.PeriodKind=="quarter"?plan.PeriodNumber+"/"+plan.Year:plan.Year;
+  string[] names=new string[]{"caseId","menuId","maTKhai","pbanTKhaiXML","kieuKy","kyKKhai","kyKKhaiTuNgay","kyKKhaiDenNgay","appMessage"};
+  string[] wanted=new string[]{plan.CaseId,plan.MenuId,plan.MaTKhai,plan.VersionXml,kieuKy,kyKKhai,plan.FromDate,plan.ToDate,plan.RefusalText};
+  List<XmlElement> leaves=new List<XmlElement>();foreach(XmlNode node in root.ChildNodes){if(node.NodeType==XmlNodeType.Element)leaves.Add((XmlElement)node);else if(node.NodeType!=XmlNodeType.Whitespace&&node.NodeType!=XmlNodeType.SignificantWhitespace)throw new InvalidOperationException();}
+  if(leaves.Count!=names.Length)throw new InvalidOperationException();
+  for(int index=0;index<names.Length;index++){
+   XmlElement leaf=leaves[index];if(leaf.LocalName!=names[index]||leaf.NamespaceURI!=PeriodRefusalNamespace||leaf.Attributes.Count!=0||leaf.ChildNodes.Count!=1||leaf.FirstChild.NodeType!=XmlNodeType.Text||leaf.InnerText!=wanted[index])throw new InvalidOperationException();
+  }
  }
 
  // ---- Profile close → original main menu chain ----
@@ -325,7 +350,17 @@ public sealed partial class HtkkGuiReferenceAutomation {
   if(plan.PeriodKind=="day"){SetDeclarationText(period,"mskMonth",plan.FromDate.Substring(3,2));SetDeclarationText(period,"mskDay",plan.FromDate.Substring(0,2));}
   if(plan.PeriodKind=="quarter"){ComboBox quarter=Named(period,"cbbQuy") as ComboBox;if(quarter==null)throw new InvalidOperationException();int index=quarter.FindStringExact(plan.PeriodNumber);if(index<0)throw new InvalidOperationException();if(quarter.SelectedIndex!=index)quarter.SelectedIndex=index;}
   if(plan.KieuKy=="11"||plan.KieuKy=="26"||plan.KieuKy=="22"){SetDeclarationText(period,"mskTuNgay",plan.FromDate);SetDeclarationText(period,"mskDenNgay",plan.ToDate);}
+  // A reviewed trường hợp quyết toán (HtkkDeclarationCasePlans.SettlementCase): chosen in the original cboTruongHopQT before the
+  // months, so its SelectedIndexChanged (CheckDongDenThangTheoQuyetToan) sets the lock of mskDenThang first. Only the item whose
+  // SelectedValue is the reviewed code is kept; the code, an enabled đến tháng and the typed months are then part of the match.
+  bool settlementMatched=true;string settlement=HtkkDeclarationCasePlans.SettlementCase(plan.CaseId);
+  if(settlement!=null){
+   ComboBox cases=Named(period,"cboTruongHopQT") as ComboBox;if(cases==null||!cases.Visible||!cases.Enabled||cases.Items.Count<1||cases.Items.Count>16)throw new InvalidOperationException();
+   for(int index=0;index<cases.Items.Count;index++){if(cases.SelectedIndex!=index)cases.SelectedIndex=index;if(Convert.ToString(cases.SelectedValue,CultureInfo.InvariantCulture).Trim()==settlement)break;}
+   settlementMatched=Convert.ToString(cases.SelectedValue,CultureInfo.InvariantCulture).Trim()==settlement&&ReadableNamed(period,"mskDenThang").Enabled;
+  }
   if(plan.KieuKy=="12"){SetDeclarationText(period,"mskTuThang",plan.FromDate);SetDeclarationText(period,"mskDenThang",plan.ToDate);}
+  if(settlement!=null)settlementMatched=settlementMatched&&MaskedTextMatches(period,"mskTuThang",plan.FromDate)&&MaskedTextMatches(period,"mskDenThang",plan.ToDate);
   // Kê khai bổ sung rounds: Bổ sung, the lần and the fixed ngày lập, after the period boxes (their Leave handlers run first).
   if(DeclarationKhbsMode()&&declarationKhbsRound>0)periodFirstMatched=ConfigureDeclarationKhbsPeriod(period);
   if(VisibleNamed(period,"mskTuThang"))declarationPeriodShapeMask|=4096;if(VisibleNamed(period,"mskDenThang"))declarationPeriodShapeMask|=8192;
@@ -350,7 +385,7 @@ public sealed partial class HtkkGuiReferenceAutomation {
   periodGeographyMatched=geography;
   SelectDeclarationAnnexes(period);
   periodDescriptions.Clear();periodControlCount=0;int visited=0;DescribePeriod(period,ref visited);
-  declarationPeriodMatched=periodDateMatched&&periodFirstMatched&&periodGeographyMatched;
+  declarationPeriodMatched=periodDateMatched&&periodFirstMatched&&periodGeographyMatched&&settlementMatched;
   if(declarationPeriodMatched&&declarationAnnexListFailed){DeclarationTerminal(HtkkAutomationStage.DeclarationPeriodAnnexListNotMatched);return;}
   if(!declarationPeriodMatched||!declarationAnnexMatched){DeclarationTerminal(HtkkAutomationStage.DeclarationPeriodInputsNotMatched);return;}
   Button confirm=Named(period,"btnDongY") as Button;if(confirm==null||confirm.Text.Replace("&",String.Empty).Trim()!="Đồng ý")throw new InvalidOperationException();
@@ -399,7 +434,12 @@ public sealed partial class HtkkGuiReferenceAutomation {
   if(forms.Count==0&&!declarationSheetObserved&&DeclarationMessage(out periodMessage,out periodText)){
    int periodMessageId=OriginalMessageCatalogueId(periodText);
    if(!declarationPeriodInfoClosed&&HtkkDeclarationCasePlans.PeriodInfoMessageAccepted(declarationPlan,periodMessageId)){declarationPeriodInfoClosed=true;declarationPeriodInfoMessageId=periodMessageId;Record();DeclarationMessageClose(periodMessage).PerformClick();return;}
+   // Expected-refusal plan: the message is the case's outcome. Record whether its id and exact text are the reviewed ones; the
+   // stage is the same terminal either way (the probe decides with both values). Nothing is clicked.
+   if(HtkkDeclarationCasePlans.PeriodRefusal(declarationPlan))declarationPeriodRefusalTextMatched=HtkkDeclarationCasePlans.RefusalMatched(declarationPlan,periodMessageId,periodText);
    declarationPeriodRejectedMessageId=periodMessageId;DeclarationTerminal(HtkkAutomationStage.DeclarationPeriodOriginalMessageRejected);return;}
+  // Expected-refusal plan: HTKK opened the tờ khai instead of refusing the period. Stop before any sheet check, import or export.
+  if(forms.Count>0&&HtkkDeclarationCasePlans.PeriodRefusal(declarationPlan)){DeclarationTerminal(HtkkAutomationStage.DeclarationPeriodRefusalNotObserved);return;}
   if(forms.Count!=1){SetStage(HtkkAutomationStage.DeclarationSheetWaiting);Record();return;}
   List<Control> grids=new List<Control>();visited=0;GatherSpreads(forms[0],grids,ref visited);if(grids.Count!=1){SetStage(HtkkAutomationStage.DeclarationSheetWaiting);Record();return;}
   Control grid=grids[0];declarationSheetObserved=true;declarationSheetCount=Convert.ToInt32(Get(Get(grid,"Sheets"),"Count"));

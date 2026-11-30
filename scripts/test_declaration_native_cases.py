@@ -22,7 +22,8 @@ out = load('declaration_output_test', 'publish-htkk-declaration-native-output.py
 d1_out = load('declaration_d1_output_test', 'publish-htkk-web-native-output.py')
 failure = load('declaration_failure_callback_test', 'report-native-failure.py')
 automation = json.loads((ROOT / 'htkk-native-automation-registry.json').read_text())
-CASES = registry.DECLARATION_CASES
+# Expected-refusal cases of the same driver have no declaration XML (test_period_refusal_cases.py covers them).
+CASES = tuple(c for c in registry.DECLARATION_CASES if not registry.is_refusal(c))
 MODE = 'declaration-web-import-inspect'
 # The kê khai bổ sung mode of the same driver (HtkkDeclarationKhbs.cs) reports every declaration field too.
 KHBS_MODE = 'declaration-amendment-khbs-inspect'
@@ -56,7 +57,7 @@ def export_day_of(native, case_id):
 
 class Registry(unittest.TestCase):
     def test_one_case_per_form_all_candidates_with_own_driver_and_status(self):
-        self.assertEqual([registry.CASES[c]['unit']['menuId'] for c in CASES], ['N8', 'A2', '78', 'L7', 'Z8', 'B9', 'U5', 'B8', 'I9', 'J1', 'Y8', 'D6', 'Y1', 'X9', 'C9', 'I9', 'Y8', 'J1', 'U5', 'U5', 'N8', 'N8', 'L7', 'Z8', 'B8', 'B8', 'B8', 'G7', 'G7', 'G7', 'G7', 'Y7', 'Y7', 'Y7', 'Y7', 'Y7', 'Y7', 'Y7', 'D4', 'D4', 'D4', 'D4', 'Z3', 'Z3', 'Z3', 'Z3', 'Z5', 'Z5', 'Z5', 'Z5', 'Z5', 'Z5', 'Z5', 'Z5', 'X9', 'Y1', 'Y8', 'Y8', 'C9', 'D6', 'X9', 'Y1', 'Y8', 'Z5', 'Z5', 'Z5', 'Z5', 'Z5', 'Z5', 'Z5', 'Z5', 'U9', 'U9', 'U9'])
+        self.assertEqual([registry.CASES[c]['unit']['menuId'] for c in CASES], ['N8', 'A2', '78', 'L7', 'Z8', 'B9', 'U5', 'B8', 'I9', 'J1', 'Y8', 'D6', 'Y1', 'X9', 'C9', 'I9', 'Y8', 'J1', 'U5', 'U5', 'N8', 'N8', 'L7', 'Z8', 'B8', 'B8', 'B8', 'G7', 'G7', 'G7', 'G7', 'Y7', 'Y7', 'Y7', 'Y7', 'Y7', 'Y7', 'Y7', 'D4', 'D4', 'D4', 'D4', 'Z3', 'Z3', 'Z3', 'Z3', 'Z5', 'Z5', 'Z5', 'Z5', 'Z5', 'Z5', 'Z5', 'Z5', 'X9', 'Y1', 'Y8', 'Y8', 'C9', 'D6', 'X9', 'Y1', 'Y8', 'Z5', 'Z5', 'Z5', 'Z5', 'Z5', 'Z5', 'Z5', 'Z5', 'U9', 'U9', 'U9', 'N8', 'N8', 'A2', '78', 'B9', 'B9'])
         self.assertEqual(set(CASES), set(d.CASES))
         self.assertEqual(len(registry.GATE_CASES), 13)
         for case in CASES:
@@ -80,7 +81,7 @@ class Registry(unittest.TestCase):
             with self.subTest(), tempfile.TemporaryDirectory() as directory, self.assertRaises((ValueError, KeyError)):
                 folder = pathlib.Path(directory); (folder / 'htkk-native-cases.json').write_text(json.dumps(value)); target = folder / 'htkk_native_cases.py'
                 target.write_text((ROOT / 'htkk_native_cases.py').read_text())
-                for name in ('htkk_oracle.py', 'htkk_case_geography.py', 'generate-htkk-oracle-baselines.py', 'htkk-oracle-baselines.json'): (folder / name).write_bytes((ROOT / name).read_bytes())
+                for name in ('htkk_oracle.py', 'htkk_case_geography.py', 'htkk_period_refusal_cases.py', 'generate-htkk-oracle-baselines.py', 'htkk-oracle-baselines.json'): (folder / name).write_bytes((ROOT / name).read_bytes())
                 spec = importlib.util.spec_from_file_location('mutated_declaration_registry', target); module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
 
     def test_plan_accepts_gate_only_or_complete_source_plans(self):
@@ -106,7 +107,8 @@ class CompiledPlans(unittest.TestCase):
             self.assertIn('"01|' + flag + '|1"', plan_block(case), case)
     def test_compiled_case_ids_and_identity_match_the_trusted_registry(self):
         ids = re.search(r'CaseIds=new string\[\]\{([^}]*)\}', PLANS).group(1)
-        self.assertEqual(re.findall(r'"([^"]+)"', ids), list(CASES))
+        # The compiled list holds every case of the driver, the expected-refusal plans included, in registry order.
+        self.assertEqual(re.findall(r'"([^"]+)"', ids), list(registry.DECLARATION_CASES))
         for case in CASES:
             block = plan_block(case); spec = d.CASES[case]; unit = registry.CASES[case]['unit']
             head = re.findall(r'"([^"]*)"', block)
@@ -340,10 +342,12 @@ class InputPrivacy(unittest.TestCase):
         # Z8 05/KK-TNCN TT89: the web manifest carries htkkVersion 5.8.2 (the registry case version); no other
         # declaration manifest may carry the key, and the Z8 manifest must.
         # 03/TNDN C7 rate 15% / 17% (HTKK 5.8.2 oracle): the web writes htkkVersion for these producer cases too.
-        self.assertEqual(d.MANIFEST_HTKK_VERSION_CASES, frozenset({'BCTC99-LT-basic-Y2026', 'BCTC99-LT-direct-Y2026', 'BCTC99-LT-capital-Y2026', '01GTGT-TT89-pl012-M10-2026', '01GTGT-TT89-pl018-xk-M10-2026', '01GTGT-TT89-pl018-gt-M10-2026', '01GTGT-TT89-pl018-5pct-M10-2026', '01GTGT-TT89-other-province-M10-2026', '05KK-TT89-withheld-Q4-2026', '03TNDN-rate15-Y2025', '03TNDN-rate17-Y2025', '05KK-PBT-two-provinces-Q3-2026', '05KK-TT89-PBT-two-provinces-Q4-2026', '02QTT-refund-transfer-Y2025', '02QTT-dependants-Y2026', '02QTT-refund-transfer-Y2026', '01TTS-individual-one-contract-Y2025', '01TTS-individual-two-contracts-Y2025', '01TTS-organization-two-individuals-Q3-2026', '01TTS-organization-monthly-M10-2026', '04GTGT-TT80-one-group-M09-2026', '04GTGT-TT80-quarter-Q3-2026', '04GTGT-TT80-four-groups-rounding-M08-2026', '04GTGT-TT80-reduction-annex-Q2-2026', '04GTGT-TT89-one-group-M10-2026', '04GTGT-TT89-quarter-Q4-2026', '04GTGT-TT89-four-groups-rounding-M10-2026', '04GTGT-TT89-reduction-annex-M10-2026', '01GTGT-TT89-zero-M10-2026', '01GTGT-TT89-sale10-M10-2026', '01GTGT-TT89-quarter-Q4-2026', '01GTGT-TT89-no-activity-M11-2026', '01GTGT-TT89-full-M12-2026', '01GTGT-TT89-nq204-M12-2026', '01GTGT-TT89-full-M10-2026', '01GTGT-TT89-nq204-M10-2026', '02NTNN-TT89-two-annexes-to-07-10-2026', '04NTNN-TT89-one-subcontractor-to-07-10-2026', '01NTNN-NCCNN-entry-part-II1-M10-2026', '01NTNN-NCCNN-entry-part-II2-M10-2026', '02NTNN-TT80-two-annexes-to-06-10-2026', '04NTNN-TT80-one-subcontractor-to-06-10-2026', '02NTNN-TT89-two-annexes-from-01-06-2026', '04NTNN-TT89-one-subcontractor-from-01-06-2026', '01TCKT-310-hop-tac-kd-two-individuals-Q4-2026', '01TCKT-310-bds-three-lessors-M10-2026', '01TCKT-310-bds-occurrence-D15-10-2026', '01TCKT-310-pl-nq43-hop-tac-kd-Q4-2026', '01NTNN-NCCNN-entry-future-contract-M10-2026', '01GTGT-TT89-pl016-cssx-M10-2026', '01GTGT-TT89-pl016-cssx-ratio-M10-2026', '01GTGT-TT89-pl016-dtvt-M10-2026'}))
+        self.assertEqual(d.MANIFEST_HTKK_VERSION_CASES, frozenset({'05QTT-dissolution-M06-2026', '03TNDN-profit20-Y2026', '03TNDN-rate15-Y2026', 'BCTC133-B01a-basic-Y2026', 'BCTC200-LT-basic-Y2026', '05QTT-two-employees-Y2026', 'BCTC99-LT-basic-Y2026', 'BCTC99-LT-direct-Y2026', 'BCTC99-LT-capital-Y2026', '01GTGT-TT89-pl012-M10-2026', '01GTGT-TT89-pl018-xk-M10-2026', '01GTGT-TT89-pl018-gt-M10-2026', '01GTGT-TT89-pl018-5pct-M10-2026', '01GTGT-TT89-other-province-M10-2026', '05KK-TT89-withheld-Q4-2026', '03TNDN-rate15-Y2025', '03TNDN-rate17-Y2025', '05KK-PBT-two-provinces-Q3-2026', '05KK-TT89-PBT-two-provinces-Q4-2026', '02QTT-refund-transfer-Y2025', '02QTT-dependants-Y2026', '02QTT-refund-transfer-Y2026', '01TTS-individual-one-contract-Y2025', '01TTS-individual-two-contracts-Y2025', '01TTS-organization-two-individuals-Q3-2026', '01TTS-organization-monthly-M10-2026', '04GTGT-TT80-one-group-M09-2026', '04GTGT-TT80-quarter-Q3-2026', '04GTGT-TT80-four-groups-rounding-M08-2026', '04GTGT-TT80-reduction-annex-Q2-2026', '04GTGT-TT89-one-group-M10-2026', '04GTGT-TT89-quarter-Q4-2026', '04GTGT-TT89-four-groups-rounding-M10-2026', '04GTGT-TT89-reduction-annex-M10-2026', '01GTGT-TT89-zero-M10-2026', '01GTGT-TT89-sale10-M10-2026', '01GTGT-TT89-quarter-Q4-2026', '01GTGT-TT89-no-activity-M11-2026', '01GTGT-TT89-full-M12-2026', '01GTGT-TT89-nq204-M12-2026', '01GTGT-TT89-full-M10-2026', '01GTGT-TT89-nq204-M10-2026', '02NTNN-TT89-two-annexes-to-07-10-2026', '04NTNN-TT89-one-subcontractor-to-07-10-2026', '01NTNN-NCCNN-entry-part-II1-M10-2026', '01NTNN-NCCNN-entry-part-II2-M10-2026', '02NTNN-TT80-two-annexes-to-06-10-2026', '04NTNN-TT80-one-subcontractor-to-06-10-2026', '02NTNN-TT89-two-annexes-from-01-06-2026', '04NTNN-TT89-one-subcontractor-from-01-06-2026', '01TCKT-310-hop-tac-kd-two-individuals-Q4-2026', '01TCKT-310-bds-three-lessors-M10-2026', '01TCKT-310-bds-occurrence-D15-10-2026', '01TCKT-310-pl-nq43-hop-tac-kd-Q4-2026', '01NTNN-NCCNN-entry-future-contract-M10-2026', '01GTGT-TT89-pl016-cssx-M10-2026', '01GTGT-TT89-pl016-cssx-ratio-M10-2026', '01GTGT-TT89-pl016-dtvt-M10-2026'}))
         # HTKK 5.8.3 observation cases (X9/Y1 to 07/10/2026, Y8 one part II table) name 5.8.3; every other one 5.8.2.
         for case in d.MANIFEST_HTKK_VERSION_CASES:
             if case in ('01GTGT-TT89-pl018-5pct-M10-2026', '01GTGT-TT89-pl018-xk-M10-2026', '01GTGT-TT89-pl018-gt-M10-2026'):  # Z5 PL 01-8/GTGT: htkk_web applies the 5.8.5 Header
+                self.assertEqual(registry.htkk_version(case), '5.8.5'); continue
+            if case.endswith('-Y2026') and not case.startswith('02QTT-') or case == '05QTT-dissolution-M06-2026':  # quyết toán năm 2026 (N8, A2, 78, B9) on HTKK 5.8.5
                 self.assertEqual(registry.htkk_version(case), '5.8.5'); continue
             if case == '01GTGT-TT89-pl012-M10-2026':  # Z5 PL 01-2/GTGT: same routines in 5.8.4 and 5.8.5, the case runs on 5.8.5
                 self.assertEqual(registry.htkk_version(case), '5.8.5'); continue
@@ -711,8 +715,9 @@ class NativeOutput(unittest.TestCase):
         # U9 (BCTC TT99): BctcTt99Nckt305.ExportXML_0 throws before it copies ngayLap, so the export day stays (non-gating cases).
         u9 = [c for c in CASES if c.startswith('BCTC99-')]
         self.assertEqual(u9, ['BCTC99-LT-basic-Y2026', 'BCTC99-LT-direct-Y2026', 'BCTC99-LT-capital-Y2026'])
-        self.assertEqual([c for c in CASES if d.case(c)['exportDates']], [case] + y7 + u9)
-        for c in y7 + u9: self.assertEqual(d.case(c)['exportDates'], dates)
+        self.assertEqual([c for c in CASES if d.case(c)['exportDates']], [case] + y7 + u9 + ['BCTC133-B01a-basic-Y2026'])
+        # The năm 2026 copy of the A2 case (HTKK 5.8.5) carries the same export-day leaf.
+        for c in y7 + u9 + ['BCTC133-B01a-basic-Y2026']: self.assertEqual(d.case(c)['exportDates'], dates)
         web = dfx.declaration_fixture(case); native = native_of(web, case); exported = export_day_of(native, case)
         self.assertEqual(d.compare_tree(web, exported)['mismatchSectionMask'], 2)  # exact comparison: the r1373 mask
         self.assertTrue(d.compare_tree(web, exported, dates)['allTaxValuesMatched'])
@@ -798,7 +803,7 @@ class WorkflowAndProbe(unittest.TestCase):
         stages = {s['id'] for s in automation['stages'] if s['category'] == 'declaration'}
         probe = (ROOT / 'probe-htkk-windows.ps1').read_text(encoding='utf-8')
         terminal = re.search(r"\$terminal=.*?-in @\(([^)]*)\)", probe).group(1)
-        for stage in ('declaration-web-import-inspected', 'declaration-export-not-matched', 'declaration-import-original-message-rejected', 'declaration-export-original-message-rejected', 'declaration-period-inputs-not-matched', 'declaration-period-original-message-rejected'):
+        for stage in ('declaration-web-import-inspected', 'declaration-export-not-matched', 'declaration-import-original-message-rejected', 'declaration-export-original-message-rejected', 'declaration-period-inputs-not-matched', 'declaration-period-original-message-rejected', 'declaration-period-refusal-not-observed'):
             self.assertIn(stage, stages); self.assertIn("'" + stage + "'", terminal)
         self.assertEqual(fields['declarationPeriodRejectedMessageId'], {'kind': 'integer', 'default': 0, 'minimum': 0, 'maximum': 9999, 'activeModes': [MODE, KHBS_MODE]})
 
@@ -886,10 +891,10 @@ class WorkflowAndProbe(unittest.TestCase):
         workflow = (ROOT.parent / '.github/workflows/probe-htkk-windows.yml').read_text(encoding='utf-8')
         for flag in ('declarationTreeMatched', 'declarationSchemaValid', 'declarationXmlMismatchMask -eq 0', 'declarationCellMismatchMask -eq 0', 'declarationAnnexMatched', 'declarationIdentityMatched', 'roundtripImportSucceeded', 'exportSuccessAcknowledged', 'importRejectedMessageId -eq 0', 'exportRejectedMessageId -eq 0'):
             self.assertIn(flag, probe)
-        self.assertIn("Join-Path $stage $(if($declarationInput){'declaration-web.xml'}else{'01GTGT-web.xml'})", probe)
+        self.assertIn("Join-Path $stage $(if($HtkkDeclarationRefusalCases.ContainsKey($env:EXPECTED_WEB_CASE_ID)){'period-refusal.xml'}elseif($declarationInput){'declaration-web.xml'}else{'01GTGT-web.xml'})", probe)
         self.assertIn("'DataFiles/9999999997/reference-declaration-output/declaration.xml'", probe)
         self.assertIn("format='htkk-declaration-native-output-staging-v1'", probe)
-        self.assertIn("$HtkkDeclarationCases=@(" + ",".join("'" + c + "'" for c in CASES) + ")", (ROOT / 'HtkkNativeCaseFormats.ps1').read_text())
+        self.assertIn("$HtkkDeclarationCases=@(" + ",".join("'" + c + "'" for c in registry.DECLARATION_CASES) + ")", (ROOT / 'HtkkNativeCaseFormats.ps1').read_text())
         self.assertIn("inputs.gui_automation == 'gtgt-web-import-inspect' || inputs.gui_automation == 'gtgt-amendment-khbs-inspect' || inputs.gui_automation == 'declaration-web-import-inspect'", workflow)
         self.assertIn('run: python ./scripts/publish-htkk-declaration-native-output.py', workflow)
         self.assertIn(MODE, re.search(r'gui_automation:\n.*?options: \[([^\]]+)\]', workflow, re.S).group(1))

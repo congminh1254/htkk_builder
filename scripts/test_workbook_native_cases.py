@@ -26,10 +26,16 @@ class WorkbookNativeCases(unittest.TestCase):
         for case in promoted: self.assertEqual(registry.driver(case), 'declaration-web-import-inspect'); self.assertIs(registry.CASES[case]['releaseGate'], False)
         workflow = (ROOT.parent / '.github/workflows/probe-htkk-windows.yml').read_text(encoding='utf-8')
         self.assertNotIn('03TNDN-loss-c3b-Y2025', workflow)
+        # The expected-refusal adapter of D1 (period-refusal-observe, no sheet opened) runs on the declaration driver too.
         # D1 runs on its own drivers, and on the declaration KHBS driver only with phụ lục 01-10/GTGT (htkk_gtgt01_khbs_annex10_web_cases.py).
         d1_declaration_khbs = ('01-gtgt-2.8.3-khbs-annex10-decl', '01-gtgt-2.8.3-khbs-annex10-decl-add')
-        self.assertTrue(all((a['menuId'] == 'D1') == (a['driver'] in ('gtgt-web-import-inspect', 'gtgt-amendment-khbs-inspect') or a['adapterId'] in d1_declaration_khbs) for a in registry.ADAPTERS.values()))
+        self.assertTrue(all((a['menuId'] == 'D1') == (a['driver'] in ('gtgt-web-import-inspect', 'gtgt-amendment-khbs-inspect') or a['adapterId'] in d1_declaration_khbs or a['adapterId'] == '01-gtgt-2.8.3-period-refusal') for a in registry.ADAPTERS.values()))
         self.assertTrue(all(registry.ADAPTERS[a]['driver'] == 'declaration-amendment-khbs-inspect' for a in d1_declaration_khbs))
+        self.assertEqual(registry.TRUSTED_ADAPTERS['01-gtgt-2.8.3-period-refusal']['mode'], registry.REFUSAL_MODE)
+        # The năm 2026 plan (HTKK 5.8.5) is promoted whole, on the same driver, never as a gate.
+        y2026 = {c['caseId'] for c in w.PLAN_Y2026['cases']}
+        self.assertEqual(y2026 & set(registry.CASES), y2026)
+        for case in y2026: self.assertEqual(registry.driver(case), 'declaration-web-import-inspect'); self.assertEqual(registry.htkk_version(case), '5.8.5'); self.assertIs(registry.CASES[case]['releaseGate'], False)
     def test_gates_and_synthetic_identity(self):
         self.rejects(lambda v: v.update(driverImplemented=True), 'WORKBOOK_CASE_GATE')
         self.rejects(lambda v: v.update(nativeQualified=True), 'WORKBOOK_CASE_GATE')

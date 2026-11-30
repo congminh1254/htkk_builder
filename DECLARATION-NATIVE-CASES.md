@@ -1120,3 +1120,55 @@ Theo `HTKK-5.8.5-IMPACT.md` §3.1 và §8. Nhà sản xuất `htkk_web` (thiết
 HTKK 5.8.4 chặn ngày hợp đồng không trước ngày hiện tại (E_36) khi ghi; `checkTKChinh` của 5.8.5 không còn kiểm ngày này. Ngày
 31/12/2027 sau mọi ngày chạy dự kiến. Ứng dụng vẫn chặn (E36) cho tới khi ca này khớp và `HTKK585_Y8_CONTRACT_DATE_RELEASED` bật.
 `NTNN_ROWS` của các ca Y8 nhập tay nay kiểm cả `ct4`.
+
+
+## Quyết toán 2026 (W6) — ca năm 2026, quyết toán đến tháng 06 và ca "HTKK từ chối kỳ" (HTKK 5.8.5, không chặn phát hành)
+
+### Ca năm 2026
+
+Đọc tĩnh gói HTKK 5.8.5 đã ghim (HTKK.exe, TAX.HTKK.Business.dll, Menu.xml, Message.xml, InterfaceIni; không chạy gì):
+`frmHTKKPeriod.CheckPeriod` chỉ từ chối năm lớn hơn `DateTime.Today.Year` (0063) và `CheckTuNgayDenNgay` chỉ từ chối từ ngày sau
+hôm nay (0401), nên N8, A2, 78 nhận năm 2026 ngay từ 01/01/2026. 78 có `EndDate` 31/12/2026 (`CheckToKhaiHetHieuLuc`, đến ngày
+sau EndDate mới bị từ chối): năm 2026 vẫn nhận, năm 2027 thì không. B9 (KieuKy 12) như B8: `CheckTuThangDenThang` từ chối đến
+tháng 12/2026 trước 01/12/2026 (0471), nên ca năm 2026 của B9 có `notBefore` 2026-12-01. HTKK 5.8.4/5.8.5 không đổi tệp hay lớp
+nào của N8, A2, 78, B9 (HTKK-5.8.4-IMPACT.md, HTKK-5.8.5-IMPACT.md), nên mẫu và phiên bản XML vẫn là 2.9.4 / 2.3.2 / 2.2.6 / 2.9.3.
+Gõ năm 2026 vào hộp kỳ (mở ở `Now.Year - 1`) chạy `UpdatePeriodByVerSion`; với B9, `BindDataToPhuLucSpread` tích và khóa ba dòng
+phụ lục rồi danh sách ẩn lại (B8 thì không, xem trên), nên kế hoạch ẩn danh sách phụ lục vẫn đúng.
+
+| Ca | Menu | Kỳ | notBefore | Kiểm tra chính |
+|---|---|---|---|---|
+| `03TNDN-profit20-Y2026` | N8 | 01/01/2026–31/12/2026 | — | bản năm 2026 của `-Y2025` (thuế suất 20%), 147 lá |
+| `03TNDN-rate15-Y2026` | N8 | như trên | — | C7 15% (DC_184), 147 lá |
+| `BCTC133-B01a-basic-Y2026` | A2 | như trên | — | 975 lá; `ngayKy` là ngày kết xuất như bản 2025 |
+| `BCTC200-LT-basic-Y2026` | 78 | như trên | — | 570 lá; năm 2026 còn trong `EndDate` 31/12/2026 |
+| `05QTT-two-employees-Y2026` | B9 | năm 2026 | 2026-12-01 | nhánh 2026 của mẫu 2.9.3: 05-1!AY5 15.500.000, 6.200.000/tháng người phụ thuộc, BM24 5 bậc; [17] 297.600.000, [21] 182.400.000, [24] 12.240.000, [25] 2.760.000; MST người lao động 12 số (E_13 từ 2026) |
+| `05QTT-dissolution-M06-2026` | B9 | 01/2026–06/2026, trường hợp 05 | — | `DM_TruongHopQuyetToan.xml` B9 05 `DongDenThang` 0: `CheckDongDenThangTheoQuyetToan` mở ô đến tháng (01 thì khóa ở 12/<năm>); driver chọn 05 trong `cboTruongHopQT` (`HtkkDeclarationCasePlans.SettlementCase`) trước khi gõ tháng; 05-1!AX5 = 6, [17] 148.800.000, [24] 11.120.000, [25] 880.000; `kyKKhaiDenThang` 06/2026 (`QTT05_MONTHS`) |
+
+Hai ca 02/QTT năm 2026 có sẵn (`02QTT-dependants-Y2026`, `02QTT-refund-transfer-Y2026`) chạy từ 01/12/2026, không thêm ca.
+
+### Ca "HTKK từ chối kỳ" (mode `period-refusal-observe`)
+
+Ca kiểu mới của driver khai báo (`htkk_period_refusal_cases.py`, `test_period_refusal_cases.py`). Driver lưu hồ sơ giả lập, mở
+menu, gõ kỳ, tích phụ lục như ca nhận cùng menu, bấm "Đồng ý" gốc rồi quan sát:
+
+- **Đạt** khi HTKK hiện đúng một thông báo trước khi mở tờ khai, thông báo có id Message.xml đã duyệt (9999 khi câu là chuỗi cứng
+  không có trong Message.xml) **và** đúng nguyên văn (`HtkkDeclarationCasePlans.RefusalMatched`: so sau Trim, hoặc sau khi gộp
+  khoảng trắng), các ô kỳ giữ đúng kỳ đã gõ khi bấm Đồng ý, không mở sheet, không nhập, không kết xuất. Probe kiểm
+  `declaration-period-original-message-rejected`, `declarationPeriodMatched`, `declarationAnnexMatched`, `periodConfirmInvoked`,
+  `-not declarationSheetObserved`, `declarationPeriodRejectedMessageId` = id của `$HtkkDeclarationRefusalCases`,
+  `declarationPeriodRefusalTextMatched`, không import/export.
+- **Không đạt**: HTKK mở tờ khai (`declaration-period-refusal-not-observed`, dừng trước mọi kiểm tra sheet), thông báo khác, đúng id
+  mà khác câu, kỳ gõ không khớp, hết giờ. Không có gì được giữ lại (bước giữ bản kết xuất báo `not-staged`).
+- Đầu vào web không phải tờ khai: `period-refusal.xml` do `htkk_web scripts/generate-htkk-period-refusal-reference.mjs` ghi từ chính
+  quy tắc kỳ của ứng dụng (`lib/htkk-period-end-rules.ts periodEndError`). Builder chỉ nhận đúng từng byte bản ghi mong đợi, nên
+  câu ứng dụng hiện phải trùng câu HTKK; driver đọc lại bản ghi và so từng lá với kế hoạch biên dịch.
+
+| Ca | Menu | Kỳ | Thông báo HTKK 5.8.5 | Nguồn |
+|---|---|---|---|---|
+| `01GTGT-TT80-refused-M01-2027` | D1 | tháng 01/2027 | 9999 "Tờ khai hiệu lực đến tháng 12/2026" | `btnDongY_Click` → `GeneralFunctions.CheckToKhaiHetHieuLuc` (D1 trong danh sách menu, EndDate 31/12/2026, nhánh KieuKy M), trước `CheckPeriod` nên trước 0044 |
+| `01GTGT-TT80-refused-Q1-2027` | D1 | quý 1/2027 | 9999 "Tờ khai hiệu lực đến quý 4/2026" | như trên, nhánh KieuKy Q (`ConvertDateToQuarterYear`) |
+| `02NTNN-TT80-refused-to-07-10-2026` | C9 | 01/01/2026–07/10/2026 | 0719 "Tờ khai hiệu lực đến ngày 06/10/2026" | `frmHTKKPeriod.CheckHLToKhaiTT80` (5.8.3–5.8.5) |
+| `04NTNN-TT89-refused-to-06-10-2026` | Y1 | 01/07/2026–06/10/2026 | 0718 "Tờ khai hiệu lực từ ngày 07/10/2026" | như trên |
+
+D1 chạy trên driver khai báo chỉ trong ca từ chối (menu 101 → 101_1 → D1, hộp kỳ có địa bàn và hoạt động như Z5); kế hoạch từ chối
+không ghim workbook vì không mở sheet. Chưa chạy trên Windows.

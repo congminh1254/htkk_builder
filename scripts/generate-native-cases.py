@@ -9,6 +9,9 @@ text+='$HtkkDeclarationCases=@('+','.join("'"+id+"'" for id in r.DECLARATION_CAS
 text+='$HtkkDeclarationEntryCases=@('+','.join("'"+id+"'" for id in r.DECLARATION_ENTRY_CASES)+')\n'
 # Declaration cases of native-case mode web-xml-import-tick-reexport (original import, then fixed original edits/ticks).
 text+='$HtkkDeclarationTickCases=@('+','.join("'"+id+"'" for id in r.DECLARATION_TICK_CASES)+')\n'
+# Expected-refusal cases of the same driver (mode period-refusal-observe): case id -> the Message.xml catalogue id the period dialog's
+# message must have (9999: a literal outside the catalogue); its exact text is compiled into HtkkDeclarationCasePlans.
+text+='$HtkkDeclarationRefusalCases=@{'+';'.join("'"+id+"'="+str(r.refusal.expected_message(id)[0]) for id in r.DECLARATION_REFUSAL_CASES)+'}\n'
 # Kê khai bổ sung 01/NTNN and 05/KK-TNCN cases (mode declaration-amendment-khbs-inspect): own staged names (lần đầu, previous bổ sung, bổ sung).
 text+='$HtkkNtnnKhbsCases=@('+','.join("'"+id+"'" for id in r.NTNN_KHBS_CASES)+')\n'
 text+='$HtkkNtnnKhbsLan2Cases=@('+','.join("'"+id+"'" for id in r.NTNN_KHBS_CASES if r.CASES[id]['unit']['amendmentOrder']==2)+')\n'

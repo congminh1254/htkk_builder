@@ -52,6 +52,9 @@ def _tree(case_id, native=False, created=None):
     period = _add(tk, 'KyKKhaiThue')
     for name, value in (('kieuKy', spec['kieuKy']), ('kyKKhai', spec['kyKKhai']), ('kyKKhaiTuNgay', spec['tuNgay']), ('kyKKhaiDenNgay', spec['denNgay'])):
         _add(period, name, value)
+    # A KieuKy 12 case with its own từ tháng / đến tháng (d.QTT05_MONTHS) carries both month leaves.
+    for name, value in zip(('kyKKhaiTuThang', 'kyKKhaiDenThang'), d.QTT05_MONTHS.get(case_id, ())):
+        _add(period, name, value)
     _add(tk, 'ngayLapTKhai', created or spec['createdDate']); _add(tk, 'nguoiKy', d.SIGNER); _add(tk, 'ngayKy', spec['ngayKy'])
     nnt = _add(tt, 'NNT'); _add(nnt, 'mst', d.MST); _add(nnt, 'tenNNT', d.NAME)
     main = _add(hs, 'CTieuTKhaiChinh')
