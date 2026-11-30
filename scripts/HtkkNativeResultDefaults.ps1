@@ -361,6 +361,7 @@ function New-HtkkNativeResultDefaults {
   declarationAnnex12HeaderMask=0
   declarationAnnex12CellZeroMask=0
   declarationAnnex12TotalMask=0
+  declarationKhbsAnnexStateMask=0
  }
  return $result
 }

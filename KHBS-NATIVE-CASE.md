@@ -708,6 +708,15 @@ annex itself, not pushed by sheet-0 ticks, so the stale lock above does not appl
 sale of group 01 (300tr, reduction 600.000). Bổ sung: group 01 and the annex sale 300tr → 350tr. Web leaf target 290. No 3.1.0 lần đầu
 with this annex has run natively yet, so the case decides both the import and the bổ sung.
 
+Run 46309326942 (builder 8dbed56, web 79e930be, HTKK 5.8.2): every round ran (step mask 3607: no "Tổng hợp KHBS", 2048), the
+Bổ sung period dialog showed its list and the annex was ticked (annex list mask 0, one selected), the B file imported, then
+`declaration-export-not-matched` with tree mask 32 and kind 3 at web element 2 (`HSoKhaiThue` child count). The retained export
+has NO `PLuc`: the 19 annex leaves are missing, every other leaf matches the web file. `WinDoWorkExportXML` writes an annex only
+when `SheetInfos[i]` exists and `WinSettings.DicSheet` has its SheetName, and removes an empty PLuc; which of these failed is not
+in the result. `declarationKhbsAnnexStateMask` (after each bổ sung round's input: DicSheet readable 2, has the annex 4, value 1 / 2
+8 / 16, SheetInfos entry 32, CoDuLieu 64, spread sheet 128, visible 256, read failed 512) tells it on the next run. The web file
+is unchanged and `KHBS_01CNKD_ANNEX13_RELEASED` stays false.
+
 ## 02/QTT-TNCN TT80 (B8 2.7.3): mode `declaration-amendment-khbs-inspect` (observation cases)
 
 htkk_web (docs/KE-KHAI-BO-SUNG-02-QTT-TNCN.md, `lib/htkk-qtt02-khbs.ts`, hidden behind `KHBS_02QTT_RELEASED=false`) read the KHBS of
