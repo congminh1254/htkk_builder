@@ -280,7 +280,8 @@ class ReleaseBudget(unittest.TestCase):
   self.assertEqual(c['job fetch'],{2}) # pinned commit, commit archive
   self.assertEqual({len(sequence) for sequence in c['job retention']},{8})
   for sequence in c['job retention']:self.assertEqual(sequence[:6],('','/git/trees','/git/commits','/git/ref/heads/main','/git/ref/tags/<tag>','/git/refs'))
-  self.assertEqual(c['job callback'],4)
+  # Guard reads (the web main ref, then one combined-status page per 100 contexts) and the status POST: 4 up to 197 cases.
+  self.assertEqual(c['job callback'],2+math.ceil((len(registry.CASES)+3)/100))
   producers=len(set(p.CASE_PRODUCERS.values()))
   # repository, source commit, main, producers, package, plan; at most 3 cohort trees; commit; main; tag read and create; branch read and write; main.
   self.assertLessEqual(c['input publication'],5+producers+3+1+1+2+2+1)

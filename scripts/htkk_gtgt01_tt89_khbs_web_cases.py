@@ -91,6 +91,39 @@ CASES = {
     '01GTGT-TT89-khbs-nq204-add-annex-M10-2026': {'producerCase': 'gtgt01-tt89-khbs-nq204-add-annex-m10-2026', 'menuId': 'Z5', 'soLan': 1, 'web': (10131, '47428192f8778633b16b630039f5b2dea96ded699eb71a27ef83c44cb7550a20'), 'original': (3278, 'e50255ee208abcfc7d44294d63705b93f3e251d287d0de9a847228e8330d5b7f'), 'prior': None, 'leafTarget': 345,
         'annexParts': ('PL_NQ142_GTGT',), 'originalAnnexParts': (),
         'expected': {'rows': ['[28]', '[33]', '[35]', '[36]', '[40a]', '[40]'], 'annexRows': ['(3)', '(4)', '(3)', '(6)', '[09]'], 'subitems': [], 'tongCong7': '-2000000', 'tongCong8': '0', 'ct10': '0', 'ct3a_1': '', 'ct3a_2': '0', 'ct3b': '0'}},
+    # ---- W2 observation cases (htkk_web gtgt01Tt89KhbsW2ReferenceCases; each behind its own htkk_web gate, all off), not yet run. The
+    # expected values are htkk_web's static reading of HTKK 5.8.4 (docs/NGHIEP-VU-01-GTGT-TT89.md "Các dạng bổ sung W2"); a differing
+    # export is retained (catalogueTexts) and its leaf diff is what the case is for.
+    # [21] CHANGED (GTGT01_TT89_KHBS_CT21_RELEASED): lần đầu "không phát sinh" ([21] ticked, every amount 0), bổ sung unticked with the
+    # sale of the increase lần đầu ([32] 1.000.000, [33] 100.000). The [21] row comes first: CollectionStatic01_1_KHBS writes R/V as the
+    # checkbox texts (FormatValueDieuChinhStatic "True"/"False"), BW "2" so BM/AD give ct06 = ct7 = 0; the web writes ct04 "True",
+    # ct05 "False". Decides: the text HTKK exports for ct04/ct05 of that row (CheckBoxCellType cells after FormatCol4567).
+    '01GTGT-TT89-khbs-ct21-on-to-sale-M10-2026': {'producerCase': 'gtgt01-tt89-khbs-ct21-on-to-sale-m10-2026', 'menuId': 'Z5', 'soLan': 1, 'web': (8699, 'ac82fecd00c42747bece3ea7c85014ee61da84a2b3ac3315ad21f06e47dc1656'), 'original': (3196, '86747b8489e1a40868ee79b89c5b1c3b7895599e91a7b5e910cff2a892511071'), 'prior': None, 'leafTarget': 317,
+        'expected': {'rows': ['[21]', '[27]', '[28]', '[32]', '[33]', '[34]', '[35]', '[36]', '[40a]', '[40]'], 'subitems': [], 'tongCong7': '100000', 'tongCong8': '0', 'ct10': '0', 'ct3a_1': '', 'ct3a_2': '0', 'ct3b': '0'}},
+    # PL 204 REMOVED (GTGT01_TT89_KHBS_NQ204_REMOVE_RELEASED, adapter -nq204-remove): lần đầu of 01GTGT-TT89-nq204-M10-2026 (round 0 opens
+    # with the annex), every bổ sung round opens WITHOUT it (HtkkDeclarationCasePlans.KhbsAnnexRemovedCaseIds); [32] 300.000.000, [33]
+    # 30.000.000. GetDMToKhaiPhuLucKHBS still lists sheet 9 and CollectionStatic01_1_KHBS takes its absent-sheet branch (IL_0dc1): current
+    # "0", each non-zero previous item a row, ct05 "0", ct06 = -ct04, ct7 0. Decides: whether that group is written, and its texts.
+    '01GTGT-TT89-khbs-nq204-remove-M10-2026': {'producerCase': 'gtgt01-tt89-khbs-nq204-remove-m10-2026', 'menuId': 'Z5', 'soLan': 1, 'web': (10268, '0f71ed361f7d7262b3871cbe56d80ddd2381aef9f7a6b6d8c29c1af69aead6a8'), 'original': _NQ204, 'prior': None, 'leafTarget': 371,
+        'annexParts': (), 'originalAnnexParts': ('PL_NQ142_GTGT',),
+        'expected': {'rows': ['[27]', '[28]', '[32]', '[33]', '[34]', '[35]', '[36]', '[40a]', '[40]'], 'annexRows': ['(3)', '(4)', '(3)', '(6)', '[09]'], 'subitems': [], 'tongCong7': '5999998', 'tongCong8': '0', 'ct10': '0', 'ct3a_1': '', 'ct3a_2': '0', 'ct3b': '0'}},
+    # ONLY PL 204 CHANGED (GTGT01_TT89_KHBS_NQ204_ONLY_RELEASED, adapter -nq204): the lần đầu listed the 8% purchase at 40.000.000 in table I
+    # (its tờ khai [23] already 50.000.000), the bổ sung at 50.000.000; [32]/[33] depend on table II only, so the tờ khai is equal. No main
+    # row: RemoveTableF7IfNull (every menu but I7, I4, C7, I8, C8, S1, S5, S6, S9, W3) drops the tờ khai group; the PL 204 group holds
+    # (3), (4) mua vào and [09]. Decides: that drop, and 01/KHBS with every total 0.
+    '01GTGT-TT89-khbs-nq204-only-M10-2026': {'producerCase': 'gtgt01-tt89-khbs-nq204-only-m10-2026', 'menuId': 'Z5', 'soLan': 1, 'web': (7912, '6039c9f38777c245b82c810253cd425d0a06e38e1432bd8732ae3dee0a0e69e9'), 'original': (4333, 'b46266942dab22406bc75563062dea2a6605d80b2e230fa3f863fe48dc1ea32f'), 'prior': None, 'leafTarget': 244,
+        'annexParts': ('PL_NQ142_GTGT',),
+        'expected': {'rows': [], 'annexRows': ['(3)', '(4)', '[09]'], 'subitems': [], 'tongCong7': '0', 'tongCong8': '0', 'ct10': '0', 'ct3a_1': '', 'ct3a_2': '0', 'ct3b': '0'}},
+    # Hoạt động khác tỉnh with [09]/[10] CHANGED (GTGT01_TT89_KHBS_OTHER_PROVINCE_CHANGE_RELEASED): the geography of the other-province case
+    # in every round (same tỉnh, xã, CQT); [09] and [10] renamed, [32] 200.000.000 -> 300.000.000. The lần trước file is found by CQTQL +
+    # mã CQT only and MapMCT Z5 has no item for [09]-[11]: the nine increase rows. Decides: the bổ sung keeps the new [09]/[10].
+    '01GTGT-TT89-khbs-other-province-change-M10-2026': {'producerCase': 'gtgt01-tt89-khbs-other-province-change-m10-2026', 'menuId': 'Z5', 'soLan': 1, 'web': (8774, '1badff22f3a413007e29b2b19cc2cf16e63e020da162e1b4b2da38f1cdda8f8d'), 'original': (3447, 'ec0e594ec204823f90dcbccfba73ab48c11023ff3290b34602633e6ec6f46775'), 'prior': None, 'leafTarget': 304,
+        'expected': {'rows': ['[27]', '[28]', '[32]', '[33]', '[34]', '[35]', '[36]', '[40a]', '[40]'], 'subitems': [], 'tongCong7': '10000000', 'tongCong8': '0', 'ct10': '0', 'ct3a_1': '', 'ct3a_2': '0', 'ct3b': '0'}},
+    # Mục B THU HỒI HOÀN (GTGT01_TT89_KHBS_REFUND_RECOVERY_RELEASED): the increase case plus one Mục B row (synthetic decision and order
+    # numbers, Hà Nội 101 / Phường Sơn Tây 10129087 / CQT 10129, 30 days, 45.000). KHBS_DIA_BAN_THU_HOI_HOAN_309.xls has no formula in
+    # that table. Decides: whether the KHBS import (RevertFromXml) and "Tổng hợp KHBS" keep the row, and the texts of its combo cells.
+    '01GTGT-TT89-khbs-refund-recovery-M10-2026': {'producerCase': 'gtgt01-tt89-khbs-refund-recovery-m10-2026', 'menuId': 'Z5', 'soLan': 1, 'web': (8746, 'e79ee2a6e5422917a3cf63a0ce2efe6e25ce91c3fa3fe60a36914fdf4a37677f'), 'original': _ORIGINAL, 'prior': None, 'leafTarget': 304,
+        'expected': {'rows': ['[27]', '[28]', '[32]', '[33]', '[34]', '[35]', '[36]', '[40a]', '[40]'], 'subitems': [], 'tongCong7': '200000', 'tongCong8': '0', 'ct10': '0', 'ct3a_1': '', 'ct3a_2': '0', 'ct3b': '0'}},
 }
 # Public HTKK catalogue texts of Z5: Menu.xml sheet name and MaHoSo of the tờ khai, the MapMCT Z5 MauToKhai, the MCT codes and
 # captions of its 30 main-sheet items (as written there), and the DM_MaTM names of tiểu mục 1701 and 7551.

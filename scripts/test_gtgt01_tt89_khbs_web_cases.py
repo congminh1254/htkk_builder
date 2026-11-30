@@ -36,7 +36,11 @@ NEW = (QUARTER, QUARTER_LAN2, OTHER_PROVINCE)
 # Not yet run: PL 204/2025/QH15 on both versions (month, quarter) and added by the bổ sung (htkk_web GTGT01_TT89_KHBS_NQ204_*, off).
 NQ204_INCREASE, NQ204_QUARTER, NQ204_ADD = '01GTGT-TT89-khbs-nq204-increase-M10-2026', '01GTGT-TT89-khbs-nq204-Q4-2026', '01GTGT-TT89-khbs-nq204-add-annex-M10-2026'
 NQ204 = (NQ204_INCREASE, NQ204_QUARTER, NQ204_ADD)
-ALL = CASES + NEW + NQ204
+# W2 observation cases (htkk_web gates GTGT01_TT89_KHBS_CT21/NQ204_REMOVE/NQ204_ONLY/OTHER_PROVINCE_CHANGE/REFUND_RECOVERY_RELEASED, off).
+W2_CT21, W2_REMOVE, W2_ONLY = '01GTGT-TT89-khbs-ct21-on-to-sale-M10-2026', '01GTGT-TT89-khbs-nq204-remove-M10-2026', '01GTGT-TT89-khbs-nq204-only-M10-2026'
+W2_PLACE, W2_RECOVERY = '01GTGT-TT89-khbs-other-province-change-M10-2026', '01GTGT-TT89-khbs-refund-recovery-M10-2026'
+W2 = (W2_CT21, W2_REMOVE, W2_ONLY, W2_PLACE, W2_RECOVERY)
+ALL = CASES + NEW + NQ204 + W2
 Q4 = ('Q', '4/2026', '01/10/2026', '31/12/2026')
 
 
@@ -150,7 +154,7 @@ class Gtgt01Tt89KhbsWebCases(unittest.TestCase):
             self.assertEqual(row['format'], m.manifest_fields(case_id)['format'])
             period = ('quarter', '4/2026') if case_id != OTHER_PROVINCE else ('month', '10/2026')
             self.assertEqual(row['unit'], {'menuId': 'Z5', 'adapterVersion': '3.0.9', 'periodType': period[0], 'periodValue': period[1], 'activityCode': '00', 'annexes': [], 'amendmentOrder': 2 if lan2 else 1})
-        self.assertEqual(registry.GEOGRAPHY_CASES, ('01GTGT-TT89-other-province-M10-2026', OTHER_PROVINCE))
+        self.assertEqual(registry.GEOGRAPHY_CASES, ('01GTGT-TT89-other-province-M10-2026', OTHER_PROVINCE, W2_PLACE))
         self.assertTrue(set(NEW) <= set(registry.NTNN_KHBS_CASES))
         self.assertEqual(registry.TRUSTED_ADAPTERS['01-gtgt-tt89-3.0.9-khbs-lan2']['htkkVersion'], '5.8.4')
         self.assertEqual(registry.TRUSTED_ADAPTERS['01-gtgt-tt89-3.0.9-khbs-lan2']['amendmentOrder'], 2)
@@ -239,6 +243,27 @@ class Gtgt01Tt89KhbsDriverWiring(unittest.TestCase):
         self.assertRegex(plans, r'KhbsAnnexAddedCaseIds=new string\[\]\{[^}]*"%s"' % NQ204_ADD)
         for case_id in ALL:
             self.assertIn('case "%s":' % case_id, plans)
+
+    def test_w2_observation_cases(self):
+        plans = (ROOT / 'HtkkDeclarationCasePlans.cs').read_text(encoding='utf-8')
+        for case_id in W2:
+            c, row = m.CASES[case_id], registry.CASES[case_id]
+            self.assertEqual((m.producer(case_id), m.manifest_fields(case_id)['htkkVersion'], m.input_mode(case_id)), ('scripts/generate-htkk-web-gtgt01-tt89-khbs-reference.mjs', '5.8.4', 'khbs-web-xml-import-reexport'))
+            self.assertEqual((c['soLan'], c['prior'], c['khbsParts']), (1, None, ('PL01_KHBS', 'PL01_1_KHBS')))
+            self.assertEqual(m.validate_manifest(manifest(case_id, m))['caseId'], case_id)
+            self.assertIs(row['releaseGate'], False)
+            self.assertEqual((registry.htkk_version(case_id), registry.driver(case_id)), ('5.8.4', 'declaration-amendment-khbs-inspect'))
+            self.assertIn('"%s"' % case_id, plans)
+        self.assertEqual([m.tax_leaf_count(c) for c in W2], [317, 371, 244, 304, 304])
+        self.assertEqual([registry.CASES[c]['adapterId'] for c in W2], ['01-gtgt-tt89-3.0.9-khbs', '01-gtgt-tt89-3.0.9-khbs-nq204-remove', '01-gtgt-tt89-3.0.9-khbs-nq204', '01-gtgt-tt89-3.0.9-khbs', '01-gtgt-tt89-3.0.9-khbs'])
+        # [21] first, with the checkbox texts on the web side; the removal stages PL 204 on the lần đầu only; the annex-only case has no main row.
+        self.assertEqual(m.CASES[W2_CT21]['expected']['rows'][0], '[21]')
+        self.assertEqual((m.CASES[W2_REMOVE]['annexParts'], m.CASES[W2_REMOVE]['originalAnnexParts'], m.CASES[W2_REMOVE]['original']), ((), ('PL_NQ142_GTGT',), m.CASES[NQ204_INCREASE]['original']))
+        self.assertIn('KhbsAnnexRemovedCaseIds=new string[]{"%s"}' % W2_REMOVE, plans)
+        self.assertEqual((m.CASES[W2_ONLY]['expected']['rows'], m.CASES[W2_ONLY]['expected']['annexRows']), ([], ['(3)', '(4)', '[09]']))
+        # [09]/[10] changed: the geography of the other-province case in every round.
+        self.assertEqual({k: registry.CASES[W2_PLACE][k] for k in ('taxpayerProfile', 'periodLocation')}, {k: registry.CASES[OTHER_PROVINCE][k] for k in ('taxpayerProfile', 'periodLocation')})
+        self.assertEqual(m.CASES[W2_PLACE]['original'], m.CASES[OTHER_PROVINCE]['original'])
 
     def test_probe_lists(self):
         formats = (ROOT / 'HtkkNativeCaseFormats.ps1').read_text(encoding='utf-8')

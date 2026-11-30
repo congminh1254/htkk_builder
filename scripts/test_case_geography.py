@@ -19,7 +19,9 @@ PLANS = (ROOT / 'HtkkDeclarationCasePlans.cs').read_text(encoding='utf-8')
 CASE = '01GTGT-TT89-other-province-M10-2026'
 # Its kê khai bổ sung lần 1 (driver declaration-amendment-khbs-inspect): the same profile and period place in every round.
 KHBS_CASE = '01GTGT-TT89-khbs-other-province-M10-2026'
-PLACED = (CASE, KHBS_CASE)
+# The W2 bổ sung that renames [09]/[10] keeps that same place in every round.
+KHBS_CHANGE_CASE = '01GTGT-TT89-khbs-other-province-change-M10-2026'
+PLACED = (CASE, KHBS_CASE, KHBS_CHANGE_CASE)
 DEFAULT = ('10100', 'Thuế Thành phố Hà Nội', '10129', 'Thuế cơ sở 16 Thành phố Hà Nội', '101', 'Thành phố Hà Nội', '10129087', 'Phường Sơn Tây',
            '10100', 'Thuế Thành phố Hà Nội', '10129', 'Thuế cơ sở 16 Thành phố Hà Nội')
 OTHER = ('82500', 'Chi cục Thuế doanh nghiệp lớn', '82500', 'Chi cục Thuế doanh nghiệp lớn', '103', 'Thành phố Hải Phòng', '10309019', 'Phường Đồ Sơn',
@@ -88,7 +90,7 @@ class Registry(unittest.TestCase):
 
     def test_the_compiled_table_equals_the_registry(self):
         table = compiled_table()
-        self.assertEqual(table, {None: DEFAULT, CASE: OTHER, KHBS_CASE: OTHER})
+        self.assertEqual(table, {None: DEFAULT, CASE: OTHER, KHBS_CASE: OTHER, KHBS_CHANGE_CASE: OTHER})
         self.assertEqual(set(table) - {None}, set(registry.GEOGRAPHY_CASES))
         for case_id in registry.GEOGRAPHY_CASES:
             self.assertEqual(table[case_id], g.compiled(registry.CASES[case_id]))

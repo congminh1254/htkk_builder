@@ -54,3 +54,14 @@ for _spec in CASES.values():
     _spec['inputMode'] = IMPORT
     _spec['htkkVersion'] = HTKK_VERSION
     _spec['producer'], _spec['exporter'] = PRODUCER, EXPORTER
+# W2 observation cases of D1 on the same driver (htkk_gtgt01_khbs_w2_web_cases.py: own producer, exporter and catalogue texts; the same
+# menu and period).
+import importlib.util as _util
+import pathlib as _pathlib
+_w2_spec = _util.spec_from_file_location('htkk_gtgt01_khbs_w2_web_cases_data', _pathlib.Path(__file__).with_name('htkk_gtgt01_khbs_w2_web_cases.py'))
+_w2 = _util.module_from_spec(_w2_spec)
+_w2_spec.loader.exec_module(_w2)
+if set(_w2.CASES) & set(CASES):
+    raise ValueError('CASE_POLICY')
+CASES.update(_w2.CASES)
+W2_CASES = tuple(_w2.CASES)
