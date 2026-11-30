@@ -74,7 +74,7 @@ public sealed partial class HtkkGuiReferenceAutomation {
   // The worksheet can be a non-top-level Form inside the still-visible main frame.
   // Observe THAT original owner across UI turns rather than testing the outer frame.
   profileClosed=profileLifecycle.Closed;
-  if(!profileClosed){SetStage(HtkkAutomationStage.WaitingProfileClose);Record();return;}
+  if(!profileClosed){profileLifecycle.RepeatCloseIfDue(OriginalMessageVisible());SetStage(HtkkAutomationStage.WaitingProfileClose);Record();return;}
   if(navigationPhase=="waiting-amendment-prior-close"){ObserveOriginalAmendmentPriorClosed();return;}
   if(navigationPhase=="waiting-amendment-sheet"){InspectOriginalAmendmentOpen();return;}
   if(navigationPhase=="waiting-gtgt-sheet"){InspectOriginalGtgtSheet();return;}

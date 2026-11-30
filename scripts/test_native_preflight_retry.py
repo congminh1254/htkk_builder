@@ -221,9 +221,20 @@ class NativePreflightRetry(unittest.TestCase):
   self.assertIn('case HtkkAutomationStage.WaitingProfileClose: return "waiting-profile-close";',(root/'HtkkNativeAutomationEnums.cs').read_text(encoding='utf-8'))
   # The close wait is reached only after the original save, header checks and one close request.
   self.assertIn('if(!headerMatched||headerChecks!=8||headerMismatchMask!=0||!successAcknowledged||!profileLifecycle.IsBound)',nav)
-  self.assertLess(nav.index('if(!profileLifecycle.CloseRequested)'),nav.index('if(!profileClosed){SetStage(HtkkAutomationStage.WaitingProfileClose)'))
-  self.assertLess(nav.index('if(!profileClosed){SetStage(HtkkAutomationStage.WaitingProfileClose)'),nav.index('List<Form> menus=new List<Form>()'))
-  self.assertIn('internal void RequestClose(){if(requested||!Ready||!Clean)throw new InvalidOperationException();requested=true;close.PerformClick();}',ui)
+  wait='if(!profileClosed){profileLifecycle.RepeatCloseIfDue(OriginalMessageVisible());SetStage(HtkkAutomationStage.WaitingProfileClose)'
+  self.assertLess(nav.index('if(!profileLifecycle.CloseRequested)'),nav.index(wait))
+  self.assertLess(nav.index(wait),nav.index('List<Form> menus=new List<Form>()'))
+  self.assertIn('internal void RequestClose(){if(requested||!Ready||!Clean)throw new InvalidOperationException();requested=true;closeRequests=1;sinceRequest.Reset();sinceRequest.Start();close.PerformClick();}',ui)
+  # The unanswered close may be repeated only on the same clean, ready owner with no original message, spaced and at most twice.
+  self.assertIn('if(!requested||Closed||originalMessageVisible||closeRequests>=MaxCloseRequests||secondsSinceLastRequest<CloseRetrySeconds||!Ready||!Clean)return false;',ui)
+  self.assertIn('internal const int CloseRetrySeconds=8;',ui);self.assertIn('internal const int MaxCloseRequests=3;',ui)
+  self.assertEqual(ui.count('close.PerformClick()'),2)
+  # Two repeats fit well inside the shortest profile-close budget.
+  self.assertLess(2*8,retry.PROFILE_CLOSE_LIMIT)
+  decl=(root/'HtkkDeclarationWebImport.cs').read_text(encoding='utf-8')
+  for source in (nav,decl):
+   self.assertEqual(source.count('profileLifecycle.RepeatCloseIfDue(OriginalMessageVisible());SetStage(HtkkAutomationStage.WaitingProfileClose)'),1)
+   self.assertEqual(source.count('profileLifecycle.RequestClose()'),1)
   # Permit issuance precedes the GUI result; owned permit removal follows the absence check.
   self.assertLess(probe.index('$report.guiAutomationPermitBoundary.authorizationAttempted=$true'),probe.index('$automationClock=[Diagnostics.Stopwatch]::StartNew()'))
   self.assertIn("fail('FILES')",(root/'publish-htkk-web-native-output.py').read_text(encoding='utf-8'))

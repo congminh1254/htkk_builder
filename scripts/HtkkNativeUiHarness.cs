@@ -52,6 +52,15 @@ internal sealed class HtkkNativeProfileLifecycle {
  private Form owner;
  private Button close;
  private bool requested;
+ // The one original Đóng request can go unanswered: in 26 timed-out runs (e.g. 46419416519, 46468206210) the save had
+ // succeeded, the helper kept writing every tick and the clean owner simply stayed open. WinForms drops PerformClick
+ // while the button cannot be selected or the active control's validation is pending. The same click is repeated,
+ // at most twice and CloseRetrySeconds apart, only on the unchanged, clean, enabled owner with no original message.
+ internal const int CloseRetrySeconds=8;
+ internal const int MaxCloseRequests=3;
+ private int closeRequests;
+ private readonly Stopwatch sinceRequest=new Stopwatch();
+ internal int CloseRequests {get{return closeRequests;}}
  internal bool IsBound {get{return owner!=null;}}
  internal bool CloseRequested {get{return requested;}}
  internal bool Closed {get{return owner!=null&&(owner.IsDisposed||!owner.Visible);}}
@@ -62,7 +71,12 @@ internal sealed class HtkkNativeProfileLifecycle {
  internal bool IdentityMatched {get{return owner!=null&&!owner.IsDisposed&&owner.Visible&&close!=null&&!close.IsDisposed&&close.Name=="cmdExit"&&close.FindForm()==owner&&close.Text.Replace("&",String.Empty).Trim()=="Đóng";}}
  internal bool Ready {get{return IdentityMatched&&owner.Enabled&&close.Visible&&close.Enabled;}}
  internal bool Clean {get{return IdentityMatched&&HtkkNativeUiHarness.IsOriginalWorksheetClean(owner);}}
- internal void RequestClose(){if(requested||!Ready||!Clean)throw new InvalidOperationException();requested=true;close.PerformClick();}
+ internal void RequestClose(){if(requested||!Ready||!Clean)throw new InvalidOperationException();requested=true;closeRequests=1;sinceRequest.Reset();sinceRequest.Start();close.PerformClick();}
+ internal bool RepeatCloseIfDue(bool originalMessageVisible){return RepeatClose(originalMessageVisible,sinceRequest.Elapsed.TotalSeconds);}
+ internal bool RepeatClose(bool originalMessageVisible,double secondsSinceLastRequest){
+  if(!requested||Closed||originalMessageVisible||closeRequests>=MaxCloseRequests||secondsSinceLastRequest<CloseRetrySeconds||!Ready||!Clean)return false;
+  closeRequests++;sinceRequest.Reset();sinceRequest.Start();close.PerformClick();return true;
+ }
 }
 
 // Resolves only this process's single visible original common dialog.

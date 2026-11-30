@@ -3,7 +3,7 @@
 Offline fakes only. Each test runs the real dispatcher, callback and collector code; the web repository fake is
 strict about paths, so every request the collector makes to it is named and counted.
 """
-import datetime,importlib.util,json,pathlib,re,unittest,urllib.error,urllib.parse
+import base64,datetime,importlib.util,json,pathlib,re,unittest,urllib.error,urllib.parse
 from unittest.mock import patch
 
 ROOT=pathlib.Path(__file__).resolve().parent
@@ -34,6 +34,12 @@ class Web:
   if path=='/git/commits':
    sha='%040x'%(0xabc000+len(self.commits));self.commits[sha]=payload
    return {'sha':sha,'tree':{'sha':payload['tree']},'parents':[{'sha':p} for p in payload['parents']]}
+  if path.startswith('/git/commits/'):
+   sha=path[len('/git/commits/'):];commit=self.commits[sha]
+   return {'sha':sha,'message':commit['message'],'tree':{'sha':commit['tree']},'parents':[{'sha':p} for p in commit['parents']]}
+  if path.startswith('/contents/index.json?ref='):
+   body=self.git.trees[self.commits[path.split('=',1)[1]]['tree']]['index.json']
+   return {'type':'file','encoding':'base64','content':base64.b64encode(body).decode('ascii'),'sha':gits.blob_id(body),'size':len(body)}
   if path=='/git/ref/heads/main':return {'ref':'refs/heads/main','object':{'type':'commit','sha':self.main}}
   if path.startswith('/git/ref/tags/'):
    name='refs/'+path[len('/git/ref/'):]
@@ -85,7 +91,7 @@ class Clock:
  def __call__(self):return self.now
  def sleep(self,seconds):self.now+=seconds
 
-def run_collect(web,builder,clock=None,on_poll=None,cases=None):
+def run_collect(web,builder,clock=None,on_poll=None,cases=None,resume=False,where=None,logs=None):
  clock=clock or Clock();statuses=[];reruns=[]
  def send(url,token,payload):
   if '/statuses/' in url:assert url=='https://api.github.com/repos/'+c.SOURCE+'/statuses/'+SOURCE and token=='status-token';statuses.append(payload)
@@ -94,7 +100,7 @@ def run_collect(web,builder,clock=None,on_poll=None,cases=None):
   clock.sleep(seconds)
   if on_poll:on_poll(clock.now)
  with patch.object(c,'collected_cases',lambda at:cases if cases is not None else CANDIDATES),patch('builtins.print'):
-  result=c.collect(COHORT,DISPATCHED,'publish-token','status-token','actions-token',COLLECTOR_URL,get=builder,fetch=web,send=send,sleep=sleep,clock=clock,log=lambda *a,**k:None)
+  result=c.collect(COHORT,DISPATCHED,'publish-token','status-token','actions-token',COLLECTOR_URL,get=builder,fetch=web,send=send,sleep=sleep,clock=clock,log=(lambda *a,**k:logs.append(a[0])) if logs is not None else (lambda *a,**k:None),where=where,resume_rounds=resume)
  return result,statuses,reruns
 
 class CollectedJob(unittest.TestCase):
@@ -338,6 +344,181 @@ class CollectorRun(unittest.TestCase):
   self.assertEqual([(e['caseId'],e['conclusion']) for e in index['cases']],[(cases[0],'success'),(cases[1],'not-collected')])
   self.assertEqual(statuses[-1]['state'],'failure');self.assertIn('1/2 kept',statuses[-1]['description'])
 
+class Flaky:
+ """Wraps a fake: raises the queued errors for the first matching requests, then answers normally."""
+ def __init__(self,inner,match,errors):self.inner=inner;self.match=match;self.errors=list(errors);self.seen=[]
+ def __call__(self,*args):
+  if self.match(*args) and self.errors:self.seen.append(args);raise self.errors.pop(0)
+  return self.inner(*args)
+ def __getattr__(self,name):return getattr(self.inner,name)
+
+def finished(count,base):
+ """A builder whose first count candidates all finished with this cohort's output."""
+ builder=Builder();cases=CANDIDATES[:count]
+ for i,case in enumerate(cases):builder.add(case,base+i,[record(case,out(i))])
+ return builder,cases
+
+class CollectorReliability(unittest.TestCase):
+ """Runs 46468302871 and 46481623758 failed as a bare HTTP code during a poll: transient errors are retried where a
+ repeat is safe, and a failure names its status, stage, round and request kind."""
+ def test_transient_builder_reads_are_retried_within_bounds_and_logged_value_free(self):
+  for kind,match in (('run-list',lambda repo,path:'/runs?' in path),('run-jobs',lambda repo,path:'/jobs?' in path),('job-log',lambda repo,path:path.endswith('/logs'))):
+   for error in (http_error(500),http_error(502),http_error(503),http_error(504),urllib.error.URLError('reset'),ConnectionResetError()):
+    builder,cases=finished(2,1100);web=Web();logs=[]
+    flaky=Flaky(builder,match,[error,error])
+    with self.subTest(kind=kind,error=type(error).__name__):
+     result,statuses,_=run_collect(web,flaky,cases=cases,logs=logs)
+     self.assertEqual(result['retained'],2);self.assertEqual(statuses[-1]['state'],'success')
+     self.assertEqual(len([l for l in logs if l.startswith('Transient GitHub API error')]),2)
+     self.assertTrue(all(re.fullmatch(r'Transient GitHub API error \((HTTP 50[0234]|network)\) at stage (poll|read), request '+kind+r'; bounded retry [12] of 3\.',l) for l in logs if l.startswith('Transient')),logs)
+  # A log can read 404 for a moment right after its job completed.
+  builder,cases=finished(1,1200);result,_,_=run_collect(Web(),Flaky(builder,lambda repo,path:path.endswith('/logs'),[http_error(404)]),cases=cases)
+  self.assertEqual(result['retained'],1)
+ def test_a_persistent_or_final_error_stops_with_its_status_stage_and_request(self):
+  for match,error,expected,tries in (
+    (lambda repo,path:'/runs?' in path,http_error(502),{'code':'HTTP','httpStatus':502,'stage':'poll','request':'run-list'},4),
+    (lambda repo,path:'/runs?' in path,http_error(404),{'code':'HTTP','httpStatus':404,'stage':'poll','request':'run-list'},1),
+    (lambda repo,path:'/runs?' in path,http_error(401),{'code':'AUTH','httpStatus':401,'stage':'poll','request':'run-list'},1),
+    (lambda repo,path:'/jobs?' in path,http_error(422),{'code':'HTTP','httpStatus':422,'stage':'read','request':'run-jobs'},1),
+    (lambda repo,path:path.endswith('/logs'),http_error(410),{'code':'HTTP','httpStatus':410,'stage':'read','request':'job-log'},1)):
+   builder,cases=finished(1,1300);where=c.Where();flaky=Flaky(builder,match,[error]*5)
+   with self.subTest(expected=expected),self.assertRaises(urllib.error.HTTPError) as raised:run_collect(Web(),flaky,cases=cases,where=where)
+   self.assertEqual(c.safe_failure(raised.exception,where),{'format':'htkk-native-output-collection-status-v1','status':'rejected',**expected})
+   self.assertEqual(len(flaky.seen),tries)
+ def test_a_bare_403_waits_once_and_a_second_one_fails_as_auth(self):
+  # A secondary rate limit may answer 403 without rate-limit headers: one wait of a minute, then AUTH.
+  builder,cases=finished(2,1700);logs=[];clock=Clock()
+  result,_,_=run_collect(Flaky(Web(),lambda path,token,payload=None,method=None:method=='PATCH',[http_error(403)]),builder,cases=cases,logs=logs,clock=clock)
+  self.assertEqual(result['retained'],2)
+  self.assertEqual([l for l in logs if '403' in l],['GitHub API refusal (HTTP 403, possibly a secondary rate limit) at stage round, request branch-update; one bounded retry after 60 s.'])
+  builder,cases=finished(1,1800);where=c.Where();flaky=Flaky(builder,lambda repo,path:'/runs?' in path,[http_error(403)]*3)
+  with self.assertRaises(urllib.error.HTTPError) as raised:run_collect(Web(),flaky,cases=cases,where=where)
+  self.assertEqual(c.safe_failure(raised.exception,where),{'format':'htkk-native-output-collection-status-v1','status':'rejected','code':'AUTH','httpStatus':403,'stage':'poll','request':'run-list'})
+  self.assertEqual(len(flaky.seen),2)
+  # A 403 on the rerun request is never repeated.
+  case=CANDIDATES[0];builder=Builder();builder.add(case,1900,[],conclusion='failure');posts=[]
+  def recover(status,context,source,builder_sha,input_commit,get,records,send,actions_token,status_token,retried,report=True):
+   send('https://api.github.com/repos/'+c.BUILDER+'/actions/runs/1900/rerun-failed-jobs',actions_token,{})
+  def send(url,token,payload):posts.append(url);raise http_error(403)
+  with patch.object(c.preflight,'recover',recover),patch.object(c,'collected_cases',lambda at:(case,)),patch('builtins.print'),self.assertRaises(urllib.error.HTTPError):
+   c.collect(COHORT,DISPATCHED,'publish-token','status-token','actions-token',COLLECTOR_URL,get=builder,fetch=Web(),send=send,sleep=lambda s:None,clock=Clock(),log=lambda *a,**k:None)
+  self.assertEqual(len(posts),1)
+ def test_web_requests_are_retried_only_where_a_repeat_converges(self):
+  # A forced branch update to one exact sha, the tree and the main check: retried, and the round completes.
+  for match,kind in ((lambda path,token,payload=None,method=None:method=='PATCH','branch-update'),(lambda path,token,payload=None,method=None:path=='/git/trees','tree'),(lambda path,token,payload=None,method=None:path=='/git/ref/heads/main','main-check'),(lambda path,token,payload=None,method=None:path=='/git/commits','commit')):
+   builder,cases=finished(2,1400);web=Web();logs=[]
+   with self.subTest(kind=kind):
+    result,statuses,_=run_collect(Flaky(web,match,[http_error(503)]),builder,cases=cases,logs=logs)
+    self.assertEqual(result['retained'],2);self.assertIn('request '+kind+';',logs[0]);self.assertIn('stage round',logs[0])
+  # Persistent: the failing round and request are named.
+  builder,cases=finished(2,1500);where=c.Where()
+  with self.assertRaises(urllib.error.HTTPError) as raised:run_collect(Flaky(Web(),lambda path,token,payload=None,method=None:method=='PATCH',[http_error(502)]*9),builder,cases=cases,where=where)
+  self.assertEqual(c.safe_failure(raised.exception,where),{'format':'htkk-native-output-collection-status-v1','status':'rejected','code':'HTTP','httpStatus':502,'stage':'round','round':1,'request':'branch-update'})
+ def test_a_rerun_request_and_a_status_are_never_repeated_by_the_collector(self):
+  case=CANDIDATES[0];builder=Builder();builder.add(case,1600,[],conclusion='failure');where=c.Where();posts=[]
+  def recover(status,context,source,builder_sha,input_commit,get,records,send,actions_token,status_token,retried,report=True):
+   send('https://api.github.com/repos/'+c.BUILDER+'/actions/runs/1600/rerun-failed-jobs',actions_token,{})
+  def send(url,token,payload):posts.append(url);raise http_error(502)
+  with patch.object(c.preflight,'recover',recover),patch.object(c,'collected_cases',lambda at:(case,)),patch('builtins.print'),self.assertRaises(urllib.error.HTTPError) as raised:
+   c.collect(COHORT,DISPATCHED,'publish-token','status-token','actions-token',COLLECTOR_URL,get=builder,fetch=Web(),send=send,sleep=lambda s:None,clock=Clock(),log=lambda *a,**k:None,where=where)
+  self.assertEqual(posts,['https://api.github.com/repos/'+c.BUILDER+'/actions/runs/1600/rerun-failed-jobs'])
+  self.assertEqual(c.safe_failure(raised.exception,where)['request'],'rerun')
+ def test_rate_limit_waits_are_bounded_per_poll(self):
+  c.dispatch.rate.process_budget().retries=c.dispatch.rate.MAX_RETRIES;c.transport.rate.process_budget().retries=c.transport.rate.MAX_RETRIES
+  c.fresh_rate_budgets()
+  self.assertEqual(c.dispatch.rate.process_budget().retries,0);self.assertEqual(c.transport.rate.process_budget().retries,0)
+ def test_safe_failure_names_only_fixed_words(self):
+  where=c.Where();where.stage='/tmp/private';where.request='SECRET';where.round=True
+  self.assertEqual(c.safe_failure(http_error(502),where),{'format':'htkk-native-output-collection-status-v1','status':'rejected','code':'HTTP','httpStatus':502})
+  for kind in ('run-list','run','run-jobs','job-log'):self.assertIn(kind,c.REQUESTS)
+  self.assertEqual(c.builder_kind('actions/workflows/probe-htkk-windows.yml/runs?page=1'),'run-list');self.assertEqual(c.builder_kind('contents/x'),'other')
+
+class CollectorRerun(unittest.TestCase):
+ """A rerun of a collector run after a partial write keeps the written rounds and accepts refs already in place."""
+ def setup_partial(self,count=60):
+  cases=CANDIDATES[:count];builder=Builder();web=Web()
+  for i,case in enumerate(cases):builder.add(case,2000+i,[record(case,out(i))])
+  # Attempt 1: round 1 (49 cases) is written, then round 2 fails at its index commit.
+  calls={'n':0}
+  def match(path,token,payload=None,method=None):
+   if path=='/git/commits':calls['n']+=1;return calls['n']>=2
+   return False
+  with self.assertRaises(urllib.error.HTTPError):run_collect(Flaky(web,match,[http_error(422)]),builder,cases=cases)
+  return cases,builder,web
+ def test_a_rerun_resumes_after_the_written_rounds(self):
+  cases,builder,web=self.setup_partial()
+  first=web.branches[c.INDEX_BRANCH];tags=dict(web.tags);before=len(web.calls)
+  result,statuses,_=run_collect(web,builder,cases=cases,resume=True)
+  self.assertEqual(result['rounds'],2);self.assertEqual(result['retained'],60)
+  second=result['anchor'];self.assertEqual(web.commits[second]['parents'][0],first)
+  index=json.loads(web.git.trees[web.commits[second]['tree']]['index.json'])
+  self.assertEqual((index['round'],index['previous']),(2,first));self.assertEqual([e['caseId'] for e in index['cases']],list(cases))
+  # Round 1's 49 branches are not written again; only round 2's 11 branches and the index branch move.
+  calls=web.calls[before:]
+  self.assertEqual(sum(m=='PATCH' for _,_,m in calls),11+1);self.assertEqual(set(web.tags)-set(tags),{'refs/tags/htkk-case-output/'+SOURCE+'/cohort/'+second})
+  self.assertEqual([p for p,_,_ in calls[:4]],['/git/ref/heads/'+c.INDEX_BRANCH,'/git/commits/'+first,'/contents/index.json?ref='+first,'/git/ref/tags/htkk-case-output/'+SOURCE+'/cohort/'+first])
+  for e in index['cases']:self.assertEqual(web.branches[e['branch']],e['outputCommit'])
+  self.assertEqual(statuses[-1]['state'],'success');self.assertTrue(statuses[-1]['description'].startswith('60/60 kept'))
+ def test_an_index_of_another_cohort_or_without_its_tag_starts_afresh(self):
+  for change in ('cohort','tag','message','tampered'):
+   cases,builder,web=self.setup_partial()
+   first=web.branches[c.INDEX_BRANCH]
+   if change=='cohort':
+    other=dict(COHORT,collectorRunId='778')
+    web.commits[first]=dict(web.commits[first],tree=web.git.tree({'tree':[{'path':'index.json','mode':'100644','type':'blob','content':json.dumps({'format':'htkk-native-output-cohort-v1',**other,'round':1,'previous':None,'cases':[]})}]})['sha'])
+   if change=='tag':web.tags.clear()
+   if change=='message':web.commits[first]=dict(web.commits[first],message='Private native output cohort '+'b'*40+' request '+REQUEST+' round 1')
+   with self.subTest(change=change):
+    if change=='tampered':
+     # The file read back must be the commit's own tree: a mismatch is an API shape error, never trusted.
+     web.git.trees[web.commits[first]['tree']]=dict(web.git.trees[web.commits[first]['tree']],**{'index.json':b'{}'})
+     with self.assertRaises(c.CollectError) as raised:run_collect(web,builder,cases=cases,resume=True)
+     self.assertEqual(raised.exception.code,'API_SHAPE');continue
+    result,statuses,_=run_collect(web,builder,cases=cases,resume=True)
+    self.assertEqual(result['rounds'],2);self.assertEqual(result['retained'],60)
+    index=json.loads(web.git.trees[web.commits[result['anchor']]['tree']]['index.json'])
+    self.assertEqual(len(index['cases']),60);self.assertEqual(statuses[-1]['state'],'success')
+    # Afresh: the first round is rewritten from no previous index commit; every branch still ends at its output.
+    self.assertNotEqual(index['previous'],first)
+    self.assertNotIn(first,web.commits[index['previous']]['parents'])
+    for e in index['cases']:self.assertEqual(web.branches[e['branch']],e['outputCommit'])
+ def test_no_index_branch_starts_afresh_and_the_first_attempt_reads_nothing_extra(self):
+  builder,cases=finished(3,2100);web=Web(branches={c.branch(case):'0'*40 for case in registry.CASES})
+  result,_,_=run_collect(web,builder,cases=cases,resume=True)
+  self.assertEqual(result['rounds'],1);self.assertEqual(web.paths()[0],'/git/ref/heads/'+c.INDEX_BRANCH)
+  builder,cases=finished(3,2200);web=Web();run_collect(web,builder,cases=cases)
+  self.assertNotIn('/git/ref/heads/'+c.INDEX_BRANCH,web.paths())
+
+class CollectorRefConflicts(unittest.TestCase):
+ def test_a_refused_ref_write_is_accepted_only_when_the_ref_is_already_exactly_there(self):
+  case=CANDIDATES[0];name=c.branch(case)
+  class Refusing(Web):
+   def __init__(self,code,**k):super().__init__(**k);self.code=code
+   def __call__(self,path,token,payload=None,method=None):
+    if method=='PATCH':self.calls.append((path,payload,method));raise http_error(self.code)
+    return super().__call__(path,token,payload,method)
+  for code in (409,422):
+   web=Refusing(code,branches={name:out(1)});c.point(web,'publish-token',name,out(1))
+   self.assertNotIn('/git/refs',web.paths())
+  web=Refusing(409,branches={name:out(9)})
+  with self.assertRaises(urllib.error.HTTPError) as raised:c.point(web,'publish-token',name,out(1))
+  self.assertEqual(raised.exception.code,409);self.assertEqual(web.branches[name],out(9))
+  web=Refusing(409,branches={})
+  with self.assertRaises(urllib.error.HTTPError):c.point(web,'publish-token',name,out(1))
+  self.assertNotIn('/git/refs',web.paths())
+  # A create that meets a ref created meanwhile: adopted only at exactly this commit.
+  for there,ok in ((out(1),True),(out(9),False)):
+   class Racing(Web):
+    def __call__(self,path,token,payload=None,method=None,there=there):
+     if path=='/git/refs':self.calls.append((path,payload,method));self.branches[name]=there;raise http_error(422)
+     return super().__call__(path,token,payload,method)
+   web=Racing(branches={})
+   with self.subTest(there=there):
+    if ok:c.point(web,'publish-token',name,out(1))
+    else:
+     with self.assertRaises(c.CollectError):c.point(web,'publish-token',name,out(1))
+    self.assertEqual(web.branches[name],there)
+
 class CollectorEntry(unittest.TestCase):
  def env(self,**extra):
   return {'GITHUB_REPOSITORY':c.BUILDER,'GITHUB_REF':'refs/heads/main','COMMIT_SHA':SOURCE,'GITHUB_SHA':BUILDER_SHA,'INPUT_COMMIT':INPUT,'REQUEST_ID':REQUEST,'PLAN_SHA256':'none','DISPATCHED_AT':'2026-12-02T08:00:00Z','GITHUB_RUN_ID':'777',**extra}
@@ -360,10 +541,19 @@ class CollectorEntry(unittest.TestCase):
   with patch.dict('os.environ',self.env(SOURCE_PUBLISH_TOKEN='publish-token'),clear=True),patch.object(c,'release_run',side_effect=AssertionError('no request without every token')),patch('builtins.print',lambda *a,**k:printed.append(a[0])),self.assertRaises(SystemExit):c.main()
   self.assertEqual(json.loads(printed[-1])['code'],'AUTH')
   with patch.dict('os.environ',self.env(**tokens),clear=True),patch.object(c,'release_run',side_effect=transport.PublicationError('STALE_SOURCE')),patch('builtins.print',lambda *a,**k:printed.append(a[0])):c.main()
-  self.assertEqual(json.loads(printed[-1]),{'format':'htkk-native-output-collection-status-v1','status':'superseded','code':'STALE_SOURCE'})
+  self.assertEqual(json.loads(printed[-1]),{'format':'htkk-native-output-collection-status-v1','status':'superseded','code':'STALE_SOURCE','stage':'release'})
   with patch.dict('os.environ',self.env(**tokens),clear=True),patch.object(c,'release_run',side_effect=http_error(403)),patch('builtins.print',lambda *a,**k:printed.append(a[0])),self.assertRaises(SystemExit):c.main()
-  self.assertEqual(json.loads(printed[-1]),{'format':'htkk-native-output-collection-status-v1','status':'rejected','code':'AUTH'})
+  self.assertEqual(json.loads(printed[-1]),{'format':'htkk-native-output-collection-status-v1','status':'rejected','code':'AUTH','httpStatus':403,'stage':'release'})
   self.assertNotIn('SECRET',''.join(printed))
+  # The release read itself is named, and a transient 5xx on it is retried (bounded) before it fails.
+  calls=[]
+  def failing(repo,path):calls.append(path);raise http_error(502)
+  with patch.dict('os.environ',self.env(**tokens),clear=True),patch.object(c.evidence,'api',failing),patch.object(c.time,'sleep',lambda s:None),patch('builtins.print',lambda *a,**k:printed.append(a[0])),self.assertRaises(SystemExit):c.main()
+  self.assertEqual(json.loads(printed[-1]),{'format':'htkk-native-output-collection-status-v1','status':'rejected','code':'HTTP','httpStatus':502,'stage':'release','request':'run'})
+  self.assertEqual(calls,['actions/runs/'+REQUEST]*(len(c.RETRY_DELAYS)+1));self.assertNotIn('SECRET',''.join(printed))
+  # A malformed run attempt is refused before any request.
+  with patch.dict('os.environ',self.env(GITHUB_RUN_ATTEMPT='0',**tokens),clear=True),patch.object(c,'release_run',side_effect=AssertionError('no request')),patch('builtins.print',lambda *a,**k:printed.append(a[0])),self.assertRaises(SystemExit):c.main()
+  self.assertEqual(json.loads(printed[-1])['code'],'BUILDER')
 
 class CollectedWorkflows(unittest.TestCase):
  def test_probe_retention_and_callback_receive_the_mode_and_the_default_is_direct(self):
