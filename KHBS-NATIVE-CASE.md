@@ -1189,3 +1189,13 @@ Ngày lập 13/11/2026 in every file and round. The annex case completes each ro
 `04GTGT-TT89-reduction-annex-M10-2026` (`KhbsImportTick`; Gtgt04TT89Nckt309.FinishImportXML clears column E of the annex rows). All seven
 are `releaseGate: false`; the web gates GTGT04_TT89_KHBS_RELEASED, GTGT04_TT89_KHBS_LATER_RELEASED, GTGT04_TT89_KHBS_ANNEX_RELEASED and
 GTGT04_TT80_KHBS_RELEASED stay false until they match. Not dispatched.
+
+### 04GTGT-TT89-khbs-annex-M10-2026: PROVENANCE, not a mismatch (runs 46481608464, 46497555385)
+
+Both runs (releases before and at 46490937324, builder 24b7b36) matched the whole tree on HTKK 5.8.5: `declarationTreeMatched` true,
+262 leaves, `declarationTickReadbackMatched` true (the five thuế suất choices of `KhbsImportTick` in each round), then the retention
+step stopped with `{"status":"rejected","code":"PROVENANCE"}`. probe-htkk-windows.ps1 records `inputMode`
+`khbs-web-xml-import-tick-reexport` for a case of `$HtkkNtnnKhbsTickCases` (the `04-gtgt-tt89-3.0.9-khbs-pl011` adapter is `tick`), while
+htkk_gtgt04_khbs_web_cases.py declared `khbs-web-xml-import-reexport` for all seven cases, and validate_provenance compares the two
+exactly. The case now declares the tick mode; test_gtgt04_khbs_web_cases.py checks that every KHBS case's contract mode is the one the
+harness records for it.

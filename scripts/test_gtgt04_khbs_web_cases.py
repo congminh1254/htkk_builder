@@ -47,7 +47,7 @@ class Gtgt04KhbsWebCases(unittest.TestCase):
             self.assertEqual(c['khbsParts'], ('PL01_KHBS', 'PL01_1_KHBS'))
             self.assertEqual(c['annexParts'], ('PL_NQ204_GTGT',) if case_id == Z3_ANNEX else ())
             self.assertEqual(m.names(case_id), (m.ORIGINAL_NAME,) + ((m.PRIOR_NAME,) if case_id == Z3_LAN2 else ()) + (m.WEB_NAME, m.MANIFEST_NAME))
-            self.assertEqual(m.input_mode(case_id), 'khbs-web-xml-import-reexport')
+            self.assertEqual(m.input_mode(case_id), 'khbs-web-xml-import-tick-reexport' if case_id == Z3_ANNEX else 'khbs-web-xml-import-reexport')
             self.assertTrue(m.khbs_summary(case_id))
             self.assertEqual(m.validate_manifest(manifest(case_id, m))['caseId'], case_id)
             self.assertTrue({'0029', '04/GTGT', '1701'} <= m.catalogue_texts(case_id, [], frozenset()))
@@ -80,6 +80,17 @@ class Gtgt04KhbsWebCases(unittest.TestCase):
         self.assertEqual(set(CASES) & set(registry.NTNN_KHBS_TICK_CASES), {Z3_ANNEX})
         self.assertFalse(set(CASES) & set(registry.NTNN_KHBS_NO_SUMMARY_CASES))
         self.assertFalse(set(CASES) & set(registry.KHBS_CASES))
+
+    def test_input_mode_is_the_one_the_harness_records(self):
+        # probe-htkk-windows.ps1 writes khbs-web-xml-import-tick-reexport for every case of $HtkkNtnnKhbsTickCases (a 'tick' adapter)
+        # and the publisher requires the contract's inputMode to equal it; the annex case was rejected as PROVENANCE when they differed.
+        probe = (ROOT / 'probe-htkk-windows.ps1').read_text(encoding='utf-8')
+        self.assertIn("elseif($declarationTickCase){'khbs-web-xml-import-tick-reexport'}else{'khbs-web-xml-import-reexport'}", probe)
+        for case_id in registry.NTNN_KHBS_CASES:
+            if m.input_mode(case_id) == 'khbs-original-entry-export':
+                continue
+            tick = case_id in registry.NTNN_KHBS_TICK_CASES
+            self.assertEqual(m.input_mode(case_id), 'khbs-web-xml-import-tick-reexport' if tick else 'khbs-web-xml-import-reexport', case_id)
 
     def test_case_plans(self):
         plans = (ROOT / 'HtkkDeclarationCasePlans.cs').read_text(encoding='utf-8')
