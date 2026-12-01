@@ -41,6 +41,9 @@ GTGT01_TT89_KHBS_PRODUCER='scripts/generate-htkk-web-gtgt01-tt89-khbs-reference.
 # Kê khai bổ sung of 01/GTGT TT80 (D1 2.8.3, HTKK 5.8.2) with phụ lục 01-10/GTGT on the same driver (htkk_gtgt01_khbs_annex10_web_cases.py,
 # merged the same way): every round imported, unlike the older D1 KHBS driver above.
 GTGT01_KHBS_ANNEX10_PRODUCER='scripts/generate-htkk-web-gtgt01-khbs-annex10-reference.mjs'
+# W2 kê khai bổ sung shapes of D1 on the same driver (htkk_gtgt01_khbs_w2_web_cases.py, merged through the 01-10 module): [21] changed,
+# 01-2/GTGT removed, only 01-2 changed; non-gating observation cases.
+GTGT01_KHBS_W2_PRODUCER='scripts/generate-htkk-web-gtgt01-khbs-w2-reference.mjs'
 # Kê khai bổ sung of 04/GTGT (D4 2.7.4, Z3 3.0.9; HTKK 5.8.5; htkk_gtgt04_khbs_web_cases.py, merged the same way): own producer;
 # KieuKHBS 3, so the rounds run "Tổng hợp KHBS"; every round imported.
 GTGT04_KHBS_PRODUCER='scripts/generate-htkk-web-gtgt04-khbs-reference.mjs'
@@ -266,6 +269,11 @@ TRUSTED_ADAPTERS={
  # D1 with phụ lục 01-10/GTGT (Menu sheet 01_10) on the declaration KHBS driver, HTKK 5.8.2: on both versions, or added.
  '01-gtgt-2.8.3-khbs-annex10-decl':{'producer':GTGT01_KHBS_ANNEX10_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':['01_10'],'driver':NTNN_KHBS_DRIVER,'menuId':'D1','xmlVersion':'2.8.3','periods':{'month':('10/2026',),'quarter':('3/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.2'},
  '01-gtgt-2.8.3-khbs-annex10-decl-add':{'producer':GTGT01_KHBS_ANNEX10_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':['01_10'],'driver':NTNN_KHBS_DRIVER,'menuId':'D1','xmlVersion':'2.8.3','periods':{'month':('10/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.2'},
+ # Z5 with PL 204 on the lần đầu only: round 0 opens with it, every bổ sung round without (HtkkDeclarationCasePlans.KhbsAnnexRemovedCaseIds).
+ '01-gtgt-tt89-3.0.9-khbs-nq204-remove':{'producer':GTGT01_TT89_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':['01_11'],'driver':NTNN_KHBS_DRIVER,'menuId':'Z5','xmlVersion':'3.0.9','periods':{'month':('10/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.4'},
+ # D1 W2 observation cases. 01-2/GTGT needs no tick: D1 Menu sheet 01_2 is Period_DefaultValue/DefaultLock 1 (open in every round, as
+ # for the 01-10 cases), so the adapter lists no annex for the period dialog.
+ '01-gtgt-2.8.3-khbs-w2-decl':{'producer':GTGT01_KHBS_W2_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':[],'driver':NTNN_KHBS_DRIVER,'menuId':'D1','xmlVersion':'2.8.3','periods':{'month':('10/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.2'},
  # 04/GTGT KHBS on HTKK 5.8.5 (the 04/GTGT files and KHBS methods are the same in 5.8.2 and 5.8.4): Z3 lần 1 (tháng 10/2026, quý
  # 4/2026), lần 2 (the previous bổ sung imported, summarised and saved before round 2), Z3 with PL 01-1/GTGT (Menu sheet 01-1, ticked
  # in every round's period dialog; each import completed by the thuế suất choices of 04GTGT-TT89-reduction-annex-M10-2026, KhbsImportTick)
