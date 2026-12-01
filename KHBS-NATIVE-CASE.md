@@ -1302,7 +1302,7 @@ day + 10, then DMNgayLe D and the weekend shift. An empty tờ khai group is dro
 | `01TCKT-310-khbs-occurrence-D15-10-2026` | Y7 02/BK-KTBĐS, KieuKy 21 day | due 26/10/2026 |
 | `05KK-PBT-khbs-add-row-Q3-2026` | L7; round 0 has the head office alone (two combos) | a new 05-1/PBT row and its Muc_I.2 group |
 | `05KK-PBT-khbs-add-annex-Q3-2026` | L7; round 0 without 05-1/PBT (RoundPlan) | the table added on the bổ sung |
-| `05KK-TT89-PBT-khbs-Q4-2026` | Z8 with 05-1/PBT (new adapter) | empty xã key part; no Muc_I.2 row predicted |
+| `05KK-TT89-PBT-khbs-Q4-2026` | Z8 with 05-1/PBT (new adapter) | empty xã key part; every current row against 0; no Muc_I.2 row |
 | `05KK-PBT-khbs-only-Q3-2026` | L7 | only the 000101 group; Muc_I.2 ±1.000.000 |
 
 KhbsImportTick now takes the round, because the W4 files differ in rows from one round to the next. Removing a phụ lục declared in
@@ -1329,3 +1329,18 @@ Nine cases matched every leaf: 01TCKT-310-khbs-add-row / -remove-row / -table-on
 - 05KK-TT89-PBT-khbs-Q4-2026 (46700273357): the 05-1/PBT group had another number of rows and HTKK wrote a Muc_I.2 row; the export
   was refused by the privacy check (a text-other leaf, most likely a row key built from the case's own texts). The case now carries
   the KHBS key allowance (catalogueTexts) so its rerun is retained; htkk_web writes Muc_I.2 as for L7 with an empty xã.
+  Superseded by the decode below (that reading took the tree ordinals as plain element indexes).
+
+Release 46743322713 (collector 46749059279) reran it as 46749039821: again not matched and not retained (XML_PRIVACY, a grouped
+ct05 in the 01-1/KHBS section). HtkkDeclarationTreeComparison counts only the elements it walks, so a subtree skipped on a
+child-count difference shifts every later ordinal. Read that way, both runs agree:
+
+- Muc_I.2 is HTKK's empty template row. Run 46700273357 had one text difference and matched the web's empty Muc_I.2; run
+  46749039821 differed at exactly the 12 filled leaves of the web's Muc_I.2 row (ordinals 167, 168, 171, 172 first, native empty).
+- The 05-1/PBT group's CTietHSo had another child count (leaf count 224 = the web's 237 less that group's one ChiTiet), and the
+  remaining text difference is tongCong_7, 8 characters long in the native file of run 46700273357 (FirstTextShape 32). With the
+  case's numbers only 14000000 fits: [42] 1.000.000 plus both [14] rows 8.000.000 and 5.000.000 written against 0, with no previous
+  row. The refusals are those rows' items: a [10]..[13] ct3_ma (text-other, run 1), then a grouped ct05 such as 120.000.000 (run 2).
+
+htkk_web now writes every current Z8 05-1/PBT row against 0 and no Muc_I.2 row (ct11 0); the pin, leafTarget 354 (the C# plan 358)
+and the expected rows follow. KHBS_05KK_TT89_PBT_RELEASED stays off until a rerun matches.

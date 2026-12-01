@@ -269,7 +269,7 @@ internal static class HtkkDeclarationCasePlans {
  private static HtkkDeclarationCasePlan Kk05KhbsPlan(string caseId){
   int leaves=caseId=="05KK-khbs-increase-Q3-2026"||caseId=="05KK-khbs-increase-M03-2026"?217:caseId=="05KK-TT89-khbs-increase-Q4-2026"?178:caseId=="05KK-PBT-khbs-Q3-2026"||caseId=="05KK-PBT-nomst-khbs-Q3-2026"?234:
    // W4: the branch added (the lần đầu with the head office alone), the table added (round 0 without it: RoundPlan), only the table changed.
-   caseId=="05KK-PBT-khbs-add-row-Q3-2026"||caseId=="05KK-PBT-khbs-add-annex-Q3-2026"?364:caseId=="05KK-PBT-khbs-only-Q3-2026"?232:caseId=="05KK-TT89-PBT-khbs-Q4-2026"?241:165;
+   caseId=="05KK-PBT-khbs-add-row-Q3-2026"||caseId=="05KK-PBT-khbs-add-annex-Q3-2026"?364:caseId=="05KK-PBT-khbs-only-Q3-2026"?232:caseId=="05KK-TT89-PBT-khbs-Q4-2026"?358:165;
   // W4: Z8 with 05-1/PBT, the plan of the lần đầu case 05KK-TT89-PBT-two-provinces-Q4-2026 with the KHBS schema.
   if(caseId=="05KK-TT89-PBT-khbs-Q4-2026")return new HtkkDeclarationCasePlan(caseId,"Z8","3.0.9","2036","TncnKk05TT89Nckt309",new string[]{"101","101_11","Z8"},"quarter","14","2026","4","01/10/2026","31/12/2026",false,
    new string[]{"05-1/PBT-KK-TNCN"},new string[]{"01|Tờ khai","01-1|05-1/PBT-KK-TNCN"},
