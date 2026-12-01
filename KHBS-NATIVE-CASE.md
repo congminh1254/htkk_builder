@@ -1233,7 +1233,7 @@ harness records for it.
 
 ## W2: simple 01/GTGT kê khai bổ sung shapes (observation cases, work/w2)
 
-Eight non-gating cases on the declaration KHBS driver (`declaration-amendment-khbs-inspect`, every round the original import). Each
+Eight non-gating cases (seven after the retirement below) on the declaration KHBS driver (`declaration-amendment-khbs-inspect`, every round the original import). Each
 shape is behind its own htkk_web gate, all off; the web files carry htkk_web's static reading, so the first native run either matches
 or names the leaves where HTKK differs. Every case keeps `catalogueTexts` (Z5: the MapMCT Z5 and PL 204 texts; D1: the MapMCT D1 main
 and 01-2 texts), so a differing export is still retained. Not dispatched from this branch.
@@ -1241,7 +1241,7 @@ and 01-2 texts), so a differing export is still retained. Not dispatched from th
 | Case | Adapter | Leaves (web B + 4) | What it settles (htkk_web reading) |
 |---|---|---|---|
 | `01GTGT-TT89-khbs-ct21-on-to-sale-M10-2026` | `01-gtgt-tt89-3.0.9-khbs` (5.8.4) | 321 | [21] ticked → unticked with a sale. `CollectionStatic01_1_KHBS` writes the [21] row (Controltype 2: R/V the texts of `FormatValueLanTruocStatic` / `FormatValueDieuChinhStatic`, BW "2" so BM/AD give ct06 = ct7 = 0), then `FormatCol4567` puts the CheckBoxCellType on R/V. Web: ct04 "True", ct05 "False". The exported text of those cells is the observation. |
-| `01GTGT-TT89-khbs-nq204-remove-M10-2026` | `01-gtgt-tt89-3.0.9-khbs-nq204-remove` (5.8.4) | 375 | PL 204 on the lần đầu only: round 0 opens with it, every bổ sung round without (`KhbsAnnexRemovedCaseIds`, `RoundPlan`). `GetDMToKhaiPhuLucKHBS` still lists sheet 9; `CollectionStatic01_1_KHBS` takes the absent-sheet branch (IL_0dc1): current "0", each non-zero previous item a row (ct05 "0", ct06 = −ct04, ct7 0). |
+| ~~`01GTGT-TT89-khbs-nq204-remove-M10-2026`~~ (retired) | — | — | Run 46636834509 stopped at the round-1 period dialog: HTKK `frmHTKKPeriod.LoadPhuLucSpread` → `GetPhuLucDaKeKhai` → `BindDataToPhuLucSpread` ticks AND locks every phụ lục the saved previous version declared, so a bổ sung cannot drop PL 204. The shape does not exist in HTKK; htkk_web refuses it with that reason. |
 | `01GTGT-TT89-khbs-nq204-only-M10-2026` | `01-gtgt-tt89-3.0.9-khbs-nq204` (5.8.4) | 248 | Only table I of PL 204 changes ((3), (4) mua vào, [09]); the tờ khai is equal. `RemoveTableF7IfNull` runs for every menu but I7, I4, C7, I8, C8, S1, S5, S6, S9, W3 and drops the tờ khai group without rows: one hồ sơ group. |
 | `01GTGT-TT89-khbs-other-province-change-M10-2026` | `01-gtgt-tt89-3.0.9-khbs` (5.8.4, geography of the other-province case) | 308 | [09] and [10] renamed, same tỉnh, xã and CQT. `GetNameNopTheoTinhCQT` (NopTheoTinhCQT 3) names the lần trước file by CQTQL + mã CQT only; MapMCT Z5 has no item for [09]–[11]: the nine increase rows. |
 | `01GTGT-TT89-khbs-refund-recovery-M10-2026` | `01-gtgt-tt89-3.0.9-khbs` (5.8.4) | 308 | One typed Mục B row (`DsThuHoiHoan/CTietDsThuHoiHoan`; KHBS_DIA_BAN_THU_HOI_HOAN_309.xls has no formula there). Whether the KHBS import and "Tổng hợp KHBS" keep it, and the texts of its combo cells. |
@@ -1253,3 +1253,21 @@ Input contracts: `htkk_gtgt01_tt89_khbs_web_cases.py` (Z5) and `htkk_gtgt01_khbs
 `htkk_gtgt01_khbs_annex10_web_cases.py`, the same D1 menu and period). htkk_web producers:
 `scripts/generate-htkk-web-gtgt01-tt89-khbs-reference.mjs` (`gtgt01Tt89KhbsW2ReferenceCases`) and
 `scripts/generate-htkk-web-gtgt01-khbs-w2-reference.mjs`.
+
+### W2 runs in release 46631906629 (web 558dd104, builder b3612f8; collector 46636862026)
+
+- Matched the whole tree, outputs retained: `01GTGT-TT89-khbs-ct21-on-to-sale-M10-2026` (run 46636830815, 317 leaves),
+  `01GTGT-khbs-ct21-on-to-sale-M10-2026` (46636848899, 283), `01GTGT-TT89-khbs-nq204-only-M10-2026` (46636837984, 244),
+  `01GTGT-TT89-khbs-other-province-change-M10-2026` (46636841633, 304). HTKK wrote the [21] row first with ct04 "True", ct05 "False",
+  ct06 0, ct7 0 on 5.8.4 and 5.8.2; dropped the empty tờ khai group when only PL 204 changed; kept the new [09]/[10].
+- `01GTGT-TT89-khbs-nq204-remove-M10-2026` (46636834509): `declaration-period-inputs-not-matched` in round 1 with PL 204 still selected.
+  HTKK locks the previous version's phụ lục in a bổ sung (`BindDataToPhuLucSpread`); the case is retired (table above).
+- `01GTGT-khbs-annex12-remove-M10-2026` (46636852843) and `-annex12-only-M10-2026` (46636856010): `declaration-khbs-step-rejected` in
+  round 0, message 0015 at Ghi: the import leaves the 01-2 CQT cấp Cục combos empty. The rounds whose file carries 01-2 now run the D1
+  annex restoration (`RestoreImportedAnnex12HeadAuthorities`) first (`KhbsAnnex12RestoreRound`).
+- `01GTGT-TT89-khbs-refund-recovery-M10-2026` (46636844963): `declaration-export-not-matched`, output retained
+  (declaration-web-native-gtgt01-tt89-khbs-refund-recovery-m10-2026-output-htkk584, 9aaa426d). Leaves 154–161 differ (section mask 48):
+  HTKK wrote the Mục B source default row (ct_1 0, empty texts, nil dates, ct_4 0, ct_5 0) where the web file had the typed row, so the
+  "Nhập XML" + "Tổng hợp KHBS" route does not carry Mục B. The case cannot observe typed Mục B this way; it stays registered as the
+  record of that (htkk_web keeps GTGT01_TT89_KHBS_REFUND_RECOVERY_RELEASED off). Observing typed Mục B needs a round that types the
+  row in the 01-KHBS grid after the summary.

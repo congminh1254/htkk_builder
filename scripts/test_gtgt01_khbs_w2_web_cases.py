@@ -50,6 +50,17 @@ class Gtgt01KhbsW2WebCases(unittest.TestCase):
         self.assertEqual((m.CASES[ONLY]['annexParts'], m.CASES[ONLY]['expected']['rows']), (('PLuc_01_2_GTGT',), []))
         self.assertEqual(m.CASES[REMOVE]['original'], m.CASES[ONLY]['original'])
 
+    def test_the_annex12_rounds_restore_the_cqt_cap_cuc_before_saving(self):
+        # Runs 46636852843 / 46636856010 (release 46631906629): round 0 cmdSave answered 0015 "Thông tin kê khai sai, có muốn ghi lại
+        # không?" because the import leaves the 01-2 CQT cấp Cục combos empty; the D1 annex restoration now runs first.
+        plans = (ROOT / 'HtkkDeclarationCasePlans.cs').read_text(encoding='utf-8')
+        khbs = (ROOT / 'HtkkDeclarationKhbs.cs').read_text(encoding='utf-8')
+        self.assertIn('KhbsAnnex12RestoreCaseIds=new string[]{"%s","%s"}' % (REMOVE, ONLY), plans)
+        self.assertIn('round==0&&Array.IndexOf(KhbsAnnex12RestoreCaseIds,caseId)>=0||round==1&&caseId=="%s"' % ONLY, plans)
+        self.assertIn('declarationPhase=="khbs-annex12-restore"', khbs)
+        self.assertIn('RestoreImportedAnnex12HeadAuthorities();', khbs)
+        self.assertNotIn(CT21, plans.split('KhbsAnnex12RestoreCaseIds=')[1].split(';')[0])
+
 
 if __name__ == '__main__':
     unittest.main()

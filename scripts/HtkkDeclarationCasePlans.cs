@@ -195,9 +195,9 @@ internal static class HtkkDeclarationCasePlans {
   "01GTGT-khbs-annex10-increase-M10-2026","01GTGT-khbs-annex10-Q3-2026","01GTGT-khbs-add-annex10-M10-2026","01CNKD-annex13-khbs-Q3-2026",
   "01CNKD-khbs-increase-M10-2026","01CNKD-PL03-khbs-Q3-2026",
   "04GTGT-TT89-khbs-increase-M10-2026","04GTGT-TT89-khbs-decrease-M10-2026","04GTGT-TT89-khbs-lan2-increase-M10-2026","04GTGT-TT89-khbs-increase-Q4-2026","04GTGT-TT89-khbs-annex-M10-2026","04GTGT-TT80-khbs-increase-M09-2026","04GTGT-TT80-khbs-decrease-Q3-2026",
-  // W2 observation cases (htkk_web gates GTGT01_TT89_KHBS_CT21/NQ204_REMOVE/NQ204_ONLY/OTHER_PROVINCE_CHANGE/REFUND_RECOVERY_RELEASED and
+  // W2 observation cases (htkk_web gates GTGT01_TT89_KHBS_CT21/NQ204_ONLY/OTHER_PROVINCE_CHANGE/REFUND_RECOVERY_RELEASED and
   // KHBS_01GTGT_CT21/ANNEX12_REMOVE/ANNEX12_ONLY_RELEASED, all off).
-  "01GTGT-TT89-khbs-ct21-on-to-sale-M10-2026","01GTGT-TT89-khbs-nq204-remove-M10-2026","01GTGT-TT89-khbs-nq204-only-M10-2026","01GTGT-TT89-khbs-other-province-change-M10-2026","01GTGT-TT89-khbs-refund-recovery-M10-2026",
+  "01GTGT-TT89-khbs-ct21-on-to-sale-M10-2026","01GTGT-TT89-khbs-nq204-only-M10-2026","01GTGT-TT89-khbs-other-province-change-M10-2026","01GTGT-TT89-khbs-refund-recovery-M10-2026",
   "01GTGT-khbs-ct21-on-to-sale-M10-2026","01GTGT-khbs-annex12-remove-M10-2026","01GTGT-khbs-annex12-only-M10-2026"};
  // A kê khai bổ sung that ADDS its phụ lục (htkk_web gates GTGT01_TT89_KHBS_NQ204_ADD_RELEASED, KHBS_01GTGT_ANNEX10_ADD_RELEASED): the lần
  // đầu (round 0) is opened and imported WITHOUT the plan's annexes, every bổ sung round with them, so the saved lần trước has no
@@ -205,12 +205,12 @@ internal static class HtkkDeclarationCasePlans {
  internal static readonly string[] KhbsAnnexAddedCaseIds=new string[]{"01GTGT-TT89-khbs-nq204-add-annex-M10-2026","01GTGT-khbs-add-annex10-M10-2026"};
  // The plan of a round (round -1: not a KHBS run): the case plan itself, except round 0 of a case above, whose copy has no annex
  // (period dialog and sheet count of that round only; every other field is the case plan's).
- // A kê khai bổ sung that REMOVES its phụ lục (htkk_web gate GTGT01_TT89_KHBS_NQ204_REMOVE_RELEASED): round 0 (the lần đầu) opens and
- // imports WITH the plan's annexes, every bổ sung round without them, so the bổ sung has no sheet 9 while the saved lần trước has its data
- // file (frmWinToKhai.CollectionStatic01_1_KHBS, branch IL_0dc1): what this case observes.
- internal static readonly string[] KhbsAnnexRemovedCaseIds=new string[]{"01GTGT-TT89-khbs-nq204-remove-M10-2026"};
+ // D1 W2 cases with phụ lục 01-2/GTGT in an imported file: the round(s) whose file carries it get the 01-2 CQT cấp Cục restoration
+ // (HtkkDeclarationKhbs.cs DeclarationAnnex12RestoreRound), and the plant 1 percentages that file holds.
+ internal static readonly string[] KhbsAnnex12RestoreCaseIds=new string[]{"01GTGT-khbs-annex12-remove-M10-2026","01GTGT-khbs-annex12-only-M10-2026"};
+ internal static bool KhbsAnnex12RestoreRound(string caseId,int round){return round==0&&Array.IndexOf(KhbsAnnex12RestoreCaseIds,caseId)>=0||round==1&&caseId=="01GTGT-khbs-annex12-only-M10-2026";}
+ internal static decimal[] KhbsAnnex12FirstPlantPercentages(string caseId,int round){return round==1&&caseId=="01GTGT-khbs-annex12-only-M10-2026"?new decimal[]{40m,60m}:new decimal[]{33.33m,66.67m};}
  internal static HtkkDeclarationCasePlan RoundPlan(HtkkDeclarationCasePlan p,int round){
-  if(p!=null&&round>=1&&Array.IndexOf(KhbsAnnexRemovedCaseIds,p.CaseId)>=0)return WithoutAnnexes(p);
   if(p==null||round!=0||Array.IndexOf(KhbsAnnexAddedCaseIds,p.CaseId)<0)return p;
   return WithoutAnnexes(p);
  }
@@ -375,10 +375,8 @@ internal static class HtkkDeclarationCasePlans {
   // round, round 0 of the add case excepted: RoundPlan): web B 363 + 4 leaves, the add case 345 + 4.
   bool nq204=caseId.StartsWith("01GTGT-TT89-khbs-nq204-",StringComparison.Ordinal);
   if(nq204)leaves=caseId=="01GTGT-TT89-khbs-nq204-add-annex-M10-2026"?349:367;
-  // W2 observation cases: [21] changed 317 + 4 (the [21] row), PL 204 removed 371 + 4 (round 0 with it, the bổ sung rounds without:
-  // RoundPlan), only PL 204 changed 244 + 4 (no tờ khai group); [09]/[10] changed and Mục B 304 + 4 (the default).
+  // W2 observation cases: [21] changed 317 + 4 (the [21] row), only PL 204 changed 244 + 4 (no tờ khai group); [09]/[10] changed and Mục B 304 + 4 (the default).
   if(caseId=="01GTGT-TT89-khbs-ct21-on-to-sale-M10-2026")leaves=321;
-  else if(caseId=="01GTGT-TT89-khbs-nq204-remove-M10-2026")leaves=375;
   else if(caseId=="01GTGT-TT89-khbs-nq204-only-M10-2026")leaves=248;
   // Quý 4/2026: the period of the lần đầu case 01GTGT-TT89-quarter-Q4-2026 (KieuKy 19, quarter 4).
   bool quarter=caseId.EndsWith("-Q4-2026",StringComparison.Ordinal);
@@ -525,7 +523,7 @@ internal static class HtkkDeclarationCasePlans {
    case "01GTGT-khbs-annex10-increase-M10-2026":case "01GTGT-khbs-annex10-Q3-2026":case "01GTGT-khbs-add-annex10-M10-2026":case "01CNKD-annex13-khbs-Q3-2026":
    case "01CNKD-khbs-increase-M10-2026":case "01CNKD-PL03-khbs-Q3-2026":
    case "04GTGT-TT89-khbs-increase-M10-2026":case "04GTGT-TT89-khbs-decrease-M10-2026":case "04GTGT-TT89-khbs-lan2-increase-M10-2026":case "04GTGT-TT89-khbs-increase-Q4-2026":case "04GTGT-TT89-khbs-annex-M10-2026":case "04GTGT-TT80-khbs-increase-M09-2026":case "04GTGT-TT80-khbs-decrease-Q3-2026":
-   case "01GTGT-TT89-khbs-ct21-on-to-sale-M10-2026":case "01GTGT-TT89-khbs-nq204-remove-M10-2026":case "01GTGT-TT89-khbs-nq204-only-M10-2026":case "01GTGT-TT89-khbs-other-province-change-M10-2026":case "01GTGT-TT89-khbs-refund-recovery-M10-2026":
+   case "01GTGT-TT89-khbs-ct21-on-to-sale-M10-2026":case "01GTGT-TT89-khbs-nq204-only-M10-2026":case "01GTGT-TT89-khbs-other-province-change-M10-2026":case "01GTGT-TT89-khbs-refund-recovery-M10-2026":
    case "01GTGT-khbs-ct21-on-to-sale-M10-2026":case "01GTGT-khbs-annex12-remove-M10-2026":case "01GTGT-khbs-annex12-only-M10-2026":
    case "01GTGT-TT89-khbs-increase-Q4-2026":case "01GTGT-TT89-khbs-lan2-increase-Q4-2026":case "01GTGT-TT89-khbs-other-province-M10-2026":return KhbsPlan(caseId);
    // N8 03/TNDN TT80: KieuKy 11 = SetLayoutToKhaiNamTuNgayDenNgay (year + from/to date).

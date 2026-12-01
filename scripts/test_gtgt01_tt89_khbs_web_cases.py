@@ -37,9 +37,10 @@ NEW = (QUARTER, QUARTER_LAN2, OTHER_PROVINCE)
 NQ204_INCREASE, NQ204_QUARTER, NQ204_ADD = '01GTGT-TT89-khbs-nq204-increase-M10-2026', '01GTGT-TT89-khbs-nq204-Q4-2026', '01GTGT-TT89-khbs-nq204-add-annex-M10-2026'
 NQ204 = (NQ204_INCREASE, NQ204_QUARTER, NQ204_ADD)
 # W2 observation cases (htkk_web gates GTGT01_TT89_KHBS_CT21/NQ204_REMOVE/NQ204_ONLY/OTHER_PROVINCE_CHANGE/REFUND_RECOVERY_RELEASED, off).
-W2_CT21, W2_REMOVE, W2_ONLY = '01GTGT-TT89-khbs-ct21-on-to-sale-M10-2026', '01GTGT-TT89-khbs-nq204-remove-M10-2026', '01GTGT-TT89-khbs-nq204-only-M10-2026'
+W2_CT21, W2_ONLY = '01GTGT-TT89-khbs-ct21-on-to-sale-M10-2026', '01GTGT-TT89-khbs-nq204-only-M10-2026'
 W2_PLACE, W2_RECOVERY = '01GTGT-TT89-khbs-other-province-change-M10-2026', '01GTGT-TT89-khbs-refund-recovery-M10-2026'
-W2 = (W2_CT21, W2_REMOVE, W2_ONLY, W2_PLACE, W2_RECOVERY)
+# The PL 204 removal case was retired (run 46636834509: HTKK locks the previous version's phụ lục in a bổ sung).
+W2 = (W2_CT21, W2_ONLY, W2_PLACE, W2_RECOVERY)
 ALL = CASES + NEW + NQ204 + W2
 Q4 = ('Q', '4/2026', '01/10/2026', '31/12/2026')
 
@@ -255,12 +256,12 @@ class Gtgt01Tt89KhbsDriverWiring(unittest.TestCase):
             self.assertIs(row['releaseGate'], False)
             self.assertEqual((registry.htkk_version(case_id), registry.driver(case_id)), ('5.8.4', 'declaration-amendment-khbs-inspect'))
             self.assertIn('"%s"' % case_id, plans)
-        self.assertEqual([m.tax_leaf_count(c) for c in W2], [317, 371, 244, 304, 304])
-        self.assertEqual([registry.CASES[c]['adapterId'] for c in W2], ['01-gtgt-tt89-3.0.9-khbs', '01-gtgt-tt89-3.0.9-khbs-nq204-remove', '01-gtgt-tt89-3.0.9-khbs-nq204', '01-gtgt-tt89-3.0.9-khbs', '01-gtgt-tt89-3.0.9-khbs'])
-        # [21] first, with the checkbox texts on the web side; the removal stages PL 204 on the lần đầu only; the annex-only case has no main row.
+        self.assertEqual([m.tax_leaf_count(c) for c in W2], [317, 244, 304, 304])
+        self.assertEqual([registry.CASES[c]['adapterId'] for c in W2], ['01-gtgt-tt89-3.0.9-khbs', '01-gtgt-tt89-3.0.9-khbs-nq204', '01-gtgt-tt89-3.0.9-khbs', '01-gtgt-tt89-3.0.9-khbs'])
+        # [21] first, with the checkbox texts on the web side; the PL 204 removal is retired; the annex-only case has no main row.
         self.assertEqual(m.CASES[W2_CT21]['expected']['rows'][0], '[21]')
-        self.assertEqual((m.CASES[W2_REMOVE]['annexParts'], m.CASES[W2_REMOVE]['originalAnnexParts'], m.CASES[W2_REMOVE]['original']), ((), ('PL_NQ142_GTGT',), m.CASES[NQ204_INCREASE]['original']))
-        self.assertIn('KhbsAnnexRemovedCaseIds=new string[]{"%s"}' % W2_REMOVE, plans)
+        self.assertNotIn('nq204-remove', plans)
+        self.assertNotIn('01GTGT-TT89-khbs-nq204-remove-M10-2026', registry.CASES)
         self.assertEqual((m.CASES[W2_ONLY]['expected']['rows'], m.CASES[W2_ONLY]['expected']['annexRows']), ([], ['(3)', '(4)', '[09]']))
         # [09]/[10] changed: the geography of the other-province case in every round.
         self.assertEqual({k: registry.CASES[W2_PLACE][k] for k in ('taxpayerProfile', 'periodLocation')}, {k: registry.CASES[OTHER_PROVINCE][k] for k in ('taxpayerProfile', 'periodLocation')})
