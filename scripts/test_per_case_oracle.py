@@ -71,6 +71,8 @@ class Registry(unittest.TestCase):
                  '01NTNN-NCCNN-khbs-occurrence-D15-10-2026', '03NTNN-khbs-add-row-M09-2026', '01TCKT-310-khbs-add-row-hop-tac-kd-Q4-2026', '01TCKT-310-khbs-remove-row-hop-tac-kd-Q4-2026',
                  '01TCKT-310-khbs-table-only-hop-tac-kd-Q4-2026', '01TCKT-310-khbs-occurrence-D15-10-2026', '05KK-PBT-khbs-add-row-Q3-2026', '05KK-PBT-khbs-add-annex-Q3-2026',
                  '05KK-TT89-PBT-khbs-Q4-2026', '05KK-PBT-khbs-only-Q3-2026',
+                 # The cases for the I9 / J1 parts of the last two NTNN flags (HTKK 5.8.2).
+                 '01NTNN-khbs-occurrence-D20-09-2026', '03NTNN-khbs-rekey-rate-M09-2026', '03NTNN-khbs-rekey-contract-M09-2026', '03NTNN-khbs-occurrence-D20-10-2026',
                  '01GTGT-khbs-negative-zero-to-purchase-M10-2026',
                  # Kê khai bổ sung with the NQ 204/2025/QH15 annex on HTKK 5.8.2: D1 with 01-10/GTGT, U5 with the phụ lục giảm thuế GTGT.
                  '01GTGT-khbs-annex10-increase-M10-2026', '01GTGT-khbs-annex10-Q3-2026', '01GTGT-khbs-add-annex10-M10-2026', '01CNKD-annex13-khbs-Q3-2026', '01CNKD-khbs-increase-M10-2026', '01CNKD-PL03-khbs-Q3-2026',

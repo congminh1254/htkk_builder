@@ -1344,3 +1344,20 @@ child-count difference shifts every later ordinal. Read that way, both runs agre
 
 htkk_web now writes every current Z8 05-1/PBT row against 0 and no Muc_I.2 row (ct11 0); the pin, leafTarget 354 (the C# plan 358)
 and the expected rows follow. KHBS_05KK_TT89_PBT_RELEASED stays off until a rerun matches.
+
+### W4: cases for the last two NTNN flags (htkk_web KHBS_NTNN_REKEY_RELEASED, KHBS_NTNN_OCCURRENCE_RELEASED, both off)
+
+Release 46743322713 (collector 46749059279) matched the Y8 add-row, rekey-contract and occurrence cases and the J1 add-row case, so
+htkk_web released KHBS_NTNN_ROWS_RELEASED. The two other NTNN flags also open shapes on I9 and J1 that no case covers yet; four
+non-gating cases (HTKK 5.8.2, pins of htkk_web 0cc78318, every flag off there, producer unreleasedScope) cover them:
+
+| Case | Menu, kỳ | Change | Expected |
+|---|---|---|---|
+| `03NTNN-khbs-rekey-rate-M09-2026` | J1, 09/2026 | row B rate (9) 2% → 3% (an item of J1, not in its key); round 1 types BU35 3 | (9) "2,00" → "3,00", ct06 "1"; (11) +3.000.000; 24 days, ct3b 21.600 |
+| `03NTNN-khbs-rekey-contract-M09-2026` | J1, 09/2026 | row B contract HD-GL-032 → HD-GL-034 (in the key) | (8), (9), (11) under the new key against 0 and under the old key to 0; ct10 0 |
+| `03NTNN-khbs-occurrence-D20-10-2026` | J1, D 20/10/2026 | row A (8) 800tr → 900tr; (7) BE is the day in every key | hạn 30/10/2026, 14 days, ct3b 21.000 |
+| `01NTNN-khbs-occurrence-D20-09-2026` | I9, D 20/09/2026 | revenue 100tr → 110tr; (6) AE is the day | hạn 30/09/2026, 44 days, ct3b 13.200 |
+
+The days are those of the matched lần đầu cases 03NTNN-occurrence-D20-10-2026 and 01NTNN-occurrence-D20-09-2026 (HTKK 5.8.2 refuses
+an I9 day period after 30/09/2026). The J1 rounds are imported then their rates typed again (KhbsImportTick); the I9 rounds are
+imported. Adapters `01-ntnn-tt80-2.5.1-khbs` and `03-ntnn-tt80-3.0.8-khbs` also take those days.
