@@ -1271,3 +1271,33 @@ Input contracts: `htkk_gtgt01_tt89_khbs_web_cases.py` (Z5) and `htkk_gtgt01_khbs
   "Nhập XML" + "Tổng hợp KHBS" route does not carry Mục B. The case cannot observe typed Mục B this way; it stays registered as the
   record of that (htkk_web keeps GTGT01_TT89_KHBS_REFUND_RECOVERY_RELEASED off). Observing typed Mục B needs a round that types the
   row in the 01-KHBS grid after the summary.
+
+## W4: list-row amendments (01/NTNN, 03/NTNN, 01/TCKT, 05/KK-TNCN with 05-1/PBT)
+
+Fourteen non-gating observation cases on HTKK 5.8.2, driver `declaration-amendment-khbs-inspect`. The htkk_web producers make
+them with `unreleasedScope` while every W4 flag is false there (KHBS_NTNN_ROWS/REKEY/OCCURRENCE_RELEASED,
+KHBS_01TCKT_ROWS/OCCURRENCE/TABLE_ONLY_RELEASED, KHBS_05KK_PBT_ROWS/ADD/TT89_PBT/ONLY_RELEASED). The static reading of HTKK 5.8.2
+and 5.8.5 (CollectionDynamic01_1_KHBS, FormatValueLanTruoc, FormatValueDieuChinh, GetHanNopToKhai): rows are keyed by their TCTPath
+columns joined with " - ", and an all-empty key is skipped. Pass 1 compares each current row with the first previous row that has
+the same key; with no such row the previous value is "" (text, date) or "0" (Controltype 16). Pass 2 takes the previous rows whose key
+is gone. A pair is written unless both values are empty, they are equal ignoring case, or they are equal numbers. Kỳ D is due on the
+day + 10, then DMNgayLe D and the weekend shift. An empty tờ khai group is dropped (RemoveTableF7IfNull).
+
+| Case | Input | What it observes |
+|---|---|---|
+| `01NTNN-NCCNN-khbs-add-row-M10-2026` | Y8 typed; round 1 inserts row 61 with F5 | items of a new row against ""/0 |
+| `01NTNN-khbs-remove-row-M09-2026` | I9 imported | pass 2 against 0 |
+| `01NTNN-NCCNN-khbs-rekey-contract-M10-2026` | Y8 typed | contract number in the key: both keys written |
+| `01NTNN-khbs-rekey-date-M09-2026` | I9 imported | payment date in the key |
+| `01NTNN-NCCNN-khbs-occurrence-D15-10-2026` | Y8 typed, KieuKy 18 day | due 26/10/2026, 18 days |
+| `03NTNN-khbs-add-row-M09-2026` | J1 imported, rates typed (BU34–36 in round 1) | (9) of a new row |
+| `01TCKT-310-khbs-add-row-hop-tac-kd-Q4-2026`, `-remove-row-` | Y7 01/BK-KTHTKD | text items [04]–[06] against "" |
+| `01TCKT-310-khbs-table-only-hop-tac-kd-Q4-2026` | Y7 | only the 025201 group |
+| `01TCKT-310-khbs-occurrence-D15-10-2026` | Y7 02/BK-KTBĐS, KieuKy 21 day | due 26/10/2026 |
+| `05KK-PBT-khbs-add-row-Q3-2026` | L7; round 0 has the head office alone (two combos) | a new 05-1/PBT row and its Muc_I.2 group |
+| `05KK-PBT-khbs-add-annex-Q3-2026` | L7; round 0 without 05-1/PBT (RoundPlan) | the table added on the bổ sung |
+| `05KK-TT89-PBT-khbs-Q4-2026` | Z8 with 05-1/PBT (new adapter) | empty xã key part; no Muc_I.2 row predicted |
+| `05KK-PBT-khbs-only-Q3-2026` | L7 | only the 000101 group; Muc_I.2 ±1.000.000 |
+
+KhbsImportTick now takes the round, because the W4 files differ in rows from one round to the next. Removing a phụ lục declared in
+the previous version is not a case: HTKK ticks and locks those phụ lục (BindDataToPhuLucSpread).

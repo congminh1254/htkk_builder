@@ -8,7 +8,7 @@ SOURCE=collector.SOURCE;BUILDER=collector.BUILDER
 # Seconds between cohort polls (each poll: the main ref and the combined-status pages). A native job takes
 # five minutes or more, so a 60 s poll adds at most a minute to the gate for a quarter of the requests.
 POLL=60
-DEADLINE=1200 # Seconds the cohort may take before the release is rejected (NATIVE_TIMEOUT).
+DEADLINE=2400 # Seconds the cohort may take before the release is rejected (NATIVE_TIMEOUT). 20 minutes stopped being enough at 222 cases (release 46680941792: one gating retry was still running); the release job allows 90 minutes.
 def check(v):
  if not v:raise ValueError('NATIVE_BATCH')
 

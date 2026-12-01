@@ -26,6 +26,9 @@ sm = support.pin(load('htkk_ntnn_khbs_web_cases_tckt01_pinned', 'htkk_ntnn_khbs_
 registry = load('htkk_native_cases_tckt01', 'htkk_native_cases.py')
 INCREASE, LAN2, DECREASE, BDS = '01TCKT-310-khbs-hop-tac-kd-Q4-2026', '01TCKT-310-khbs-lan2-hop-tac-kd-Q4-2026', '01TCKT-310-khbs-decrease-hop-tac-kd-Q4-2026', '01TCKT-310-khbs-bds-M10-2026'
 CASES = (INCREASE, LAN2, DECREASE, BDS)
+# W4 observation cases (htkk_web KHBS_01TCKT_ROWS/OCCURRENCE/TABLE_ONLY_RELEASED off).
+ADD, REMOVE, TABLE_ONLY, OCCURRENCE = '01TCKT-310-khbs-add-row-hop-tac-kd-Q4-2026', '01TCKT-310-khbs-remove-row-hop-tac-kd-Q4-2026', '01TCKT-310-khbs-table-only-hop-tac-kd-Q4-2026', '01TCKT-310-khbs-occurrence-D15-10-2026'
+W4_CASES = (ADD, REMOVE, TABLE_ONLY, OCCURRENCE)
 HTKD, BDS_ANNEX = 'PLuc_HKD_CNKD', 'PLuc_CANHAN_TTS'
 NGAY_KY = 'HSoThueDTu/HSoKhaiThue/TTinChung/TTinTKhaiThue/TKhaiThue/ngayKy'
 
@@ -41,8 +44,9 @@ def manifest(case_id, module):
 
 class Tckt01KhbsWebCases(unittest.TestCase):
     def test_four_cases_merged_with_their_own_producer_menu_and_period(self):
-        self.assertEqual(m.TCKT01_CASES, CASES)
-        self.assertEqual(set(tckt01.CASES), set(CASES))
+        self.assertEqual(m.TCKT01_CASES, CASES + W4_CASES)
+        self.assertEqual(set(tckt01.CASES), set(CASES + W4_CASES))
+        self.assertEqual(m.period_of(m.case(OCCURRENCE)), ('D', '15/10/2026', '15/10/2026', '15/10/2026'))
         self.assertFalse((set(m.NTNN_CASES) | set(m.KK05_CASES) | set(m.CNKD_CASES) | set(m.QTT02_CASES) | set(m.QTT05_CASES) | set(m.TNDN03_CASES)) & set(CASES))
         self.assertEqual(m.MENUS['Y7'], ('2007', '3.1.0'))
         self.assertEqual(m.PERIODS['Y7'], ('Q', '4/2026', '01/10/2026', '31/12/2026'))
@@ -134,9 +138,11 @@ class Tckt01KhbsDriverWiring(unittest.TestCase):
         body = plans[plans.index('private static HtkkDeclarationCasePlan Tckt01KhbsPlan('):]
         body = body[:body.index('\n }\n')]
         self.assertIn('"Validate/KHBS_01_TCKT_TT89_310.xsd","4631d4c3d8b1a042158b53c36516a78be9f87db2c4e2f65c7a385675e5ef5020"', body)
-        self.assertIn('int leaves=bds?%d:caseId=="%s"?%d:%d;' % (m.tax_leaf_count(BDS) + 4, DECREASE, m.tax_leaf_count(DECREASE) + 4, m.tax_leaf_count(INCREASE) + 4), body)
+        self.assertIn('int leaves=caseId=="%s"?%d:caseId=="%s"?%d:' % (BDS, m.tax_leaf_count(BDS) + 4, DECREASE, m.tax_leaf_count(DECREASE) + 4), body)
+        self.assertIn('caseId=="%s"?%d:caseId=="%s"?%d:caseId=="%s"?%d:%d;' % (ADD, m.tax_leaf_count(ADD) + 4, REMOVE, m.tax_leaf_count(REMOVE) + 4, TABLE_ONLY, m.tax_leaf_count(TABLE_ONLY) + 4, m.tax_leaf_count(INCREASE) + 4), body)
+        self.assertEqual(m.tax_leaf_count(OCCURRENCE), m.tax_leaf_count(INCREASE))
         self.assertEqual(m.tax_leaf_count(INCREASE), m.tax_leaf_count(LAN2))
-        self.assertIn('new HtkkDeclarationCasePlan(caseId,"Y7","3.1.0","2007","Tckt01TT89Nckt310",new string[]{"101","101_37","Y7"},bds?"month":"quarter","21","2026",bds?"10":"4","01/10/2026",bds?"31/10/2026":"31/12/2026",false,', body)
+        self.assertIn('new HtkkDeclarationCasePlan(caseId,"Y7","3.1.0","2007","Tckt01TT89Nckt310",new string[]{"101","101_37","Y7"},occurrence?"day":bds?"month":"quarter","21","2026",occurrence?"":bds?"10":"4",occurrence?"15/10/2026":"01/10/2026",occurrence?"15/10/2026":bds?"31/10/2026":"31/12/2026",false,', body)
         for name in ('01TCKT-310-hop-tac-kd-two-individuals-Q4-2026', '01TCKT-310-bds-three-lessors-M10-2026'):
             first = plans[plans.index('case "%s":' % name):]
             first = first[:first.index(';\n')]
