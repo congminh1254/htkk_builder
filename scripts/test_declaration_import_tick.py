@@ -596,6 +596,13 @@ class TtsPartialPeriods(unittest.TestCase):
         self.assertEqual((rows[0]['ct22'], main['ct24'], main['ct25']), ('10328447', '119612914', '5980646'))
         rows, main = cases.tts_expected('01TTS-organization-partial-month-M10-2026')
         self.assertEqual((rows[0]['ct21'], rows[0]['ct22'], main['ct24'], main['ct25']), ('131612903', '65806452', '42580645', '2129032'))
+        # The recomputed sheet (runs 46509683486, 46509686326): contract months on the contract rows, 01-2 AP ticked.
+        rows, _ = cases.tts_expected('01TTS-partial-months-Y2025')
+        self.assertEqual([(r['ct20'], r['ct23']) for r in rows], [('11', '0'), ('0', '1'), ('0', '1'), ('0', '1'), ('0', '1'), ('0', '1'), ('2', '0'), ('0', '1')])
+        rows, _ = cases.tts_expected('01TTS-organization-partial-month-M10-2026')
+        self.assertEqual([(r['ct20'], r['ct23']) for r in rows], [('2', '1'), ('0', '1'), ('0', '1'), ('0', '1')])
+        rows, _ = cases.tts_expected('01TTS-organization-monthly-M10-2026')
+        self.assertEqual((rows[0]['ct20'], rows[0]['ct23']), ('0', '0'))
 
 
 class TextCellCheck(unittest.TestCase):
