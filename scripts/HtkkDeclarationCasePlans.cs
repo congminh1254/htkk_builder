@@ -206,6 +206,11 @@ internal static class HtkkDeclarationCasePlans {
  // A kê khai bổ sung that REMOVES its phụ lục (htkk_web gate GTGT01_TT89_KHBS_NQ204_REMOVE_RELEASED): round 0 (the lần đầu) opens and
  // imports WITH the plan's annexes, every bổ sung round without them, so the bổ sung has no sheet 9 while the saved lần trước has its data
  // file (frmWinToKhai.CollectionStatic01_1_KHBS, branch IL_0dc1): what this case observes.
+ // D1 W2 cases with phụ lục 01-2/GTGT in an imported file: the round(s) whose file carries it get the 01-2 CQT cấp Cục restoration
+ // (HtkkDeclarationKhbs.cs DeclarationAnnex12RestoreRound), and the plant 1 percentages that file holds.
+ internal static readonly string[] KhbsAnnex12RestoreCaseIds=new string[]{"01GTGT-khbs-annex12-remove-M10-2026","01GTGT-khbs-annex12-only-M10-2026"};
+ internal static bool KhbsAnnex12RestoreRound(string caseId,int round){return round==0&&Array.IndexOf(KhbsAnnex12RestoreCaseIds,caseId)>=0||round==1&&caseId=="01GTGT-khbs-annex12-only-M10-2026";}
+ internal static decimal[] KhbsAnnex12FirstPlantPercentages(string caseId,int round){return round==1&&caseId=="01GTGT-khbs-annex12-only-M10-2026"?new decimal[]{40m,60m}:new decimal[]{33.33m,66.67m};}
  internal static readonly string[] KhbsAnnexRemovedCaseIds=new string[]{"01GTGT-TT89-khbs-nq204-remove-M10-2026"};
  internal static HtkkDeclarationCasePlan RoundPlan(HtkkDeclarationCasePlan p,int round){
   if(p!=null&&round>=1&&Array.IndexOf(KhbsAnnexRemovedCaseIds,p.CaseId)>=0)return WithoutAnnexes(p);

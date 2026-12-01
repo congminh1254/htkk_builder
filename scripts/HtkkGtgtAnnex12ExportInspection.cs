@@ -147,18 +147,18 @@ public sealed partial class HtkkGuiReferenceAutomation {
  // Read-only observation after the ORIGINAL import control loaded the web annex.
  // Values/locks are read from original cells and table metadata; nothing is written.
  private bool InspectOriginalImportedAnnex12(Control grid){
-  if(!Annex12WebCase()&&!KhbsAnnexCase())throw new InvalidOperationException();
+  if(!Annex12WebCase()&&!KhbsAnnexCase()&&!DeclarationAnnex12Case())throw new InvalidOperationException();
   SetStage(HtkkAutomationStage.GtgtAnnex12WebImportChecking);annex12WebImportSheetMatched=false;annex12WebImportGroupCount=0;annex12WebImportRowCount=0;if(!annex12WebHeadAuthorityRestored)annex12WebImportDisplayEmptyMask=0;
   object sheets=Get(grid,"Sheets");int count=Convert.ToInt32(Get(sheets,"Count"));if(count!=11)return false;
   PropertyInfo item=sheets.GetType().GetProperty("Item",new Type[]{typeof(int)});if(item==null)return false;object annex=null;
   for(int index=0;index<count;index++){object candidate=item.GetValue(sheets,new object[]{index});string name=Convert.ToString(Get(candidate,"SheetName"),CultureInfo.InvariantCulture);if(name=="01_2"||name=="01-2/GTGT"){if(annex!=null)return false;annex=candidate;}}
   if(annex==null||Convert.ToInt32(Get(annex,"ColumnCount"))!=45)return false;
   // The KHBS annex cases import exactly the two-plant web annex (case 5's B2: plant 1 at 40/60; cases 6-9's B2: their variant).
-  bool two=Annex12WebTwoPlantsCase()||KhbsAnnexCase();
+  bool two=Annex12WebTwoPlantsCase()||KhbsAnnexCase()||DeclarationAnnex12Case();
   string[] names=two?new string[]{"NHA MAY GIA LAP - KHONG NOP","NHA MAY GIA LAP 2 - KHONG NOP"}:new string[]{"NHA MAY GIA LAP - KHONG NOP"};
   string[] codes=two?new string[]{"9999999997-001","99997"}:new string[]{"9999999997-001"};
   decimal[] parents=two?new decimal[]{7m,3m}:new decimal[]{0m};
-  decimal[][] percentages=two?new decimal[][]{KhbsAnnexCase()?KhbsAnnexFirstPlantPercentages():new decimal[]{33.33m,66.67m},new decimal[]{50m,25m,25m}}:new decimal[][]{new decimal[]{50m,50m}};
+  decimal[][] percentages=two?new decimal[][]{KhbsAnnexCase()?KhbsAnnexFirstPlantPercentages():DeclarationAnnex12Case()?HtkkDeclarationCasePlans.KhbsAnnex12FirstPlantPercentages(webCaseId,declarationKhbsRound):new decimal[]{33.33m,66.67m},new decimal[]{50m,25m,25m}}:new decimal[][]{new decimal[]{50m,50m}};
   string[][] types=two?new string[][]{new string[]{"01","02"},new string[]{"01","02","02"}}:new string[][]{new string[]{"01","02"}};
   string[][] wards=null;
   if(KhbsAnnexLan2Case()&&khbsRound==2&&KhbsAnnexWideCaseId(webCaseId)||webCaseId==KhbsAnnex12Lan1AddPlantCaseId&&!khbsC0Import)KhbsAnnexWideRound2(out names,out codes,out parents,out percentages,out types,out wards);
@@ -254,7 +254,7 @@ public sealed partial class HtkkGuiReferenceAutomation {
  // combo editor, as a user must, then the same local CQT if the original change handler
  // cleared it. Codes are re-read, never written; the XML comparison stays exact.
  private void RestoreImportedAnnex12HeadAuthorities(){
-  if((!Annex12WebCase()&&!KhbsAnnexCase())||annex12WebHeadAuthorityRestored||!roundtripImportSucceeded||!annex12WebImportSheetMatched)throw new InvalidOperationException();
+  if((!Annex12WebCase()&&!KhbsAnnexCase()&&!DeclarationAnnex12Case())||annex12WebHeadAuthorityRestored||!roundtripImportSucceeded||!annex12WebImportSheetMatched)throw new InvalidOperationException();
   List<Control> grids=new List<Control>();int visited=0;GatherSpreads(roundtripOwner,grids,ref visited);if(grids.Count!=1)throw new InvalidOperationException();Control grid=grids[0];
   object sheets=Get(grid,"Sheets");if(Convert.ToInt32(Get(sheets,"Count"))!=11)throw new InvalidOperationException();PropertyInfo item=sheets.GetType().GetProperty("Item",new Type[]{typeof(int)});if(item==null)throw new InvalidOperationException();
   object annex=null;int found=-1;

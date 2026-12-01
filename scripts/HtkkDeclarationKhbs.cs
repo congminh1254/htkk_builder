@@ -110,8 +110,14 @@ public sealed partial class HtkkGuiReferenceAutomation {
   DeclarationKhbsStop(HtkkAutomationStage.DeclarationKhbsTimeout);return true;
  }
  // The round's input (import or entry) and the sheet checks passed.
+ // D1 W2 cases whose imported file carries phụ lục 01-2/GTGT (round 0 of both, round 1 of the annex-only case): HTKK's import leaves the
+ // CQT cấp Cục combos of 01-2 empty (no XML leaf), so cmdSave answered 0015 "Thông tin kê khai sai, có muốn ghi lại không?" (release
+ // 46631906629, runs 46636852843 / 46636856010). The restoration of the D1 annex cases (RestoreImportedAnnex12HeadAuthorities) is run first.
+ private bool DeclarationAnnex12RestoreRound(){return DeclarationKhbsMode()&&webInputVerified&&HtkkDeclarationCasePlans.KhbsAnnex12RestoreRound(webCaseId,declarationKhbsRound);}
+ private bool DeclarationAnnex12Case(){return DeclarationKhbsMode()&&webInputVerified&&Array.IndexOf(HtkkDeclarationCasePlans.KhbsAnnex12RestoreCaseIds,webCaseId)>=0;}
  private void DeclarationKhbsInputDone(){
   declarationKhbsStepMask|=declarationKhbsRound==0?1:16;declarationKhbsClock=null;ObserveDeclarationKhbsAnnexState();
+  if(DeclarationAnnex12RestoreRound()&&!annex12WebHeadAuthorityRestored){declarationPhase="khbs-annex12-restore";Record();return;}
   if(declarationKhbsRound>0&&!HtkkDeclarationCasePlans.KhbsSummary(webCaseId)){
    // No original summary for this form: observe the button only, then go on as after an acknowledged summary.
    Control[] summary=roundtripOwner.Controls.Find("btnTongHopKHBS",true);
@@ -135,6 +141,13 @@ public sealed partial class HtkkGuiReferenceAutomation {
  private void ContinueDeclarationKhbs(){
   if(!DeclarationKhbsMode())throw new InvalidOperationException();
   string text;Form message;
+  if(declarationPhase=="khbs-annex12-restore"){
+   if(!OriginalRoundtripOwnerReady())return;
+   List<Control> grids=new List<Control>();int visited=0;GatherSpreads(roundtripOwner,grids,ref visited);if(grids.Count!=1)throw new InvalidOperationException();
+   if(!InspectOriginalImportedAnnex12(grids[0])){DeclarationKhbsTimedOut(10);return;}
+   declarationKhbsClock=null;RestoreImportedAnnex12HeadAuthorities();if(!annex12WebHeadAuthorityRestored)throw new InvalidOperationException();
+   DeclarationKhbsInputDone();return;
+  }
   if(declarationPhase=="khbs-save-ready"){if(!OriginalRoundtripOwnerReady())return;DeclarationKhbsClick("cmdSave","Ghi","khbs-save-result",HtkkAutomationStage.DeclarationKhbsSaving);return;}
   if(declarationPhase=="khbs-save-result"){
    message=KhbsMessage(out text);if(message==null){DeclarationKhbsTimedOut(60);return;}
@@ -234,6 +247,8 @@ public sealed partial class HtkkGuiReferenceAutomation {
   declarationKhbsStepMask|=declarationKhbsRound==0?4:128;exportWatcher.Stop();declarationKhbsRound++;declarationKhbsPromptAnswered=false;declarationKhbsClock=null;
   if(declarationKhbsRound==declarationKhbsTarget)declarationKhbsStepMask|=512;else declarationKhbsStepMask|=8;
   roundtripImportCommandInvoked=false;roundtripImportDialogMatched=false;roundtripImportKeyboardCommitted=false;roundtripImportDialogSubmitted=false;roundtripImportPathMatched=false;roundtripImportSucceeded=false;
+  // The 01-2 restoration of a D1 W2 case runs again on the next round's import (DeclarationAnnex12RestoreRound).
+  annex12WebImportSheetMatched=false;annex12WebHeadAuthorityRestored=false;annex12WebHeadAuthorityRepairCount=0;annex12WebHeadAuthorityFailureMask=0;
   declarationImportClickReturned=false;declarationImportSheetMatched=false;declarationSheetObserved=false;declarationPeriodObserved=false;declarationPeriodMatched=false;declarationAnnexMatched=false;declarationClock=null;
   // Each round's period dialog shows the Y7 notice 0699 again (HtkkDeclarationCasePlans.PeriodInfoMessageAccepted).
   declarationPeriodInfoClosed=false;
