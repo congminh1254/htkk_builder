@@ -14,7 +14,9 @@ loaders (htkk-oracle-baselines.json pbt-582-cuc-items / pbt-582-office-items, sa
   GeneralFunctions.loadCqtCapCucTheoDiaBanXa(xã): a blank item, the cấp cục of the xã's office (MaCQT[0..3] + "00"), 82500, 82700;
   GeneralFunctions.loadCqtCapChiCucTheoDiaBanXa(cấp cục, xã): 82500 / 82700 alone, otherwise the cấp cục and the xã's office.
 frmHTKKPeriod.btnDongY_Click refuses (0611) a CQT quản lý other than the profile's for TieuMucHachToan "00", so the period's
-taxOffice must equal the profile's. HtkkDeclarationCasePlans.cs Geography() compiles the same values (with the catalogue names
+taxOffice must equal the profile's; that check runs for D1 and Z5 only (MenuID "D1" / "Z5" before it). 01/TCKT (Y7) with 02/BK-KTBĐS
+instead takes the CQT quản lý of the property's xã (HTKK 5.8.5 cboXa_SelectedIndexChanged / axfpsPhuLuc_ButtonClicked) and refuses
+a cấp cục there (0688: maCQTQuanLy == maCQTCapCuc, other than 82500 / 82700), so a Y7 place may differ from the profile. HtkkDeclarationCasePlans.cs Geography() compiles the same values (with the catalogue names
 the original combos show); test_case_geography.py keeps the two equal.
 """
 
@@ -62,7 +64,11 @@ def geography(case):
     ward = location['ward']
     check(location['province'] in PROVINCES and ward in WARDS and WARDS[ward][0] == location['province'])
     check(location['taxOfficeHead'] in head_offices(ward) and location['taxOffice'] in managing_offices(location['taxOfficeHead'], ward))
-    check(location['taxOffice'] == profile['taxOffice'])  # 0611
+    menu = (case.get('unit') or {}).get('menuId') if type(case.get('unit')) is dict else None
+    if menu == 'Y7':
+        check(location['taxOffice'] in NATIONWIDE or location['taxOffice'] != location['taxOfficeHead'])  # 0688
+    else:
+        check(location['taxOffice'] == profile['taxOffice'])  # 0611 (D1, Z5; every other placed case so far)
     return profile, location
 
 

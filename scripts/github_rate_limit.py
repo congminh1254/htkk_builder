@@ -66,3 +66,7 @@ def process_budget():
  global _PROCESS
  if _PROCESS is None:_PROCESS=Budget()
  return _PROCESS
+def reset_process_budget():
+ """Start a new bounded budget: a long-lived poller bounds its waits per poll rather than per process."""
+ global _PROCESS
+ _PROCESS=None

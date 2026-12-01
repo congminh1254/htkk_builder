@@ -68,7 +68,11 @@ class Registry(unittest.TestCase):
                  '01TCKT-310-khbs-hop-tac-kd-Q4-2026', '01TCKT-310-khbs-lan2-hop-tac-kd-Q4-2026', '01TCKT-310-khbs-decrease-hop-tac-kd-Q4-2026', '01TCKT-310-khbs-bds-M10-2026',
                  '01GTGT-khbs-negative-zero-to-purchase-M10-2026',
                  # Kê khai bổ sung with the NQ 204/2025/QH15 annex on HTKK 5.8.2: D1 with 01-10/GTGT, U5 with the phụ lục giảm thuế GTGT.
-                 '01GTGT-khbs-annex10-increase-M10-2026', '01GTGT-khbs-annex10-Q3-2026', '01GTGT-khbs-add-annex10-M10-2026', '01CNKD-annex13-khbs-Q3-2026'}
+                 '01GTGT-khbs-annex10-increase-M10-2026', '01GTGT-khbs-annex10-Q3-2026', '01GTGT-khbs-add-annex10-M10-2026', '01CNKD-annex13-khbs-Q3-2026', '01CNKD-khbs-increase-M10-2026', '01CNKD-PL03-khbs-Q3-2026',
+                 # 01/TTS contracts already declared and periods not in whole months (web W5 flags), HTKK 5.8.2.
+                 '01TTS-declared-changed-Y2025', '01TTS-organization-declared-M10-2026', '01TTS-partial-months-Y2025', '01TTS-organization-partial-month-M10-2026', '01TTS-mixed-declared-first-Y2025', '01TTS-organization-declared-Q4-2026', '01TTS-organization-partial-months-Q4-2026',
+                 # 01/TCKT nhóm 01 / 04 rates (web TCKT01_DECIMAL_RATE_RELEASED), HTKK 5.8.2.
+                 '01TCKT-310-rates-midpoint-Q4-2026', '01TCKT-310-rate-half-percent-Q4-2026'}
 
         # HTKK 5.8.3 observation cases: X9/Y1 with đến ngày 07/10/2026 and Y8 with one part II table (HTKK-5.8.3-IMPACT.md);
         # C9/D6 to 06/10/2026 (0719) and X9/Y1 with từ ngày before 01/07/2026 (no 0441 in 5.8.3).
@@ -79,7 +83,7 @@ class Registry(unittest.TestCase):
         # after the run day (checkTKChinh 5.8.5 drops E_33 / E_36), the main declaration typed and a phần I bổ sung.
         # Quyết toán năm 2026 on HTKK 5.8.5 (the release filers use for FY2026): 03/TNDN, BCTC TT133/TT200 and 05/QTT-TNCN năm 2026.
         # Expected refusals (period-refusal-observe) on HTKK 5.8.5: D1 after its EndDate 31/12/2026, C9 0719 and Y1 0718.
-        NEWER_585 = {'05QTT-dissolution-M06-2026', '03TNDN-profit20-Y2026', '03TNDN-rate15-Y2026', 'BCTC133-B01a-basic-Y2026', 'BCTC200-LT-basic-Y2026', '05QTT-two-employees-Y2026', '01GTGT-TT80-refused-M01-2027', '01GTGT-TT80-refused-Q1-2027', '02NTNN-TT80-refused-to-07-10-2026', '04NTNN-TT89-refused-to-06-10-2026', 'BCTC99-LT-basic-Y2026', 'BCTC99-LT-direct-Y2026', 'BCTC99-LT-capital-Y2026', '01NTNN-NCCNN-khbs-part2-585-M10-2026', '01NTNN-NCCNN-khbs-part2-tncn-585-M10-2026', '01NTNN-NCCNN-khbs-part1-future-contract-M10-2026', '01NTNN-NCCNN-entry-future-contract-M10-2026', '01GTGT-TT89-pl018-5pct-M10-2026', '01GTGT-TT89-pl018-xk-M10-2026', '01GTGT-TT89-pl018-gt-M10-2026', '01GTGT-TT89-pl012-M10-2026', '04GTGT-TT89-khbs-increase-M10-2026', '04GTGT-TT89-khbs-decrease-M10-2026', '04GTGT-TT89-khbs-lan2-increase-M10-2026', '04GTGT-TT89-khbs-increase-Q4-2026', '04GTGT-TT89-khbs-annex-M10-2026', '04GTGT-TT80-khbs-increase-M09-2026', '04GTGT-TT80-khbs-decrease-Q3-2026'}
+        NEWER_585 = {'05QTT-dissolution-M06-2026', '03TNDN-profit20-Y2026', '03TNDN-rate15-Y2026', 'BCTC133-B01a-basic-Y2026', 'BCTC200-LT-basic-Y2026', '05QTT-two-employees-Y2026', '01GTGT-TT80-refused-M01-2027', '01GTGT-TT80-refused-Q1-2027', '02NTNN-TT80-refused-to-07-10-2026', '04NTNN-TT89-refused-to-06-10-2026', 'BCTC99-LT-basic-Y2026', 'BCTC99-LT-direct-Y2026', 'BCTC99-LT-capital-Y2026', '01NTNN-NCCNN-khbs-part2-585-M10-2026', '01NTNN-NCCNN-khbs-part2-tncn-585-M10-2026', '01NTNN-NCCNN-khbs-part1-future-contract-M10-2026', '01NTNN-NCCNN-entry-future-contract-M10-2026', '01GTGT-TT89-pl018-5pct-M10-2026', '01GTGT-TT89-pl018-xk-M10-2026', '01GTGT-TT89-pl018-gt-M10-2026', '01GTGT-TT89-pl012-M10-2026', '01TCKT-310-bds-other-province-M10-2026', '04GTGT-TT89-khbs-increase-M10-2026', '04GTGT-TT89-khbs-decrease-M10-2026', '04GTGT-TT89-khbs-lan2-increase-M10-2026', '04GTGT-TT89-khbs-increase-Q4-2026', '04GTGT-TT89-khbs-annex-M10-2026', '04GTGT-TT80-khbs-increase-M09-2026', '04GTGT-TT80-khbs-decrease-Q3-2026'}
         self.assertEqual(registry.oracle.DEFAULT, '5.8.1')
         self.assertEqual({c['caseId'] for c in RAW['cases'] if 'htkkVersion' in c}, NEWER | NEWER_583 | NEWER_584 | NEWER_585)
         self.assertEqual({c for c in registry.CASES if registry.htkk_version(c) != '5.8.1'}, NEWER | NEWER_583 | NEWER_584 | NEWER_585)

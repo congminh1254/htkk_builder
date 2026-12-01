@@ -25,7 +25,9 @@ sm = support.pin(load('htkk_ntnn_khbs_web_cases_cnkd_pinned', 'htkk_ntnn_khbs_we
 registry = load('htkk_native_cases_cnkd', 'htkk_native_cases.py')
 # The phụ lục giảm thuế GTGT on both versions (htkk_web KHBS_01CNKD_ANNEX13_RELEASED, off): not yet run.
 ANNEX13 = '01CNKD-annex13-khbs-Q3-2026'
-CASES = ('01CNKD-khbs-increase-Q3-2026', '01CNKD-khbs-decrease-Q3-2026', '01CNKD-khbs-lan2-Q3-2026', '01CNKD-PL01-khbs-Q3-2026', ANNEX13)
+# Kỳ tháng 10/2026 and PL 03 of NQ 43/2026/QH16 (htkk_web gates KHBS_01CNKD_MONTHLY_RELEASED, KHBS_01CNKD_PL03_RELEASED, off).
+MONTH, PL03 = '01CNKD-khbs-increase-M10-2026', '01CNKD-PL03-khbs-Q3-2026'
+CASES = ('01CNKD-khbs-increase-Q3-2026', '01CNKD-khbs-decrease-Q3-2026', '01CNKD-khbs-lan2-Q3-2026', '01CNKD-PL01-khbs-Q3-2026', ANNEX13, MONTH, PL03)
 LAN2 = '01CNKD-khbs-lan2-Q3-2026'
 PL01 = '01CNKD-PL01-khbs-Q3-2026'
 
@@ -51,8 +53,9 @@ class CnkdKhbsWebCases(unittest.TestCase):
             self.assertEqual(m.producer(case_id), 'scripts/generate-htkk-web-cnkd-khbs-reference.mjs')
             self.assertEqual(m.manifest_fields(case_id)['exporter'], 'lib/htkk-cnkd01-khbs.ts')
             self.assertEqual(m.names(case_id), (m.ORIGINAL_NAME,) + ((m.PRIOR_NAME,) if case_id == LAN2 else ()) + (m.WEB_NAME, m.MANIFEST_NAME))
-            self.assertEqual(m.input_mode(case_id), 'khbs-web-xml-import-tick-reexport' if case_id == PL01 else 'khbs-web-xml-import-reexport')
-            self.assertEqual(c['annexParts'], ('PLuc_01_GiamTNCN_NQ43',) if case_id == PL01 else ('PL_NQ142_GTGT',) if case_id == ANNEX13 else ())
+            self.assertEqual(m.input_mode(case_id), 'khbs-web-xml-import-tick-reexport' if case_id in (PL01, PL03) else 'khbs-web-xml-import-reexport')
+            self.assertEqual(c['annexParts'], ('PLuc_01_GiamTNCN_NQ43',) if case_id == PL01 else ('PL_NQ142_GTGT',) if case_id == ANNEX13 else ('PLuc_03_PhaiNop_NQ43',) if case_id == PL03 else ())
+            self.assertEqual(m.period_of(c), ('M', '10/2026', '01/10/2026', '31/10/2026') if case_id == MONTH else ('Q', '3/2026', '01/07/2026', '30/09/2026'))
             # No KHBS fragment and no summary step for U5; every other KHBS case keeps both.
             self.assertEqual(c['khbsParts'], ())
             self.assertFalse(m.khbs_summary(case_id))
@@ -63,9 +66,10 @@ class CnkdKhbsWebCases(unittest.TestCase):
             self.assertTrue(m.khbs_summary(case_id))
         # Lần 2 starts from the lần-1 file of the increase case; the three plain cases share one lần đầu.
         self.assertEqual(m.CASES[LAN2]['prior'], m.CASES['01CNKD-khbs-increase-Q3-2026']['web'])
-        self.assertEqual(len({m.CASES[c]['original'] for c in CASES if c not in (PL01, ANNEX13)}), 1)
+        self.assertEqual(len({m.CASES[c]['original'] for c in CASES if c not in (PL01, ANNEX13, MONTH, PL03)}), 1)
         self.assertEqual(m.tax_leaf_count(PL01), 295)
-        self.assertEqual({m.tax_leaf_count(c) for c in CASES if c not in (PL01, ANNEX13)}, {271})
+        self.assertEqual({m.tax_leaf_count(c) for c in CASES if c not in (PL01, ANNEX13, PL03)}, {271})
+        self.assertEqual(m.tax_leaf_count(PL03), 281)
         self.assertEqual(m.tax_leaf_count(ANNEX13), 290)
         self.assertEqual(m.CASES[ANNEX13]['expected']['lines'][-1], ['Thuế GTGT được giảm (PL NQ 204/2025/QH15)', '100000'])
 
@@ -77,10 +81,12 @@ class CnkdKhbsWebCases(unittest.TestCase):
             self.assertEqual(registry.driver(case_id), 'declaration-amendment-khbs-inspect')
             self.assertEqual(row['format'], m.manifest_fields(case_id)['format'])
             self.assertEqual(row['unit']['amendmentOrder'], m.CASES[case_id]['soLan'])
-            self.assertEqual((row['unit']['menuId'], row['unit']['adapterVersion'], row['unit']['periodType'], row['unit']['periodValue']), ('U5', '3.1.0', 'quarter', '3/2026'))
-            self.assertEqual(row['unit']['annexes'], ['01-4'] if case_id == PL01 else ['01-3'] if case_id == ANNEX13 else [])
+            self.assertEqual((row['unit']['menuId'], row['unit']['adapterVersion'], row['unit']['periodType'], row['unit']['periodValue']), ('U5', '3.1.0', 'month', '10/2026') if case_id == MONTH else ('U5', '3.1.0', 'quarter', '3/2026'))
+            self.assertEqual(row['unit']['annexes'], ['01-4'] if case_id == PL01 else ['01-3'] if case_id == ANNEX13 else ['01-5'] if case_id == PL03 else [])
         self.assertEqual(registry.NTNN_KHBS_NO_SUMMARY_CASES, CASES)
         self.assertIn(PL01, registry.NTNN_KHBS_TICK_CASES)
+        self.assertIn(PL03, registry.NTNN_KHBS_TICK_CASES)
+        self.assertEqual(registry.CASES[PL03]['adapterId'], '01-cnkd-hkd-3.1.0-khbs-pl03')
         self.assertNotIn(PL01, registry.DECLARATION_TICK_CASES)
 
     def test_pinned_synthetic_files_validate_and_a_khbs_fragment_is_refused(self):

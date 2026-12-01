@@ -80,7 +80,7 @@ internal static class ChecksumOracle {
 '@ | Set-Content -LiteralPath $source -Encoding ASCII
     '<?xml version="1.0"?><configuration><startup><supportedRuntime version="v2.0.50727"/></startup></configuration>' | Set-Content -LiteralPath ($program+'.config') -Encoding ASCII
     $safe.compilerJobCleanupVerified=$false
-    $compilerRun=Invoke-HtkkBoundedCompiler -Executable $compiler -WorkingDirectory $directory -Arguments @('/nologo','/target:exe','/platform:x86','/optimize+',('/out:'+$program),$source) -TimeoutMilliseconds 30000
+    $compilerRun=Invoke-HtkkBoundedCompiler -Executable $compiler -WorkingDirectory $directory -Arguments @('/nologo','/target:exe','/platform:x86','/optimize+',('/out:'+$program),$source) -TimeoutMilliseconds 30000 -RetryVerifiedTimeoutOnce
     $safe.compilerJobCleanupVerified=$compilerRun.jobCleanupVerified;$safe.compilerExitCode=$compilerRun.exitCode;$safe.compilerErrorCodes=$compilerRun.compilerErrorCodes
     if(-not $compilerRun.jobCleanupVerified -or $compilerRun.status -notin @('exited','process-timeout')){$safe.status='host-or-tool-failure';return $safe}
     if($compilerRun.timedOut){$safe.status='compile-timeout';return $safe}
@@ -90,6 +90,14 @@ internal static class ChecksumOracle {
     New-NetFirewallRule -DisplayName $firewallName -Direction Outbound -Program $program -Action Block | Out-Null
     $safe.oracleJobCleanupVerified=$false
     $oracleRun=Invoke-HtkkBoundedJobProcess -Executable $program -WorkingDirectory $ProjectDirectory -Arguments @($ProjectDirectory,$outputFile) -TimeoutMilliseconds 30000
+    # The first CLR2 load of the pinned Business DLL on a cold runner can exceed the bound (runs 46309268358, 46060339728).
+    # Only a timeout whose Job cleanup was verified runs once more, unchanged, after its result file is removed; the
+    # fixed vectors are a pure function of the pinned DLL, so a second run can only repeat the same verdict.
+    if($oracleRun.timedOut -and $oracleRun.status -ceq 'process-timeout' -and $oracleRun.jobCleanupVerified){
+      Remove-Item -LiteralPath $outputFile -Force -ErrorAction SilentlyContinue
+      if(Test-Path -LiteralPath $outputFile){$safe.status='host-or-tool-failure';return $safe}
+      $oracleRun=Invoke-HtkkBoundedJobProcess -Executable $program -WorkingDirectory $ProjectDirectory -Arguments @($ProjectDirectory,$outputFile) -TimeoutMilliseconds 30000
+    }
     $safe.oracleJobCleanupVerified=$oracleRun.jobCleanupVerified;$safe.oracleExitCode=$oracleRun.exitCode
     if(-not $oracleRun.jobCleanupVerified -or $oracleRun.status -notin @('exited','process-timeout')){$safe.status='host-or-tool-failure';return $safe}
     if($oracleRun.timedOut){$safe.status='oracle-timeout';return $safe}

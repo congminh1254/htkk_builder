@@ -37,9 +37,9 @@ for three narrow cases on the exact trusted main builder/workflow:
 Observed: run42148832165 (run 1069, case `01GTGT-sale5-half-M10-2026`, release
 42148147981) stopped at `waiting-profile-close` after 60s; the other 12 cases of that
 cohort passed, and inspected passing web-import runs (1035–1039) finished GUI
-automation in 20–36s. The root cause of the unobserved close is not yet known; the retry
-does not change any wait, close action or comparison, and the case must still pass in
-full on attempt 2.
+automation in 20–36s. The retry does not change any wait or comparison, and the case
+must still pass in full on attempt 2. Since then the driver itself repeats an unanswered
+close request (see "Windows flakes, November 2026" below).
 
 Unknown errors, a GUI/tax comparison report, changed sources, missing cleanup,
 failed callbacks, or a failed second attempt are rejected. The 20-minute batch
@@ -71,3 +71,20 @@ later case is still queued, retrying or cleaning up. A failure callback posted b
 workflow cleanup finishes waits for terminal job evidence without queuing another
 rerun. All full proof checks and final pinned revalidation remain unchanged; no
 status or metadata-only result grants qualification.
+
+
+## Windows flakes, November 2026
+
+We classified 288 failed readiness jobs (probe step, Framework step, compiler self-test, fetch) from probe runs
+between 2026-11-26 and 2026-11-30. 162 came from one release whose driver did not compile (CS1001/CS1022/CS1518,
+now caught by `test_csharp_parse.py`). 73 are terminal comparison stages (`declaration-import-tick-not-matched`,
+`declaration-export-not-matched`, and similar), which are real mismatches and stay as they are. The rest:
+
+| Class | Runs | Example | Cause | Fix |
+| --- | --- | --- | --- | --- |
+| Profile close unanswered: `timed-out` at `waiting-profile-close` (declaration web import), or `profile-wait-timeout` after a successful profile save (KHBS modes, whose 400 s and 120 s helper limits expire before the probe's) | 15 + 11 | 46419416519, 46419615429, 46419445540, 46468206210 | Save 0002 succeeded and one `Đóng` click was made. The helper kept writing every tick (`lastWriteAgeSeconds` 0), yet the clean owner stayed open to the limit. A passing run finishes all automation in about 21 s. WinForms drops `PerformClick` while the button cannot be selected or the active control's validation is pending. | `HtkkNativeProfileLifecycle.RepeatCloseIfDue`: the same click is repeated at most twice, 8 s apart, only on the same bound owner that is still visible, enabled, clean, with its `cmdExit` "Đóng" button, and with no original `frmMessage` visible. Nothing else changed; every match condition is the same. |
+| Tax-id oracle `compile-timeout` / `oracle-timeout` (`TAX_ID_ORACLE_NOT_VERIFIED`) | 10 + 2 | 46309268358, 46297227390 | The first cold csc (CLR2) start, or the first CLR2 load of the pinned Business DLL, took longer than the 30 s bound | `Invoke-HtkkBoundedCompiler -RetryVerifiedTimeoutOnce` (tax-id, profile-alias and common-header oracles, x86 reference host): one timed-out compile whose Job cleanup was verified runs once more with the same bound. The tax-id oracle process gets the same single rerun after its result file is removed. The vectors and the 30/30 verdict are unchanged. |
+| Compiler self-test `Actual compiler diagnostic capture failed` (`windows-selftest-fixture-failed`) | 2 | 46309196490, 46419682027 | The same cold csc start: the one-line fixture took 31 s | The self-test uses the same production `-RetryVerifiedTimeoutOnce`. Its assertions (exit, CS1525, verified diagnostics and cleanup, no path) are unchanged. |
+| Framework UIA `process-timeout` in phase `cmdlets` / `modules-loading` | 4 | 46419790321 | Slow clean WinPS start | Unchanged. The hard 30 s limit is a deliberate decision (UIA-FRAMEWORK-ASSEMBLY-LOAD.md), and the gate's classified retry already covers it. |
+| Fetch or retention `AUTH` (HTTP 403) in two bursts on 2026-11-27 (4 fetch, 30 retention) | 34 | 46053356409 | Likely a secondary rate limit across about 170 concurrent jobs on one token. The 403 carried no rate-limit header, so it is classified as an authorization failure. | Not changed in the jobs, where a bare 403 still never retries. The collector waits once on a bare 403 (see NATIVE-OUTPUT-COLLECTOR.md). |
+| Singletons: `root-exited`, `gtgt-export-original-writing`, `gtgt-period-confirm-invoking`, KHBS post-save timeout, synthetic login next window | 6 | 46112620593 | Unknown | Not changed. |

@@ -165,11 +165,14 @@ TRUSTED_ADAPTERS={
  '05-kk-tncn-tt89-3.0.9-khbs':{'producer':KK05_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':[],'driver':NTNN_KHBS_DRIVER,'menuId':'Z8','xmlVersion':'3.0.9','periods':{'quarter':('4/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.2'},
  # KHBS 01/CNKD: U5 3.1.0 quý 3/2026, imported; lần 2 has its own adapter; the PL 01 case is imported then its giảm thuế ticks
  # made again in the grid (KhbsImportTick = the reviewed tick plan of the lần đầu PL 01 case).
- '01-cnkd-hkd-3.1.0-khbs':{'producer':CNKD_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':[],'driver':NTNN_KHBS_DRIVER,'menuId':'U5','xmlVersion':'3.1.0','periods':{'quarter':('3/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.2','summary':False},
+ '01-cnkd-hkd-3.1.0-khbs':{'producer':CNKD_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':[],'driver':NTNN_KHBS_DRIVER,'menuId':'U5','xmlVersion':'3.1.0','periods':{'quarter':('3/2026',),'month':('10/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.2','summary':False},
  '01-cnkd-hkd-3.1.0-khbs-lan2':{'producer':CNKD_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':[],'driver':NTNN_KHBS_DRIVER,'menuId':'U5','xmlVersion':'3.1.0','periods':{'quarter':('3/2026',)},'amendmentOrder':2,'htkkVersion':'5.8.2','summary':False},
  # With the phụ lục giảm thuế GTGT (Menu sheet 01-3, XML PLuc/PL_NQ142_GTGT) on both versions; its rows are typed in the annex, so
  # every round is the plain import (no KhbsImportTick).
  '01-cnkd-hkd-3.1.0-khbs-annex13':{'producer':CNKD_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':['01-3'],'driver':NTNN_KHBS_DRIVER,'menuId':'U5','xmlVersion':'3.1.0','periods':{'quarter':('3/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.2','summary':False},
+ # With PL 03 of NQ 43/2026/QH16 (Menu sheet 01-5) on both versions: every round is the import, then the L291 edit of the lần đầu PL 03
+ # case (KhbsImportTick) so that capNhatToKhai writes the thuế bù CF again.
+ '01-cnkd-hkd-3.1.0-khbs-pl03':{'producer':CNKD_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':['01-5'],'driver':NTNN_KHBS_DRIVER,'menuId':'U5','xmlVersion':'3.1.0','periods':{'quarter':('3/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.2','tick':True,'summary':False},
  '01-cnkd-hkd-3.1.0-khbs-pl01':{'producer':CNKD_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':['01-4'],'driver':NTNN_KHBS_DRIVER,'menuId':'U5','xmlVersion':'3.1.0','periods':{'quarter':('3/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.2','tick':True,'summary':False},
  # KHBS 02/QTT-TNCN: B8 2.7.3 năm 2025 with 02-1/BK-QTT-TNCN, every round imported (cmdImportXML_Click adds every B8 annex);
  # lần 2 has its own adapter.
@@ -208,7 +211,12 @@ TRUSTED_ADAPTERS={
  # byte-identical in 5.8.1). KieuKy 42 = SetLayoutToQDDSThueMSTToChucCaNhanNamThangQuy (Năm ticked by default, Tháng,
  # Quý, Kỳ thanh toán). CheckChonLoaiNopThue: cá nhân trực tiếp khai = 01-1/BK-TTS (năm), tổ chức khai thay = 01-2/BK-TTS.
  '01-tts-tt40-2.8.3-bk1':{**_declaration('G7','2.8.3',{'year':('2025',)},['01-1']),'htkkVersion':'5.8.2'},
- '01-tts-tt40-2.8.3-bk2':{**_declaration('G7','2.8.3',{'quarter':('3/2026',),'month':('10/2026',)},['01-2']),'htkkVersion':'5.8.2'},
+ '01-tts-tt40-2.8.3-bk2':{**_declaration('G7','2.8.3',{'quarter':('3/2026','4/2026'),'month':('10/2026',)},['01-2']),'htkkVersion':'5.8.2'},
+ # Periods not in whole months (web TTS01_PARTIAL_MONTH_RELEASED): FinishImportXML recomputes nothing, so the import is followed by
+ # original edits of the giá 1 tháng of one payment row per contract (HtkkDeclarationCasePlans.ImportTick): CellChange_1/2 then run
+ # TinhTongGiaTriHD, SumTinhTongGiaTriHD and DoanhThuBinhQuanThangCuaHD for the contract and the totals of the sheet.
+ '01-tts-tt40-2.8.3-bk1-tick':{**_declaration('G7','2.8.3',{'year':('2025',)},['01-1'],IMPORT_TICK_MODE),'htkkVersion':'5.8.2'},
+ '01-tts-tt40-2.8.3-bk2-tick':{**_declaration('G7','2.8.3',{'month':('10/2026',),'quarter':('4/2026',)},['01-2'],IMPORT_TICK_MODE),'htkkVersion':'5.8.2'},
  # Y7 01/TCKT TT89 3.0.9 (non-gating, HTKK 5.8.1 oracle; 5.8.2/5.8.3 moved Y7 to 3.1.0). KieuKy 21 =
  # SetLayoutToKhaiThangQuyLanPhatSinh; one bảng kê per tờ khai: 01/BK-KTHTKD (Quý allowed, Lần phát sinh disabled) or
  # 02/BK-KTBĐS (Quý disabled, Lần phát sinh allowed; the tỉnh/xã/CQT panel of the period dialog opens).
@@ -218,6 +226,9 @@ TRUSTED_ADAPTERS={
  # (its Y7 branches are those of 5.8.1); the third annex row PL 01-3 "PL NQ 43/2026/QH16" goes with either bảng kê.
  '01-tckt-tt89-3.1.0-bk1':{**_declaration('Y7','3.1.0',{'quarter':('4/2026',)},['01-1']),'htkkVersion':'5.8.2'},
  '01-tckt-tt89-3.1.0-bk2':{**_declaration('Y7','3.1.0',{'month':('10/2026',),'day':('15/10/2026',)},['01-2']),'htkkVersion':'5.8.2'},
+ # The same on HTKK 5.8.5, whose period dialog sets the CQT nơi nộp from the property's xã (web TCKT01_PROPERTY_TAX_OFFICE_RELEASED;
+ # registry periodLocation of the case; the Y7 workbook of 5.8.5 is pinned per release in htkk-oracle-baselines.json).
+ '01-tckt-tt89-3.1.0-bk2-585':{**_declaration('Y7','3.1.0',{'month':('10/2026',)},['01-2']),'htkkVersion':'5.8.5'},
  '01-tckt-tt89-3.1.0-bk1-pl013':{**_declaration('Y7','3.1.0',{'quarter':('4/2026',)},['01-1','01-3']),'htkkVersion':'5.8.2'},
  # D4 04/GTGT TT80 2.7.4 (non-gating, cases on the HTKK 5.8.2 oracle; the menu node and every 04_*GTGT_TT80_274 resource are
  # byte-identical in 5.8.1). KieuKy 21 = SetLayoutToKhaiThangQuyLanPhatSinh (month, quarter). HTKK 5.8.2 ends D4 at

@@ -17,7 +17,7 @@ This module never executes application code and never writes XML. It:
   identity, bounded texts) and compares it with the web input over the whole tree. Only the
   creation date and the four service-identity leaves follow the proven native rules.
 """
-import datetime, decimal, importlib.util, io, pathlib, re
+import calendar, datetime, decimal, importlib.util, io, math, pathlib, re
 import xml.etree.ElementTree as ET
 
 ROOT = pathlib.Path(__file__).parent
@@ -283,6 +283,8 @@ TTS_CODE = '10129_9999999997000_'
 # characters (runs 43678758282, 43686726527: the full 74-character text differed from the original re-export).
 TTS_ORGANIZATION_ADDRESS = (ADDRESS + ' - Phường Sơn Tây - Thành phố Hà Nội')[:50]
 TTS_TEXTS = ('Hợp đồng', 'Kỳ thanh toán', 'Kỳ thanh toán cuối cùng', 'Hợp đồng khai lần đầu', 'Phường Sơn Tây', 'H\xf4\u0323 chi\xea\u0301u', 'Gi\xe2\u0301y th\xf4ng ha\u0300nh', 'CMT biên giới', 'Gi\xe2\u0301y t\u01a1\u0300 kh\xe1c')
+# Catalogue_DM_trang_thai_HD names of the statuses 02 / 03 (contracts already declared).
+TTS_DECLARED_TEXTS = ('Hợp đồng đã khai có thay đổi', 'Hợp đồng đã khai không thay đổi')
 TCKT_NAME = 'TỜ KHAI THUẾ CỦA TỔ CHỨC KHAI THAY'
 TCKT_310_SCHEMA = 'Validate/01_TCKT_TT89_310.xsd'
 TEMPLATE_TT89 = '(Kèm theo Thông tư số 89/2026/TT-BTC ngày 30 tháng 6 năm 2026 của Bộ trưởng Bộ Tài chính)'
@@ -554,6 +556,24 @@ CASES = {
                                                         ['TỜ KHAI THUẾ ĐỐI VỚI HOẠT ĐỘNG CHO THUÊ TÀI SẢN (01/TTS)', TEMPLATE_TT40, ADDRESS, *TTS_TEXTS, TTS_ORGANIZATION_ADDRESS, 'CA NHAN CHO THUE A - GIẢ LẬP', 'CA NHAN CHO THUE B - GIẢ LẬP', 'BEN THUE TAI SAN D - GIẢ LẬP', 'BEN THUE TAI SAN E - GIẢ LẬP', 'HD-TTS-GL-04', 'HD-TTS-GL-05', TTS_CODE + '01012026_01', TTS_CODE + '01072026_02', 'SO 4 DUONG GIA LAP', 'Văn phòng']),
     '01TTS-organization-monthly-M10-2026': _case('tts01-organization-monthly-m10-2026', 'G7', '470', '2.8.3', 'Validate/01_TTS_TT40_283.xsd', ('M', '10/2026', '01/10/2026', '31/10/2026'), None, '2026-10-27', '2026-10-27', 216, ['PLuc_02_BK_TTS'], WORKBOOK_SERVICE,
                                                  ['TỜ KHAI THUẾ ĐỐI VỚI HOẠT ĐỘNG CHO THUÊ TÀI SẢN (01/TTS)', TEMPLATE_TT40, ADDRESS, *TTS_TEXTS, TTS_ORGANIZATION_ADDRESS, 'CA NHAN CHO THUE A - GIẢ LẬP', 'BEN THUE TAI SAN F - GIẢ LẬP', 'HD-TTS-GL-06', TTS_CODE + '01102026_01', 'SO 6 DUONG GIA LAP', 'Để ở']),
+    # Contracts already declared (status 02 / 03, web TTS01_DECLARED_CONTRACT_RELEASED): TinhMaHopDong writes [28] for 01 only, so the
+    # file carries the code of the earlier declaration typed on the contract row (CheckSaiCauTrungMaHD: maCQTNoiNop_MST_ngày_số).
+    '01TTS-declared-changed-Y2025': _case('tts01-declared-changed-y2025', 'G7', '470', '2.8.3', 'Validate/01_TTS_TT40_283.xsd', ('Y', '2025', '01/01/2025', '31/12/2025'), None, '2026-10-27', '2026-10-27', 274, ['PLuc_01_BK_TTS'], WORKBOOK_SERVICE,
+                                          ['TỜ KHAI THUẾ ĐỐI VỚI HOẠT ĐỘNG CHO THUÊ TÀI SẢN (01/TTS)', TEMPLATE_TT40, ADDRESS, *TTS_TEXTS, *TTS_DECLARED_TEXTS, 'BEN THUE TAI SAN G - GIẢ LẬP', 'BEN THUE TAI SAN H - GIẢ LẬP', 'HD-TTS-GL-07', 'HD-TTS-GL-08', TTS_CODE + '01012024_01', TTS_CODE + '01072024_02', 'SO 7 DUONG GIA LAP', 'Văn phòng', 'Trả tiền 1 lần cho cả hợp đồng']),
+    '01TTS-organization-declared-M10-2026': _case('tts01-organization-declared-m10-2026', 'G7', '470', '2.8.3', 'Validate/01_TTS_TT40_283.xsd', ('M', '10/2026', '01/10/2026', '31/10/2026'), None, '2026-10-27', '2026-10-27', 250, ['PLuc_02_BK_TTS'], WORKBOOK_SERVICE,
+                                                  ['TỜ KHAI THUẾ ĐỐI VỚI HOẠT ĐỘNG CHO THUÊ TÀI SẢN (01/TTS)', TEMPLATE_TT40, ADDRESS, *TTS_TEXTS, *TTS_DECLARED_TEXTS, TTS_ORGANIZATION_ADDRESS, 'CA NHAN CHO THUE A - GIẢ LẬP', 'BEN THUE TAI SAN I - GIẢ LẬP', 'HD-TTS-GL-09', TTS_CODE + '01092026_01', 'SO 9 DUONG GIA LAP', 'Để ở']),
+    '01TTS-mixed-declared-first-Y2025': _case('tts01-mixed-declared-first-y2025', 'G7', '470', '2.8.3', 'Validate/01_TTS_TT40_283.xsd', ('Y', '2025', '01/01/2025', '31/12/2025'), None, '2026-10-27', '2026-10-27', 242, ['PLuc_01_BK_TTS'], WORKBOOK_SERVICE,
+                                              ['TỜ KHAI THUẾ ĐỐI VỚI HOẠT ĐỘNG CHO THUÊ TÀI SẢN (01/TTS)', TEMPLATE_TT40, ADDRESS, *TTS_TEXTS, *TTS_DECLARED_TEXTS, 'BEN THUE TAI SAN M - GIẢ LẬP', 'BEN THUE TAI SAN N - GIẢ LẬP', 'HD-TTS-GL-13', 'HD-TTS-GL-14', TTS_CODE + '01012023_01', TTS_CODE + '01042025_02', 'SO 13 DUONG GIA LAP', 'SO 14 DUONG GIA LAP', 'Văn phòng', 'Để ở']),
+    '01TTS-organization-declared-Q4-2026': _case('tts01-organization-declared-q4-2026', 'G7', '470', '2.8.3', 'Validate/01_TTS_TT40_283.xsd', ('Q', '4/2026', '01/10/2026', '31/12/2026'), None, '2026-10-27', '2026-10-27', 318, ['PLuc_02_BK_TTS'], WORKBOOK_SERVICE,
+                                                 ['TỜ KHAI THUẾ ĐỐI VỚI HOẠT ĐỘNG CHO THUÊ TÀI SẢN (01/TTS)', TEMPLATE_TT40, ADDRESS, *TTS_TEXTS, *TTS_DECLARED_TEXTS, TTS_ORGANIZATION_ADDRESS, 'CA NHAN CHO THUE A - GIẢ LẬP', 'CA NHAN CHO THUE B - GIẢ LẬP', 'BEN THUE TAI SAN O - GIẢ LẬP', 'BEN THUE TAI SAN P - GIẢ LẬP', 'HD-TTS-GL-15', 'HD-TTS-GL-16', TTS_CODE + '01092026_01', TTS_CODE + '01072026_02', 'SO 15 DUONG GIA LAP', 'Văn phòng']),
+    # Periods not in whole months inside one year (web TTS01_PARTIAL_MONTH_RELEASED), mode web-xml-import-tick-reexport: the giá of one
+    # payment row per contract typed again after the import makes HTKK recompute the contract (TinhTongGiaTriHD).
+    '01TTS-partial-months-Y2025': _case('tts01-partial-months-y2025', 'G7', '470', '2.8.3', 'Validate/01_TTS_TT40_283.xsd', ('Y', '2025', '01/01/2025', '31/12/2025'), None, '2026-10-27', '2026-10-27', 370, ['PLuc_01_BK_TTS'], WORKBOOK_SERVICE,
+                                        ['TỜ KHAI THUẾ ĐỐI VỚI HOẠT ĐỘNG CHO THUÊ TÀI SẢN (01/TTS)', TEMPLATE_TT40, ADDRESS, *TTS_TEXTS, 'BEN THUE TAI SAN J - GIẢ LẬP', 'BEN THUE TAI SAN K - GIẢ LẬP', 'HD-TTS-GL-10', 'HD-TTS-GL-11', TTS_CODE + '15012025_01', TTS_CODE + '31012025_02', 'SO 10 DUONG GIA LAP', 'Văn phòng', 'Trả tiền 1 lần cho cả hợp đồng']),
+    '01TTS-organization-partial-month-M10-2026': _case('tts01-organization-partial-month-m10-2026', 'G7', '470', '2.8.3', 'Validate/01_TTS_TT40_283.xsd', ('M', '10/2026', '01/10/2026', '31/10/2026'), None, '2026-10-27', '2026-10-27', 250, ['PLuc_02_BK_TTS'], WORKBOOK_SERVICE,
+                                                       ['TỜ KHAI THUẾ ĐỐI VỚI HOẠT ĐỘNG CHO THUÊ TÀI SẢN (01/TTS)', TEMPLATE_TT40, ADDRESS, *TTS_TEXTS, TTS_ORGANIZATION_ADDRESS, 'CA NHAN CHO THUE A - GIẢ LẬP', 'BEN THUE TAI SAN L - GIẢ LẬP', 'HD-TTS-GL-12', TTS_CODE + '10102026_01', 'SO 12 DUONG GIA LAP', 'Để ở']),
+    '01TTS-organization-partial-months-Q4-2026': _case('tts01-organization-partial-months-q4-2026', 'G7', '470', '2.8.3', 'Validate/01_TTS_TT40_283.xsd', ('Q', '4/2026', '01/10/2026', '31/12/2026'), None, '2026-10-27', '2026-10-27', 250, ['PLuc_02_BK_TTS'], WORKBOOK_SERVICE,
+                                                       ['TỜ KHAI THUẾ ĐỐI VỚI HOẠT ĐỘNG CHO THUÊ TÀI SẢN (01/TTS)', TEMPLATE_TT40, ADDRESS, *TTS_TEXTS, TTS_ORGANIZATION_ADDRESS, 'CA NHAN CHO THUE A - GIẢ LẬP', 'BEN THUE TAI SAN Q - GIẢ LẬP', 'HD-TTS-GL-17', TTS_CODE + '05102026_01', 'SO 17 DUONG GIA LAP', 'Để ở']),
     # D4 04/GTGT TT80 2.7.4 (non-gating, HTKK 5.8.2 oracle): KieuKy 21, tháng/quý đến 09/2026 (CheckToKhaiHetHieuLuc).
     # Texts: the form name, TT80 description and, for PL 01-3 (PL_NQ142_GTGT), the synthetic goods names.
     '04GTGT-TT80-one-group-M09-2026': _case('gtgt04-tt80-one-group-m09-2026', 'D4', '847', '2.7.4', 'Validate/04_GTGT_TT80_274.xsd', ('M', '09/2026', '01/09/2026', '30/09/2026'), None, '2026-10-27', '2026-10-27', 63, [], WORKBOOK_SERVICE,
@@ -640,6 +660,16 @@ CASES = {
                                                            [TCKT_NAME, TEMPLATE_TT89, ADDRESS, 'CA NHAN HOP TAC A - GIẢ LẬP', 'CA NHAN HOP TAC B - GIẢ LẬP', 'Dịch vụ, xây dựng không bao thầu  nguyên vật liệu', 'Hoạt động kinh doanh khác']),
     '01TCKT-310-bds-three-lessors-M10-2026': _case('tckt01-310-bds-three-lessors-m10-2026', 'Y7', '2007', '3.1.0', TCKT_310_SCHEMA, ('M', '10/2026', '01/10/2026', '31/10/2026'), None, '2026-10-27', '2026-10-27', 82, ['PLuc_CANHAN_TTS'], WORKBOOK_SERVICE,
                                                    [TCKT_NAME, TEMPLATE_TT89, ADDRESS, 'CA NHAN CHO THUE A - GIẢ LẬP', 'CA NHAN CHO THUE B - GIẢ LẬP', 'CA NHAN CHO THUE C - GIẢ LẬP', 'SO 1 DUONG GIA LAP', 'SO 2 DUONG GIA LAP', 'SO 3 DUONG GIA LAP']),
+    # Nhóm 01 (0,5%) / 04 (1,5%) of 01/BK-KTHTKD (htkk_web TCKT01_DECIMAL_RATE_RELEASED): ct06_tyLe 0.01 / 0.02 as the web's candidate
+    # text of the number cell (TCKT_DECIMAL_RATE_CASES); I = ROUND(H x K) of the 3.1.0 workbook at the midpoints.
+    '01TCKT-310-rates-midpoint-Q4-2026': _case('tckt01-310-rates-midpoint-q4-2026', 'Y7', '2007', '3.1.0', TCKT_310_SCHEMA, ('Q', '4/2026', '01/10/2026', '31/12/2026'), None, '2026-10-27', '2026-10-27', 67, ['PLuc_HKD_CNKD'], WORKBOOK_SERVICE,
+                                               [TCKT_NAME, TEMPLATE_TT89, ADDRESS, 'CA NHAN HOP TAC D - GIẢ LẬP', 'CA NHAN HOP TAC E - GIẢ LẬP', 'Phân phối, cung cấp hàng hóa', 'Sản xuất, vận tải, dịch vụ có gắn với hàng hóa, xây dựng có bao thầu nguyên vật liệu']),
+    '01TCKT-310-rate-half-percent-Q4-2026': _case('tckt01-310-rate-half-percent-q4-2026', 'Y7', '2007', '3.1.0', TCKT_310_SCHEMA, ('Q', '4/2026', '01/10/2026', '31/12/2026'), None, '2026-10-27', '2026-10-27', 58, ['PLuc_HKD_CNKD'], WORKBOOK_SERVICE,
+                                                  [TCKT_NAME, TEMPLATE_TT89, ADDRESS, 'CA NHAN HOP TAC F - GIẢ LẬP', 'Phân phối, cung cấp hàng hóa']),
+    # 02/BK-KTBĐS with the property in Hải Phòng (web TCKT01_PROPERTY_TAX_OFFICE_RELEASED, HTKK 5.8.5 period dialog, registry
+    # periodLocation): maCQTNoiNop is the office of xã 10309019 (10309), [03.1] / [03.2] the property's xã and tỉnh.
+    '01TCKT-310-bds-other-province-M10-2026': _case('tckt01-310-bds-other-province-m10-2026', 'Y7', '2007', '3.1.0', TCKT_310_SCHEMA, ('M', '10/2026', '01/10/2026', '31/10/2026'), None, '2026-10-27', '2026-10-27', 64, ['PLuc_CANHAN_TTS'], WORKBOOK_SERVICE,
+                                                     [TCKT_NAME, TEMPLATE_TT89, ADDRESS, 'CA NHAN CHO THUE E - GIẢ LẬP', 'SO 5 DUONG GIA LAP', 'Phường Đồ Sơn', 'Thành phố Hải Phòng', 'Thuế cơ sở 6 Thành phố Hải Phòng']),
     '01TCKT-310-bds-occurrence-D15-10-2026': _case('tckt01-310-bds-occurrence-d15-10-2026', 'Y7', '2007', '3.1.0', TCKT_310_SCHEMA, ('D', '15/10/2026', '15/10/2026', '15/10/2026'), None, '2026-10-27', '2026-10-27', 64, ['PLuc_CANHAN_TTS'], WORKBOOK_SERVICE,
                                                    [TCKT_NAME, TEMPLATE_TT89, ADDRESS, 'CA NHAN CHO THUE D - GIẢ LẬP', 'SO 4 DUONG GIA LAP']),
     '01TCKT-310-pl-nq43-hop-tac-kd-Q4-2026': _case('tckt01-310-pl-nq43-hop-tac-kd-q4-2026', 'Y7', '2007', '3.1.0', TCKT_310_SCHEMA, ('Q', '4/2026', '01/10/2026', '31/12/2026'), None, '2026-10-27', '2026-10-27', 90, ['PLuc_HKD_CNKD', 'PLuc_giamthue_NQ43'], WORKBOOK_SERVICE,
@@ -652,7 +682,7 @@ _descriptor_expected = {c['caseId']: (c['expectedLeaves'], c.get('expectedRows',
 EXPORT_DATES = {'BCTC133-B01a-basic-Y2025': (TK + 'ngayKy',), 'BCTC133-B01a-basic-Y2026': (TK + 'ngayKy',)}
 # Y7 (01/TCKT TT89, 3.0.9 and 3.1.0) likewise: HTKK 5.8.1 and 5.8.2 wrote the export day into TKhaiThue/ngayKy in all seven
 # cases (runs of release web d2acec02c, builder c0ab30e: the only differing leaf, tree mask 2, every tax leaf equal).
-EXPORT_DATES.update({_id: (TK + 'ngayKy',) for _id in ('01TCKT-hop-tac-kd-two-individuals-Q4-2026', '01TCKT-bds-three-lessors-M10-2026', '01TCKT-bds-occurrence-D15-10-2026', '01TCKT-310-hop-tac-kd-two-individuals-Q4-2026', '01TCKT-310-bds-three-lessors-M10-2026', '01TCKT-310-bds-occurrence-D15-10-2026', '01TCKT-310-pl-nq43-hop-tac-kd-Q4-2026')})
+EXPORT_DATES.update({_id: (TK + 'ngayKy',) for _id in ('01TCKT-hop-tac-kd-two-individuals-Q4-2026', '01TCKT-bds-three-lessors-M10-2026', '01TCKT-bds-occurrence-D15-10-2026', '01TCKT-310-hop-tac-kd-two-individuals-Q4-2026', '01TCKT-310-bds-three-lessors-M10-2026', '01TCKT-310-bds-occurrence-D15-10-2026', '01TCKT-310-pl-nq43-hop-tac-kd-Q4-2026', '01TCKT-310-bds-other-province-M10-2026', '01TCKT-310-rates-midpoint-Q4-2026', '01TCKT-310-rate-half-percent-Q4-2026')})
 # U9 (BCTC TT99): BctcTt99Nckt305.ExportXML_0 throws before it copies ngayLap, so TKhaiThue/ngayKy keeps DateTime.Now.
 EXPORT_DATES.update({_id: (TK + 'ngayKy',) for _id in ('BCTC99-LT-basic-Y2026', 'BCTC99-LT-direct-Y2026', 'BCTC99-LT-capital-Y2026')})
 for _id, _c in CASES.items():
@@ -665,7 +695,7 @@ for _id, _c in CASES.items():
 
 # Cases whose web manifest names the HTKK oracle ('htkkVersion', htkk_web generate-htkk-declaration-reference.mjs writes
 # it only for a case whose spec carries it). The value must equal the registry case htkkVersion (fetch validate_manifest).
-MANIFEST_HTKK_VERSION_CASES = frozenset({'05QTT-dissolution-M06-2026', '03TNDN-profit20-Y2026', '03TNDN-rate15-Y2026', 'BCTC133-B01a-basic-Y2026', 'BCTC200-LT-basic-Y2026', '05QTT-two-employees-Y2026', 'BCTC99-LT-basic-Y2026', 'BCTC99-LT-direct-Y2026', 'BCTC99-LT-capital-Y2026', '01GTGT-TT89-full-M10-2026', '01GTGT-TT89-pl012-M10-2026', '01GTGT-TT89-pl018-xk-M10-2026', '01GTGT-TT89-pl018-gt-M10-2026', '01GTGT-TT89-pl018-5pct-M10-2026', '01GTGT-TT89-other-province-M10-2026', '01GTGT-TT89-nq204-M10-2026', '01GTGT-TT89-pl016-cssx-M10-2026', '01GTGT-TT89-pl016-cssx-ratio-M10-2026', '01GTGT-TT89-pl016-dtvt-M10-2026', '01GTGT-TT89-nq204-M12-2026', '05KK-TT89-withheld-Q4-2026', '03TNDN-rate15-Y2025', '03TNDN-rate17-Y2025', '05KK-PBT-two-provinces-Q3-2026', '05KK-TT89-PBT-two-provinces-Q4-2026', '02QTT-refund-transfer-Y2025', '02QTT-dependants-Y2026', '02QTT-refund-transfer-Y2026', '01TTS-individual-one-contract-Y2025', '01TTS-individual-two-contracts-Y2025', '01TTS-organization-two-individuals-Q3-2026', '01TTS-organization-monthly-M10-2026', '04GTGT-TT80-one-group-M09-2026', '04GTGT-TT80-quarter-Q3-2026', '04GTGT-TT80-four-groups-rounding-M08-2026', '04GTGT-TT80-reduction-annex-Q2-2026', '04GTGT-TT89-one-group-M10-2026', '04GTGT-TT89-quarter-Q4-2026', '04GTGT-TT89-four-groups-rounding-M10-2026', '04GTGT-TT89-reduction-annex-M10-2026', '01GTGT-TT89-zero-M10-2026', '01GTGT-TT89-sale10-M10-2026', '01GTGT-TT89-quarter-Q4-2026', '01GTGT-TT89-no-activity-M11-2026', '01GTGT-TT89-full-M12-2026', '02NTNN-TT89-two-annexes-to-07-10-2026', '04NTNN-TT89-one-subcontractor-to-07-10-2026', '01NTNN-NCCNN-entry-part-II1-M10-2026', '01NTNN-NCCNN-entry-part-II2-M10-2026', '01NTNN-NCCNN-entry-future-contract-M10-2026', '02NTNN-TT80-two-annexes-to-06-10-2026', '04NTNN-TT80-one-subcontractor-to-06-10-2026', '02NTNN-TT89-two-annexes-from-01-06-2026', '04NTNN-TT89-one-subcontractor-from-01-06-2026', '01TCKT-310-hop-tac-kd-two-individuals-Q4-2026', '01TCKT-310-bds-three-lessors-M10-2026', '01TCKT-310-bds-occurrence-D15-10-2026', '01TCKT-310-pl-nq43-hop-tac-kd-Q4-2026'})
+MANIFEST_HTKK_VERSION_CASES = frozenset({'05QTT-dissolution-M06-2026', '03TNDN-profit20-Y2026', '03TNDN-rate15-Y2026', 'BCTC133-B01a-basic-Y2026', 'BCTC200-LT-basic-Y2026', '05QTT-two-employees-Y2026', 'BCTC99-LT-basic-Y2026', 'BCTC99-LT-direct-Y2026', 'BCTC99-LT-capital-Y2026', '01GTGT-TT89-full-M10-2026', '01GTGT-TT89-pl012-M10-2026', '01GTGT-TT89-pl018-xk-M10-2026', '01GTGT-TT89-pl018-gt-M10-2026', '01GTGT-TT89-pl018-5pct-M10-2026', '01GTGT-TT89-other-province-M10-2026', '01GTGT-TT89-nq204-M10-2026', '01GTGT-TT89-pl016-cssx-M10-2026', '01GTGT-TT89-pl016-cssx-ratio-M10-2026', '01GTGT-TT89-pl016-dtvt-M10-2026', '01GTGT-TT89-nq204-M12-2026', '05KK-TT89-withheld-Q4-2026', '03TNDN-rate15-Y2025', '03TNDN-rate17-Y2025', '05KK-PBT-two-provinces-Q3-2026', '05KK-TT89-PBT-two-provinces-Q4-2026', '02QTT-refund-transfer-Y2025', '02QTT-dependants-Y2026', '02QTT-refund-transfer-Y2026', '01TTS-individual-one-contract-Y2025', '01TTS-individual-two-contracts-Y2025', '01TTS-organization-two-individuals-Q3-2026', '01TTS-organization-monthly-M10-2026', '01TTS-declared-changed-Y2025', '01TTS-organization-declared-M10-2026', '01TTS-partial-months-Y2025', '01TTS-organization-partial-month-M10-2026', '01TTS-mixed-declared-first-Y2025', '01TTS-organization-declared-Q4-2026', '01TTS-organization-partial-months-Q4-2026', '04GTGT-TT80-one-group-M09-2026', '04GTGT-TT80-quarter-Q3-2026', '04GTGT-TT80-four-groups-rounding-M08-2026', '04GTGT-TT80-reduction-annex-Q2-2026', '04GTGT-TT89-one-group-M10-2026', '04GTGT-TT89-quarter-Q4-2026', '04GTGT-TT89-four-groups-rounding-M10-2026', '04GTGT-TT89-reduction-annex-M10-2026', '01GTGT-TT89-zero-M10-2026', '01GTGT-TT89-sale10-M10-2026', '01GTGT-TT89-quarter-Q4-2026', '01GTGT-TT89-no-activity-M11-2026', '01GTGT-TT89-full-M12-2026', '02NTNN-TT89-two-annexes-to-07-10-2026', '04NTNN-TT89-one-subcontractor-to-07-10-2026', '01NTNN-NCCNN-entry-part-II1-M10-2026', '01NTNN-NCCNN-entry-part-II2-M10-2026', '01NTNN-NCCNN-entry-future-contract-M10-2026', '02NTNN-TT80-two-annexes-to-06-10-2026', '04NTNN-TT80-one-subcontractor-to-06-10-2026', '02NTNN-TT89-two-annexes-from-01-06-2026', '04NTNN-TT89-one-subcontractor-from-01-06-2026', '01TCKT-310-hop-tac-kd-two-individuals-Q4-2026', '01TCKT-310-bds-three-lessors-M10-2026', '01TCKT-310-bds-occurrence-D15-10-2026', '01TCKT-310-pl-nq43-hop-tac-kd-Q4-2026', '01TCKT-310-bds-other-province-M10-2026', '01TCKT-310-rates-midpoint-Q4-2026', '01TCKT-310-rate-half-percent-Q4-2026'})
 
 
 def is_case(case_id):
@@ -1044,6 +1074,13 @@ TTS_ROWS = {
     '01TTS-individual-two-contracts-Y2025': (('Y', 2025, None), '0', (('01', '', '01/01/2025', '30/06/2025', '0'), ('04', '', '01/01/2025', '30/06/2025', '8000000'), ('01', '', '01/07/2025', '31/12/2025', '0'), ('02', '', '01/07/2025', '30/09/2025', '5000000'), ('03', '', '01/10/2025', '31/12/2025', '5000000')), '0'),
     '01TTS-organization-two-individuals-Q3-2026': (('Q', 2026, 3), '0', (('01', '9999999901', '01/01/2026', '31/12/2026', '0'),) + tuple(('02' if i < 3 else '03', '', f, t, '15000010') for i, (f, t) in enumerate((('01/01/2026', '31/03/2026'), ('01/04/2026', '30/06/2026'), ('01/07/2026', '30/09/2026'), ('01/10/2026', '31/12/2026')))) + (('01', '9999999919', '01/07/2026', '31/12/2026', '0'), ('02', '', '01/07/2026', '30/09/2026', '5000000'), ('03', '', '01/10/2026', '31/12/2026', '5000000')), '0'),
     '01TTS-organization-monthly-M10-2026': (('M', 2026, 10), '0', (('01', '9999999901', '01/10/2026', '30/11/2026', '0'), ('02', '', '01/10/2026', '31/10/2026', '50000001'), ('03', '', '01/11/2026', '30/11/2026', '50000000')), '0'),
+    '01TTS-declared-changed-Y2025': (('Y', 2025, None), '0', (('01', '', '01/01/2025', '31/12/2025', '0'), ('02', '', '01/01/2025', '30/06/2025', '9000000'), ('03', '', '01/07/2025', '31/12/2025', '9500000'), ('01', '', '01/01/2025', '31/03/2025', '0'), ('04', '', '01/01/2025', '31/03/2025', '2000000')), '0'),
+    '01TTS-partial-months-Y2025': (('Y', 2025, None), '0', (('01', '', '15/01/2025', '25/12/2025', '0'),) + tuple(('02' if i < 4 else '03', '', f, t, '10000001') for i, (f, t) in enumerate((('15/01/2025', '14/04/2025'), ('15/04/2025', '30/06/2025'), ('01/07/2025', '20/09/2025'), ('21/09/2025', '10/12/2025'), ('11/12/2025', '25/12/2025')))) + (('01', '', '31/01/2025', '28/02/2025', '0'), ('04', '', '31/01/2025', '28/02/2025', '3000000')), '0'),
+    '01TTS-organization-partial-month-M10-2026': (('M', 2026, 10), '0', (('01', '9999999901', '10/10/2026', '15/12/2026', '0'), ('02', '', '10/10/2026', '31/10/2026', '60000000'), ('02', '', '01/11/2026', '30/11/2026', '60000000'), ('03', '', '01/12/2026', '15/12/2026', '60000000')), '0'),
+    '01TTS-organization-declared-M10-2026': (('M', 2026, 10), '0', (('01', '9999999901', '01/09/2026', '30/11/2026', '0'), ('02', '', '01/09/2026', '30/09/2026', '40000000'), ('02', '', '01/10/2026', '31/10/2026', '40000000'), ('03', '', '01/11/2026', '30/11/2026', '40000000')), '0'),
+    '01TTS-mixed-declared-first-Y2025': (('Y', 2025, None), '0', (('01', '', '01/01/2025', '31/12/2025', '0'), ('03', '', '01/01/2025', '31/12/2025', '7000000'), ('01', '', '01/04/2025', '31/12/2025', '0'), ('03', '', '01/04/2025', '31/12/2025', '4000000')), '0'),
+    '01TTS-organization-declared-Q4-2026': (('Q', 2026, 4), '0', (('01', '9999999901', '01/09/2026', '31/12/2026', '0'), ('02', '', '01/09/2026', '30/09/2026', '30000000'), ('03', '', '01/10/2026', '31/12/2026', '30000000'), ('01', '9999999919', '01/07/2026', '31/12/2026', '0'), ('02', '', '01/07/2026', '30/09/2026', '15000000'), ('03', '', '01/10/2026', '31/12/2026', '15000000')), '0'),
+    '01TTS-organization-partial-months-Q4-2026': (('Q', 2026, 4), '0', (('01', '9999999901', '05/10/2026', '31/12/2026', '0'), ('02', '', '05/10/2026', '04/11/2026', '45000001'), ('02', '', '05/11/2026', '02/12/2026', '45000001'), ('03', '', '03/12/2026', '31/12/2026', '45000001')), '0'),
 }
 TTS_THRESHOLD = decimal.Decimal(100000000)
 TTS_02_LEAVES = {'ct20': 'ct22', 'ct21': 'ct23', 'ct22': 'ct24', 'ct22a': 'ct24a', 'ct23': 'ct25', 'ct24': 'ct26', 'ct25': 'ct27', 'ct26': 'ct28'}
@@ -1051,6 +1088,33 @@ TTS_02_LEAVES = {'ct20': 'ct22', 'ct21': 'ct23', 'ct22': 'ct24', 'ct22a': 'ct24a
 
 def _half_even(value):
     return value.quantize(decimal.Decimal(1), rounding=decimal.ROUND_HALF_EVEN)
+
+
+def _net_round(x):
+    """Math.Round of a .NET double (MidpointRounding.ToEven), x >= 0."""
+    f = math.floor(x)
+    d = x - f
+    return f + 1 if d > 0.5 else f if d < 0.5 else (f if f % 2 == 0 else f + 1)
+
+
+def tts_period_months(d1, m1, y1, d2, m2, y2):
+    """TinhTongGiaTriHD of a payment row inside one year (never the TypeScript engine): the IL's double arithmetic, in its order.
+    Whole months (case "1") return an int; the other cases ("2", "4", "5", "6.1", "6.2", "7") a float."""
+    last = calendar.monthrange(y2, m2)[1]
+    base = float((y2 - y1) * 12 + (m2 - m1))
+    if d1 == 1 and d2 == last:
+        return (y2 - y1) * 12 + m2 - m1 + 1
+    if d1 != 1 and d2 != last:
+        if d1 - d2 == 1:
+            return base
+        if d1 - d2 > 1:
+            return base - float(d1 - d2 - 1) / float(last)
+        return base + float(d2 - d1 + 1) / float(last)
+    if d1 != 1 and d2 == last and d1 - d2 < 1:
+        return base + float(d2 - d1 + 1) / float(last)
+    if d1 == 1 and d2 != last and d1 - d2 < 1:
+        return base + float(d2) / float(last)
+    return base + 1
 
 
 def tts_expected(case_id):
@@ -1064,8 +1128,10 @@ def tts_expected(case_id):
         if code == '01':
             groups.append({'mst': mst, 'periods': []})
             continue
-        months = (y2 - y1) * 12 + m2 - m1 + 1
-        groups[-1]['periods'].append({'year': y1, 'month': m1, 'months': D(months), 'value': D(months) * D(price)})
+        months = tts_period_months(d1, m1, y1, d2, m2, y2)
+        # A period not in whole months: value = Math.Round(months * giá) of doubles (half to even).
+        value = D(months) * D(price) if isinstance(months, int) else D(_net_round(months * float(price)))
+        groups[-1]['periods'].append({'year': y1, 'month': m1, 'months': months if isinstance(months, float) else D(months), 'value': value})
     totals = {}
     for g in groups:
         for p in g['periods']:
@@ -1073,9 +1139,18 @@ def tts_expected(case_id):
             totals[key] = totals.get(key, D(0)) + p['value']
     rows, ct23, ct24 = [], D(0), D(0)
     for g in groups:
-        months = sum((p['months'] for p in g['periods']), D(0))
         value = sum((p['value'] for p in g['periods']), D(0))
-        average = _half_even(value / months) if months else D(0)
+        if any(isinstance(p['months'], float) for p in g['periods']):
+            # SumTinhTongGiaTriHD / DoanhThuBinhQuanThangCuaHD with a partial period: contract months = Math.Round of the double sum
+            # in row order, average = Math.Round(value / months) of doubles, 0 when either is 0.
+            total = 0.0
+            for p in g['periods']:
+                total += float(p['months'])
+            months = D(_net_round(total))
+            average = D(_net_round(float(value) / float(months))) if months and value else D(0)
+        else:
+            months = sum((p['months'] for p in g['periods']), D(0))
+            average = _half_even(value / months) if months else D(0)
         cells = []
         for p in g['periods']:
             year_total = totals[(g['mst'], p['year'])]
@@ -1232,8 +1307,16 @@ TCKT_ROWS = {
     '01TCKT-310-hop-tac-kd-two-individuals-Q4-2026': ('01-1', (('9999999901', '02', '300000000', '300000000', False), ('9999999919', '06', '120000000', '110000000', False))),
     '01TCKT-310-bds-three-lessors-M10-2026': ('01-2', (('9999999901', '60000010', '10', False, False), ('9999999919', '1200000001', '200000000', False, False), ('9999999926', '300000000', '0', True, False))),
     '01TCKT-310-bds-occurrence-D15-10-2026': ('01-2', (('9999999933', '80000000', '20000000', False, False),)),
+    '01TCKT-310-bds-other-province-M10-2026': ('01-2', (('9999999940', '90000000', '10000000', False, False),)),
     '01TCKT-310-pl-nq43-hop-tac-kd-Q4-2026': ('01-1', (('9999999901', '06', '500000000', '500000000', True), ('9999999919', '03', '200000000', '200000000', True), ('9999999926', '05', '100000000', '80000000', False))),
+    # Nhóm 01 (0,5%) and 04 (1,5%) (htkk_web TCKT01_DECIMAL_RATE_RELEASED): ROUND(H x K) midpoints 1.500.000,5 and 1.500.004,5.
+    '01TCKT-310-rates-midpoint-Q4-2026': ('01-1', (('9999999901', '01', '300000100', '300000100', False), ('9999999919', '04', '100000300', '100000300', False))),
+    '01TCKT-310-rate-half-percent-Q4-2026': ('01-1', (('9999999926', '01', '210000000', '200000000', False),)),
 }
+# The only cases whose rate has a third decimal: ct06_tyLe is the text of the number cell at the control's 2 places, which the web
+# writes half away from zero (0,005 -> 0.01, 0,015 -> 0.02). That rule is the candidate these native cases decide (FarPoint
+# NumberCellType formats the text; its IL is not read); every other case still refuses such a rate.
+TCKT_DECIMAL_RATE_CASES = frozenset({'01TCKT-310-rates-midpoint-Q4-2026', '01TCKT-310-rate-half-percent-Q4-2026'})
 
 
 # 01/GTGT TT89 (Z5, 01_GTGT_TT89_309 sheet 01 of HTKK 5.8.4): Decimal recomputation of the source XLS formulas and the
@@ -1663,9 +1746,9 @@ def tckt_expected(case_id):
             tax = D(taxable) * rate
             if len(row) == 5:
                 tax = _round(tax - tax * D('0.3')) if row[4] else _round(tax)
-            if tax != tax.to_integral_value() or rate != rate.quantize(D('0.01')):
+            if tax != tax.to_integral_value() or (rate != rate.quantize(D('0.01')) and case_id not in TCKT_DECIMAL_RATE_CASES):
                 reject('VALUE')
-            rows.append({'ct05': mst, 'ct06_ma': code, 'ct06_tyLe': str(rate.quantize(D('0.01'))), 'ct07': revenue, 'ct08': taxable, 'ct09': str(int(tax)), **({'ct09a': '1' if row[4] else '0'} if len(row) == 5 else {})})
+            rows.append({'ct05': mst, 'ct06_ma': code, 'ct06_tyLe': str(rate.quantize(D('0.01'), rounding=decimal.ROUND_HALF_UP)), 'ct07': revenue, 'ct08': taxable, 'ct09': str(int(tax)), **({'ct09a': '1' if row[4] else '0'} if len(row) == 5 else {})})
             sums = [sums[0] + D(revenue), sums[1] + D(taxable), sums[2] + tax]
         return 'PLuc_HKD_CNKD', 'CTietBKeHKD_CNKD', rows, {'ct11': str(int(sums[0])), 'ct12': str(int(sums[1])), 'ct13': str(int(sums[2]))}
     sums = [D(0), D(0), D(0), D(0)]

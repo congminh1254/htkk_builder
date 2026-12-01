@@ -7,6 +7,10 @@ def retain(fetch,token,kind,source,case,artifact):
  try:value=fetch('/git/ref/'+name,token)
  except urllib.error.HTTPError as error:
   if error.code!=404:raise
-  value=fetch('/git/refs',token,{'ref':ref,'sha':artifact})
+  try:value=fetch('/git/refs',token,{'ref':ref,'sha':artifact})
+  except urllib.error.HTTPError as conflict:
+   # Created meanwhile (a concurrent or earlier identical write): kept only if it is exactly this anchor, re-read.
+   if conflict.code not in (409,422):raise
+   conflict.close();value=fetch('/git/ref/'+name,token)
  if not isinstance(value,dict)or value.get('ref')!=ref or value.get('object',{}).get('type')!='commit'or value['object'].get('sha')!=artifact:raise ValueError('IMMUTABLE_REF')
  return ref

@@ -72,6 +72,22 @@ class ImmutableRefTests(unittest.TestCase):
    with self.assertRaises(urllib.error.HTTPError):refs.retain(api,'fake','output',SOURCE,'case','c'*40)
    self.assertEqual(calls,[None])
 
+ def test_a_create_conflict_adopts_only_the_exact_anchor(self):
+  # A create refused because the anchor appeared meanwhile is kept only at exactly the same commit (never moved).
+  for there,ok in (('c'*40,True),('e'*40,False)):
+   for status in (409,422):
+    calls=[];saved={}
+    def api(path,token,payload=None):
+     calls.append(payload)
+     if payload:saved['value']={'ref':payload['ref'],'object':{'type':'commit','sha':there}};raise urllib.error.HTTPError('https://api.github.com',status,'private response',{},None)
+     if not saved:raise urllib.error.HTTPError('https://api.github.com',404,'test',{},None)
+     return saved['value']
+    with self.subTest(there=there,status=status):
+     if ok:self.assertEqual(refs.retain(api,'fake','output',SOURCE,'case','c'*40),'refs/tags/htkk-case-output/'+SOURCE+'/case/'+'c'*40)
+     else:
+      with self.assertRaises(ValueError):refs.retain(api,'fake','output',SOURCE,'case','c'*40)
+     self.assertEqual(len(calls),3)
+
 class ProducerAndCallbackTests(unittest.TestCase):
  def test_children_receive_no_source_actions_or_relay_credentials(self):
   environment={'PATH':'bin','HOME':'test','GH_TOKEN':'fake','SOURCE_READ_TOKEN':'fake','AGENT_AUTH_TOKEN':'fake','ACTIONS_RUNTIME_TOKEN':'fake','NODE_OPTIONS':'unsafe'}
