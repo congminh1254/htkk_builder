@@ -41,6 +41,12 @@ EXPORTER = 'lib/htkk-ntnn01-khbs.ts'
 PREAMBLE = '<?xml version="1.0" encoding="UTF-8"?>\n<HSoThueDTu '
 MAX_XML = 262144
 FIXED_DATE = '2026-11-13'
+
+
+def fixed_date(case_id):
+    """Ngày lập of a case's files and of its bổ sung (mskNgayLapKHBS): the fixed 13/11/2026, or the case's own ``fixedDate`` (the
+    W9 năm 2026 03/TNDN cases sign on 04/01/2027, after the year they amend; HtkkDeclarationCasePlans.KhbsDateText)."""
+    return case(case_id).get('fixedDate', FIXED_DATE)
 SERVICE = ('CCKK', 'Công cụ Kê khai', '0.9.2', 'hotrokekhai.net — Công cụ Kê khai, công cụ độc lập')
 MST, NAME, SIGNER = '9999999997', 'NNT KIEM THU GIA LAP - KHONG NOP', 'NGUOI KY GIA LAP'
 MENUS = {'I9': ('838', '2.5.1'), 'Y8': ('2012', '3.0.9')}
@@ -244,7 +250,7 @@ def manifest_fields(case_id):
     spec = case(case_id)
     return {'format': 'htkk-web-' + spec['producerCase'] + '-input-v1', 'sourceRepository': 'htkk-net/htkk_web', 'sourceVersion': '0.9.2',
             'caseId': case_id, 'menuId': spec['menuId'], 'htkkVersion': spec.get('htkkVersion', '5.8.2'), 'exporter': spec['exporter'], 'producer': spec['producer'],
-            'soLan': spec['soLan'], 'ngayLapKHBS': FIXED_DATE, 'expected': spec['expected'], 'inputsSynthetic': True, 'nativeAmendmentVerified': False}
+            'soLan': spec['soLan'], 'ngayLapKHBS': fixed_date(case_id), 'expected': spec['expected'], 'inputsSynthetic': True, 'nativeAmendmentVerified': False}
 
 
 def validate_manifest(manifest):
@@ -316,7 +322,7 @@ def validate_xml(body, case_id, role):
     tk = info + 'TTinTKhaiThue/TKhaiThue/'
     if (_leaf(root, info + 'TTinTKhaiThue/NNT/mst'), _leaf(root, info + 'TTinTKhaiThue/NNT/tenNNT'), _leaf(root, tk + 'nguoiKy')) != (MST, NAME, SIGNER):
         reject('IDENTITY')
-    if (_leaf(root, tk + 'maTKhai'), _leaf(root, tk + 'pbanTKhaiXML')) != MENUS[spec['menuId']] or _leaf(root, tk + 'ngayLapTKhai') != FIXED_DATE:
+    if (_leaf(root, tk + 'maTKhai'), _leaf(root, tk + 'pbanTKhaiXML')) != MENUS[spec['menuId']] or _leaf(root, tk + 'ngayLapTKhai') != fixed_date(case_id):
         reject('IDENTITY')
     if tuple(_leaf(root, tk + 'KyKKhaiThue/' + name) for name in ('kieuKy', 'kyKKhai', 'kyKKhaiTuNgay', 'kyKKhaiDenNgay')) != period_of(spec):
         reject('IDENTITY')

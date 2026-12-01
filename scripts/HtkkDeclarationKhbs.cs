@@ -21,7 +21,6 @@ using System.Text;
 using System.Windows.Forms;
 
 public sealed partial class HtkkGuiReferenceAutomation {
- private const string DeclarationKhbsDate="13/11/2026";
  // declarationKhbsStepMask bits: 1 C0 input done, 2 C0 saved, 4 C0 closed, 8 a bổ sung round opened, 16 its input done,
  // 32 Tổng hợp KHBS acknowledged, 64 intermediate bổ sung saved, 128 it was closed, 256 the 0013 prompt answered Không,
  // 512 the last round opened, 1024 the export written, 2048 a round without "Tổng hợp KHBS" (U5) found btnTongHopKHBS not shown.
@@ -100,8 +99,10 @@ public sealed partial class HtkkGuiReferenceAutomation {
   SetCheck(Named(period,"OptBosung"),true);
   string lan=declarationKhbsRound.ToString(CultureInfo.InvariantCulture);
   if(ReadableNamed(period,"txtLan").Text.Trim()!=lan)SetText(period,"txtLan",lan);
-  SetText(period,"mskNgayLapKHBS",DeclarationKhbsDate);
-  return CheckValue(Named(period,"OptBosung"))&&!CheckValue(ReadableNamed(period,"OptChinhthuc"))&&ReadableNamed(period,"txtLan").Text.Trim()==lan&&KhbsDate(ReadableNamed(period,"mskNgayLapKHBS").Text);
+  // The case's ngày lập KHBS (13/11/2026, or 04/01/2027 for the W9 năm 2026 03/TNDN cases: HtkkDeclarationCasePlans.KhbsDateText).
+  string date=HtkkDeclarationCasePlans.KhbsDateText(webCaseId);
+  SetText(period,"mskNgayLapKHBS",date);
+  return CheckValue(Named(period,"OptBosung"))&&!CheckValue(ReadableNamed(period,"OptChinhthuc"))&&ReadableNamed(period,"txtLan").Text.Trim()==lan&&HtkkDeclarationCasePlans.KhbsDateMatches(webCaseId,ReadableNamed(period,"mskNgayLapKHBS").Text);
  }
  private void DeclarationKhbsStop(HtkkAutomationStage stage){DeclarationTerminal(stage);}
  private bool DeclarationKhbsTimedOut(double seconds){

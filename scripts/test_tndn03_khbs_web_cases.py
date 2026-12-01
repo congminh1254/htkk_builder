@@ -61,7 +61,10 @@ class Tndn03KhbsWebCases(unittest.TestCase):
             self.assertEqual(set(c['expected']), {'rows', 'subitems', 'ct10', 'ct3a_1', 'ct3a_2', 'ct3b'})
             # Năm 2025 is due 31/03/2026 (GetHanNopToKhai, N8 branch): 227 days to ngày lập 13/11/2026.
             # W9 năm 2026 is due 31/03/2027: no late day to the same ngày lập.
-            self.assertEqual((c['expected']['ct3a_1'], c['expected']['ct3a_2']), ('2026-11-13', '0' if case_id in Y2026 else '227'))
+            self.assertEqual((c['expected']['ct3a_1'], c['expected']['ct3a_2']), ('2027-01-04', '0') if case_id in Y2026 else ('2026-11-13', '227'))
+            # Ngày lập of the files and of the bổ sung: 04/01/2027 for năm 2026 (after the year amended), else the fixed 13/11/2026.
+            self.assertEqual(m.fixed_date(case_id), '2027-01-04' if case_id in Y2026 else m.FIXED_DATE)
+            self.assertEqual(m.manifest_fields(case_id)['ngayLapKHBS'], m.fixed_date(case_id))
             self.assertEqual(c['expected']['subitems'][0][0], '1052')
             # The negative case changes 12 items (no B1 / B2 / B13), so its B file has fewer leaves.
             self.assertEqual(m.tax_leaf_count(case_id), {NEGATIVE: 382, '03TNDN-khbs-annex-values-Y2026': 408, '03TNDN-khbs-rate-change-Y2026': 343, ANNEX034: 341}.get(case_id, 421))
@@ -159,3 +162,24 @@ class Tndn03KhbsDriverWiring(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class Tndn03KhbsDate2026(unittest.TestCase):
+    def test_nam_2026_cases_sign_after_the_year_and_wait_for_that_day(self):
+        plans = (ROOT / 'HtkkDeclarationCasePlans.cs').read_text(encoding='utf-8')
+        khbs = (ROOT / 'HtkkDeclarationKhbs.cs').read_text(encoding='utf-8')
+        self.assertIn('internal static string KhbsDateText(string caseId){return caseId.StartsWith("03TNDN-khbs-",StringComparison.Ordinal)&&caseId.EndsWith("-Y2026",StringComparison.Ordinal)?"04/01/2027":"13/11/2026";}', plans)
+        self.assertIn('SetText(period,"mskNgayLapKHBS",date);', khbs)
+        self.assertIn('HtkkDeclarationCasePlans.KhbsDateMatches(webCaseId,', khbs)
+        for case_id in Y2026:
+            self.assertEqual(registry.not_before(registry.CASES[case_id]), '2027-01-04')
+        for case_id in set(CASES) - set(Y2026):
+            self.assertIsNone(registry.not_before(registry.CASES[case_id]))
+
+    def test_a_2026_file_dated_inside_the_year_is_refused(self):
+        case_id = '03TNDN-khbs-increase-Y2026'
+        spec = dict(m.CASES[case_id])
+        self.assertNotEqual(m.fixed_date(case_id), m.FIXED_DATE)
+        # The pinned bytes stand for a file dated 04/01/2027; a file dated 13/11/2026 has other bytes and is refused by its pin.
+        with self.assertRaises(m.NtnnKhbsWebCaseError):
+            m.validate_xml(b'<?xml version="1.0" encoding="UTF-8"?><x/>', case_id, 'web')

@@ -9,11 +9,14 @@ def document():return {'format':'htkk-web-input-publication-v2','sourceCommit':'
 import datetime
 DECEMBER=datetime.datetime(2026,12,1,0,0,5,tzinfo=datetime.timezone.utc)
 NOVEMBER=datetime.datetime(2026,11,30,23,59,59,tzinfo=datetime.timezone.utc)
+# W9: the năm 2026 03/TNDN bổ sung cases sign on 04/01/2027 (after the year they amend) and wait for that day.
+JANUARY=datetime.datetime(2027,1,4,0,0,5,tzinfo=datetime.timezone.utc)
+KHBS_2027={'03TNDN-khbs-increase-Y2026','03TNDN-khbs-annex-values-Y2026','03TNDN-khbs-rate-change-Y2026','03TNDN-khbs-header-industry-Y2026','03TNDN-khbs-annex034-Y2026'}
 class NativeCases(unittest.TestCase):
  def test_every_registered_case_and_separate_tokens_pending_before_dispatch(self):
   value=d.publication(json.dumps(document(),separators=(',',':')).encode(),'a'*40);calls=[]
-  # On/after every notBefore (2026-12-01) all registered cases are dispatched.
-  self.assertEqual(d.dispatch(value,'builder-token','source-token',lambda *args:calls.append(args),now=lambda:DECEMBER),len(d.CASES))
+  # On/after every notBefore (2026-12-01, 2027-01-04) all registered cases are dispatched.
+  self.assertEqual(d.dispatch(value,'builder-token','source-token',lambda *args:calls.append(args),now=lambda:JANUARY),len(d.CASES))
   self.assertEqual(len(calls),2*len(d.CASES))
   for index,case in enumerate(d.CASES):
    status,dispatch=calls[index*2:index*2+2]
@@ -24,8 +27,11 @@ class NativeCases(unittest.TestCase):
   deferred={c for c,v in d.case_registry.CASES.items() if 'notBefore' in v}
   # 01/GTGT TT89 tháng 12/2026: frmHTKKPeriod.CheckPeriod refuses a month after DateTime.Today.Month (0044).
   # 05/QTT năm 2026 (B9, KieuKy 12): the same CheckTuThangDenThang 0471 as 02/QTT.
-  self.assertEqual(deferred,{'02QTT-dependants-Y2026','02QTT-refund-transfer-Y2026','01GTGT-TT89-full-M12-2026','01GTGT-TT89-nq204-M12-2026','05QTT-two-employees-Y2026'})
-  for case in deferred:
+  self.assertEqual(deferred,{'02QTT-dependants-Y2026','02QTT-refund-transfer-Y2026','01GTGT-TT89-full-M12-2026','01GTGT-TT89-nq204-M12-2026','05QTT-two-employees-Y2026'}|KHBS_2027)
+  for case in KHBS_2027:
+   self.assertEqual(d.case_registry.CASES[case]['notBefore'],'2027-01-04');self.assertIs(d.case_registry.CASES[case]['releaseGate'],False)
+   self.assertEqual(d.deferred(case,DECEMBER),'2027-01-04');self.assertIsNone(d.deferred(case,JANUARY))
+  for case in deferred-KHBS_2027:
    self.assertEqual(d.case_registry.CASES[case]['notBefore'],'2026-12-01');self.assertIs(d.case_registry.CASES[case]['releaseGate'],False)
    self.assertEqual(d.deferred(case,NOVEMBER),'2026-12-01');self.assertIsNone(d.deferred(case,DECEMBER))
    # The UTC day decides: 01/12 00:30 in Hà Nội is still 30/11 UTC.
@@ -38,7 +44,7 @@ class NativeCases(unittest.TestCase):
   touched={args[2].get('context') for args in calls}|{args[2].get('inputs',{}).get('web_case_id') for args in calls}
   for case in deferred:
    self.assertNotIn(d.context(case),touched);self.assertNotIn(case,touched)
-   self.assertIn('Native case '+case+' deferred until 2026-12-01 (HTKK refuses its period before that day); not dispatched, no status.',printed)
+   self.assertIn('Native case '+case+' deferred until '+d.case_registry.CASES[case]['notBefore']+' (HTKK refuses its period before that day); not dispatched, no status.',printed)
   self.assertFalse(any(args[2].get('state')=='success' for args in calls))
  def test_compact_publication_of_every_registered_case_fits_the_dispatch_limit(self):
   # publish-htkk-web-inputs.py save_result writes the publication compactly; dispatch and native_batch refuse a body
@@ -271,7 +277,7 @@ class CaseContextDispatch(unittest.TestCase):
   self.assertLessEqual(len(declared),25);self.assertTrue({'web_request_id','web_plan_sha256'}<=declared)
   for plan,sent in (('f'*64,'f'*64),(None,'none')):
    calls=[];value=d.publication(self.body(planSha256=plan),'a'*40)
-   d.dispatch(value,'builder','source',lambda *args:calls.append(args),now=lambda:DECEMBER)
+   d.dispatch(value,'builder','source',lambda *args:calls.append(args),now=lambda:JANUARY)
    bodies=[args[2] for args in calls if args[0].endswith('/dispatches')];self.assertEqual(len(bodies),len(d.CASES))
    for body in bodies:
     with self.subTest(case=body['inputs']['web_case_id'],plan=plan):

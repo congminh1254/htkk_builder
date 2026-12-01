@@ -138,8 +138,8 @@ def native_of(case_id, created='2026-11-15'):
         text = text.replace('>' + web + '<', '>' + native + '<', 1)
     for path in sm.CASES[case_id].get('exportDates', ()):
         name = path.rsplit('/', 1)[1]
-        text = text.replace('<%s>%s<' % (name, sm.FIXED_DATE), '<%s>%s<' % (name, created), 1)
-    return text.replace('<ngayLapTKhai>' + sm.FIXED_DATE + '<', '<ngayLapTKhai>' + created + '<', 1).encode('utf-8')
+        text = text.replace('<%s>%s<' % (name, sm.fixed_date(case_id)), '<%s>%s<' % (name, created), 1)
+    return text.replace('<ngayLapTKhai>' + sm.fixed_date(case_id) + '<', '<ngayLapTKhai>' + created + '<', 1).encode('utf-8')
 
 
 class NtnnKhbsNativeOutput(unittest.TestCase):

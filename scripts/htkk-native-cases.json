@@ -6074,6 +6074,7 @@
       "outputBranch": "declaration-web-native-tndn03-khbs-increase-y2026-output",
       "statusContext": "htkk-native/tndn03-khbs-increase-y2026",
       "releaseGate": false,
+      "notBefore": "2027-01-04",
       "unit": {
         "menuId": "N8",
         "adapterVersion": "2.9.4",
@@ -6095,6 +6096,7 @@
       "outputBranch": "declaration-web-native-tndn03-khbs-annex-values-y2026-output",
       "statusContext": "htkk-native/tndn03-khbs-annex-values-y2026",
       "releaseGate": false,
+      "notBefore": "2027-01-04",
       "unit": {
         "menuId": "N8",
         "adapterVersion": "2.9.4",
@@ -6116,6 +6118,7 @@
       "outputBranch": "declaration-web-native-tndn03-khbs-rate-change-y2026-output",
       "statusContext": "htkk-native/tndn03-khbs-rate-change-y2026",
       "releaseGate": false,
+      "notBefore": "2027-01-04",
       "unit": {
         "menuId": "N8",
         "adapterVersion": "2.9.4",
@@ -6137,6 +6140,7 @@
       "outputBranch": "declaration-web-native-tndn03-khbs-header-industry-y2026-output",
       "statusContext": "htkk-native/tndn03-khbs-header-industry-y2026",
       "releaseGate": false,
+      "notBefore": "2027-01-04",
       "unit": {
         "menuId": "N8",
         "adapterVersion": "2.9.4",
@@ -6158,6 +6162,7 @@
       "outputBranch": "declaration-web-native-tndn03-khbs-annex034-y2026-output",
       "statusContext": "htkk-native/tndn03-khbs-annex034-y2026",
       "releaseGate": false,
+      "notBefore": "2027-01-04",
       "unit": {
         "menuId": "N8",
         "adapterVersion": "2.9.4",

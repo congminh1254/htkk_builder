@@ -1301,3 +1301,11 @@ day + 10, then DMNgayLe D and the weekend shift. An empty tờ khai group is dro
 
 KhbsImportTick now takes the round, because the W4 files differ in rows from one round to the next. Removing a phụ lục declared in
 the previous version is not a case: HTKK ticks and locks those phụ lục (BindDataToPhuLucSpread).
+
+## 03/TNDN năm 2026 (W9): ngày lập KHBS theo ca
+
+Các ca `03TNDN-khbs-*-Y2026` (HTKK 5.8.5) bổ sung năm 2026, nên ngày lập 13/11/2026 cố định của driver rơi vào trong năm được bổ sung
+và HTKK có thể từ chối. Ngày lập KHBS nay theo ca: `HtkkDeclarationCasePlans.KhbsDateText` (04/01/2027 cho các ca này, 13/11/2026 cho
+mọi ca khác) và `KhbsDateMatches` ở `ConfigureDeclarationKhbsPeriod`; phía Python `htkk_ntnn_khbs_web_cases.fixed_date(case)` (trường
+`fixedDate` của ca) kiểm `ngayLapTKhai` của tệp web và `ngayLapKHBS` của manifest. Registry đặt `notBefore` 2027-01-04 cho năm ca này:
+trước ngày đó chúng không được dispatch. 04/01/2027 vẫn trước hạn nộp 31/03/2027, nên không có ngày chậm nộp.

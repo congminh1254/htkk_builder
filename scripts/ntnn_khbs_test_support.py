@@ -16,7 +16,7 @@ def _tk(m, case_id, role):
     return ('<TKhaiThue><maTKhai>%s</maTKhai><tenTKhai>TO KHAI GIA LAP KIEM THU</tenTKhai><pbanTKhaiXML>%s</pbanTKhaiXML>'
             '<loaiTKhai>%s</loaiTKhai><soLan>%s</soLan><KyKKhaiThue><kieuKy>%s</kieuKy><kyKKhai>%s</kyKKhai>'
             '<kyKKhaiTuNgay>%s</kyKKhaiTuNgay><kyKKhaiDenNgay>%s</kyKKhaiDenNgay></KyKKhaiThue><ngayLapTKhai>%s</ngayLapTKhai>'
-            '<nguoiKy>%s</nguoiKy><ngayKy>%s</ngayKy></TKhaiThue>') % (ma, version, loai, lan, kind, period, start, end, m.FIXED_DATE, m.SIGNER, m.FIXED_DATE), lan
+            '<nguoiKy>%s</nguoiKy><ngayKy>%s</ngayKy></TKhaiThue>') % (ma, version, loai, lan, kind, period, start, end, m.fixed_date(case_id), m.SIGNER, m.fixed_date(case_id)), lan
 
 
 def synthetic(m, case_id, role):
