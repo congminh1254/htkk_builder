@@ -5,6 +5,7 @@ import importlib.util
 import json
 import pathlib
 import shutil
+import re
 import subprocess
 import tempfile
 import unittest
@@ -358,7 +359,10 @@ class NtnnKhbsY8Lan2Plan(unittest.TestCase):
         self.assertIn('caseId=="01NTNN-NCCNN-khbs-part1-M10-2026"||caseId=="01NTNN-NCCNN-khbs-part1-nodate-M10-2026"?%d:' % (m.tax_leaf_count(self.LAN1) + 4), plans)
         self.assertEqual(m.input_mode(self.LAN2), 'khbs-original-entry-export')
         probe = (ROOT / 'probe-htkk-windows.ps1').read_text(encoding='utf-8')
-        self.assertEqual(probe.count("@('01NTNN-NCCNN-khbs-part1-M10-2026','01NTNN-NCCNN-khbs-part2-M10-2026','01NTNN-NCCNN-khbs-lan2-M10-2026','01NTNN-NCCNN-khbs-part1-nodate-M10-2026','01NTNN-NCCNN-khbs-part2-nodate-M10-2026','01NTNN-NCCNN-khbs-part2-585-M10-2026','01NTNN-NCCNN-khbs-part2-tncn-585-M10-2026','01NTNN-NCCNN-khbs-part1-future-contract-M10-2026')"), 2)
+        entry = "@('01NTNN-NCCNN-khbs-part1-M10-2026','01NTNN-NCCNN-khbs-part2-M10-2026','01NTNN-NCCNN-khbs-lan2-M10-2026','01NTNN-NCCNN-khbs-part1-nodate-M10-2026','01NTNN-NCCNN-khbs-part2-nodate-M10-2026','01NTNN-NCCNN-khbs-part2-585-M10-2026','01NTNN-NCCNN-khbs-part2-tncn-585-M10-2026','01NTNN-NCCNN-khbs-part1-future-contract-M10-2026','01NTNN-NCCNN-khbs-add-row-M10-2026','01NTNN-NCCNN-khbs-rekey-contract-M10-2026','01NTNN-NCCNN-khbs-occurrence-D15-10-2026')"
+        self.assertEqual(probe.count(entry), 2)
+        # Every typed-entry KHBS case is judged as one (run 46700235224 matched every leaf but was judged as an imported case).
+        self.assertEqual(set(re.findall("'([^']+)'", entry)), {c for c, spec in m.CASES.items() if spec['inputMode'] == 'khbs-original-entry-export'})
 
     @unittest.skipUnless(shutil.which('mcs') and shutil.which('mono'), 'local CLR plan smoke test needs mono')
     def test_compiled_entry_rounds(self):
