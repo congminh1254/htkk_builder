@@ -91,6 +91,12 @@ class Places(unittest.TestCase):
         with self.assertRaises(ValueError):  # 0688: the cấp cục itself
             g.geography({'unit': {'menuId': 'Y7'}, 'periodLocation': {**place, 'taxOffice': '10300'}})
 
+    def test_the_driver_geography_does_not_assert_0611_for_every_case(self):
+        # The C# HtkkCaseGeography constructor asserted OfficeCode == ProfileOfficeCode for every case, so the Y7 case threw on its
+        # first geography read after the profile's signer edit (runs 46509723939, 46699645942: stage edit-signer, 5 inputs).
+        source = (pathlib.Path(__file__).resolve().parent / 'HtkkDeclarationCasePlans.cs').read_text(encoding='utf-8')
+        self.assertNotIn('if(OfficeCode!=ProfileOfficeCode', source)
+
 
 class Registry(unittest.TestCase):
     def test_only_the_other_province_cases_carry_a_place_and_every_other_case_keeps_the_defaults(self):

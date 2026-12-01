@@ -1209,7 +1209,9 @@ và 0,015 là `0.02`; I = ROUND(H × K) ra xa số 0 ở điểm giữa (1.500.0
   dòng hợp đồng (01-1 ct20, 01-2 ct22 = BA = IF(AI<>0,AI,0)) là số tháng làm tròn sau khi ImportTick tính lại, và 01-2 ct25 (AP) của
   dòng hợp đồng được `CheckChiTieu23BoTichDongHD` (CellChange_2 khi sửa giá) tích khi mọi dòng kỳ đều tích. Sửa ở web (htkk_web,
   sau cờ TTS01_PARTIAL_MONTH_RELEASED); cây web mới trùng ba tệp gốc mọi lá.
-`01TCKT-310-bds-other-province-M10-2026` (46509723939) dừng ở bước hồ sơ (`edit-signer`, editor không phải TextBox), trước mọi bước
-riêng của ca; chạy lại. `01CNKD-PL03-khbs-Q3-2026` (46510016105): tệp B HTKK kết xuất sau nhập và gõ L291 không có PLuc (PL 03) và
+`01TCKT-310-bds-other-province-M10-2026` (46509723939, rồi 46699645942) dừng ở `edit-signer` với 5 lần nhập: ô người ký đã nhập
+xong, rồi lần đọc địa bàn đầu tiên (`CaseGeography`) ném lỗi vì hàm dựng `HtkkCaseGeography` buộc CQT quản lý của kỳ bằng CQT hồ
+sơ (0611) cho mọi ca, trong khi HTKK chỉ kiểm 0611 cho D1, Z5; Y7 lấy CQT của xã nơi có bất động sản (10309, hồ sơ 10129). Đã bỏ
+kiểm này ở driver (bảng địa bàn Python vẫn giữ 0611 cho D1, Z5 và 0688). `01CNKD-PL03-khbs-Q3-2026` (46510016105): tệp B HTKK kết xuất sau nhập và gõ L291 không có PLuc (PL 03) và
 ct17 nhóm 04 thiếu 300.000 của PL 03 (3.750.000 so với 4.050.000 của web); nguyên nhân chưa xác định, cờ PL 03 giữ false.
 
