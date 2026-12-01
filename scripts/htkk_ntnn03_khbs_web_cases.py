@@ -37,7 +37,7 @@ CASES = {
         'expected': {'rows': ['(10)', '(11)'], 'subitems': [['1052', '-1000000']], 'ct10': '-1000000', **_LATE, 'ct3b': '-7200'}},
     # W4 (htkk_web gate KHBS_NTNN_ROWS_RELEASED off): row C added (100.000.000 at 5%): (8), (9), (11) of C against 0; the rate (9) is
     # an item of J1, so the new row's rate is a 01-1/KHBS row of its own. Its rate is typed after each import like the others (BU36).
-    '03NTNN-khbs-add-row-M09-2026': {'producerCase': 'ntnn03-khbs-add-row-m09-2026', 'menuId': 'J1', 'soLan': 1, 'web': (6585, 'b5c0ba6ec3c3d785a7f432ddea893e1d8976bf75fac069a8d69fb20aa5d2c8db'), 'original': (2485, '54ac4624a7f5465681eff4f3ae45f0776669f4c2c0a2ad32824bbe78def5829e'), 'prior': None, 'leafTarget': 194,
+    '03NTNN-khbs-add-row-M09-2026': {'producerCase': 'ntnn03-khbs-add-row-m09-2026', 'menuId': 'J1', 'soLan': 1, 'web': (6591, 'aba36672ffbef01060ebec307215e636c59d17d90ae56c35acac345999b6c722'), 'original': (2485, '54ac4624a7f5465681eff4f3ae45f0776669f4c2c0a2ad32824bbe78def5829e'), 'prior': None, 'leafTarget': 194,
         'expected': {'rows': ['(8)', '(9)', '(11)'], 'subitems': [['1052', '5000000']], 'ct10': '5000000', 'ct3a_1': '2026-11-13', 'ct3a_2': '24', 'ct3b': '36000'}},
 }
 # Public HTKK catalogue texts of J1 that the native 01/KHBS / 01-1/KHBS may carry beyond the reviewed files, so that a differing export

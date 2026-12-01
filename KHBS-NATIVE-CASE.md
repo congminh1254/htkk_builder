@@ -1309,3 +1309,17 @@ và HTKK có thể từ chối. Ngày lập KHBS nay theo ca: `HtkkDeclarationCa
 mọi ca khác) và `KhbsDateMatches` ở `ConfigureDeclarationKhbsPeriod`; phía Python `htkk_ntnn_khbs_web_cases.fixed_date(case)` (trường
 `fixedDate` của ca) kiểm `ngayLapTKhai` của tệp web và `ngayLapKHBS` của manifest. Registry đặt `notBefore` 2027-01-04 cho năm ca này:
 trước ngày đó chúng không được dispatch. 04/01/2027 vẫn trước hạn nộp 31/03/2027, nên không có ngày chậm nộp.
+
+### W4 release 46693777660 (collector 46700284646)
+
+Nine cases matched every leaf: 01TCKT-310-khbs-add-row / -remove-row / -table-only (Q4) and -occurrence-D15-10-2026, 05KK-PBT-khbs-add-row
+/ -add-annex / -only-Q3-2026, 01NTNN-khbs-remove-row-M09-2026 and 01NTNN-khbs-rekey-date-M09-2026. Five failed:
+
+- 01NTNN-NCCNN-khbs-add-row-M10-2026 (run 46700215670), -rekey-contract- (46700224921), 03NTNN-khbs-add-row-M09-2026 (46700241270):
+  structure and leaf counts matched (the F5 row insert in round 1 worked), only ct04 / ct05 / ct06 of the tỷ lệ rows differed (6, 12,
+  3 leaves): HTKK writes "0,00" / "5,00" (the source cell's format) and ct06 "5". Fixed in htkk_web; the pins follow the new files.
+- 01NTNN-NCCNN-khbs-occurrence-D15-10-2026 (46700235224): matched every leaf, but the probe's typed-entry list did not name it;
+  fixed (the list now names the three W4 typed cases and is checked against the inputMode of the contract).
+- 05KK-TT89-PBT-khbs-Q4-2026 (46700273357): the 05-1/PBT group had another number of rows and HTKK wrote a Muc_I.2 row; the export
+  was refused by the privacy check (a text-other leaf, most likely a row key built from the case's own texts). The case now carries
+  the KHBS key allowance (catalogueTexts) so its rerun is retained; htkk_web writes Muc_I.2 as for L7 with an empty xã.
