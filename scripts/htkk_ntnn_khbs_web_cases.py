@@ -454,7 +454,7 @@ KEY_PATH_SUFFIX = 'PL01_1_KHBS/Muc_A/DSachHSo/BKeHSo/CTietHSo/ChiTiet/ct3_2_ten'
 
 
 def catalogue_texts(case_id, items, allowed):
-    """Extra texts a case's native export may carry (02/QTT-TNCN, 05/QTT-TNCN, 03/TNDN, 03/NTNN, 01/TCKT, 01/GTGT TT89, 04/GTGT and the HTKK 5.8.5 Y8 cases only, ``catalogueTexts``): the public HTKK catalogue texts of the
+    """Extra texts a case's native export may carry (02/QTT-TNCN, 05/QTT-TNCN, 03/TNDN, 03/NTNN, 01/TCKT, 01/GTGT TT89, 04/GTGT and the HTKK 5.8.5 Y8 cases and the W4 Z8 05-1/PBT case only, ``catalogueTexts``): the public HTKK catalogue texts of the
     menu, and on the 01-1/KHBS row key leaf a ' - '-joined key whose every piece is empty, a text of the case's files or a bounded
     number/code/date shape. Every other case gets none."""
     spec = case(case_id)

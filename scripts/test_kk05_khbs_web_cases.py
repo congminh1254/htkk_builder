@@ -147,3 +147,17 @@ class Kk05KhbsDriverWiring(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class Kk05Tt89PbtRetention(unittest.TestCase):
+    # Run 46700273357 (05KK-TT89-PBT-khbs-Q4-2026) was refused by the privacy check on a text-other leaf: the case now carries the Z8
+    # catalogue texts, so a 01-1/KHBS row key built from its own texts in another arrangement is accepted, an unknown text is not.
+    def test_z8_pbt_case_accepts_keys_of_its_own_texts_only(self):
+        case = '05KK-TT89-PBT-khbs-Q4-2026'
+        self.assertIn('[14] - Số thuế TNCN đã khấu trừ', m.case(case)['catalogueTexts'])
+        allowed = frozenset(('00001', 'Phường Đồ Sơn', 'Thành phố Hải Phòng', 'Thuế cơ sở 6 Thành phố Hải Phòng'))
+        path = 'HSoThueDTu/HSoKhaiThue/PLuc/PL01_1_KHBS/Muc_A/DSachHSo/BKeHSo/CTietHSo/ChiTiet/ct3_2_ten'
+        good = '00001 - Thành phố Hải Phòng - Thuế cơ sở 6 Thành phố Hải Phòng'
+        self.assertIn(good, m.catalogue_texts(case, [(path, good)], allowed))
+        self.assertNotIn('00001 - KHAC', m.catalogue_texts(case, [(path, '00001 - KHAC')], allowed))
+        self.assertEqual(m.catalogue_texts('05KK-PBT-khbs-Q3-2026', [(path, good)], allowed), frozenset())

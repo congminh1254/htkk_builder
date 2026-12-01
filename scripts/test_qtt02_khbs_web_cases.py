@@ -133,7 +133,8 @@ class Qtt02KhbsNativeRetention(unittest.TestCase):
             self.assertIn(text, extra)
         # Every other KHBS case keeps the exact input-text rule.
         for case_id in m.NTNN_CASES + m.KK05_CASES + m.CNKD_CASES:
-            if case_id in m.Y8_585_CASES:
+            # The W4 Z8 05-1/PBT case carries the Z8 catalogue (its export was refused at XML_PRIVACY, run 46700273357).
+            if case_id in m.Y8_585_CASES or case_id == '05KK-TT89-PBT-khbs-Q4-2026':
                 continue
             self.assertEqual(m.catalogue_texts(case_id, items, allowed), frozenset())
         # The HTKK 5.8.5 Y8 cases accept the DM_MaTM names of the 5.8.5 Y8 tiểu mục (and the shaped row keys) only.
