@@ -3568,7 +3568,21 @@
         "01GTGT-TT89-khbs-refund-recovery-M10-2026",
         "01GTGT-khbs-ct21-on-to-sale-M10-2026",
         "01GTGT-khbs-annex12-remove-M10-2026",
-        "01GTGT-khbs-annex12-only-M10-2026"
+        "01GTGT-khbs-annex12-only-M10-2026",
+        "01NTNN-NCCNN-khbs-add-row-M10-2026",
+        "01NTNN-khbs-remove-row-M09-2026",
+        "01NTNN-NCCNN-khbs-rekey-contract-M10-2026",
+        "01NTNN-khbs-rekey-date-M09-2026",
+        "01NTNN-NCCNN-khbs-occurrence-D15-10-2026",
+        "03NTNN-khbs-add-row-M09-2026",
+        "01TCKT-310-khbs-add-row-hop-tac-kd-Q4-2026",
+        "01TCKT-310-khbs-remove-row-hop-tac-kd-Q4-2026",
+        "01TCKT-310-khbs-table-only-hop-tac-kd-Q4-2026",
+        "01TCKT-310-khbs-occurrence-D15-10-2026",
+        "05KK-PBT-khbs-add-row-Q3-2026",
+        "05KK-PBT-khbs-add-annex-Q3-2026",
+        "05KK-TT89-PBT-khbs-Q4-2026",
+        "05KK-PBT-khbs-only-Q3-2026"
       ]
     },
     "webCaseEditCount": {

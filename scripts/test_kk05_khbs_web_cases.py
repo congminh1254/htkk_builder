@@ -23,6 +23,8 @@ support = load('ntnn_khbs_test_support_kk05', 'ntnn_khbs_test_support.py')
 sm = support.pin(load('htkk_ntnn_khbs_web_cases_kk05_pinned', 'htkk_ntnn_khbs_web_cases.py'))
 registry = load('htkk_native_cases_kk05', 'htkk_native_cases.py')
 CASES = ('05KK-khbs-increase-Q3-2026', '05KK-khbs-lan2-Q3-2026', '05KK-khbs-decrease-Q3-2026', '05KK-TT89-khbs-increase-Q4-2026', '05KK-khbs-increase-M03-2026', '05KK-PBT-khbs-Q3-2026', '05KK-PBT-nomst-khbs-Q3-2026')
+# W4 observation cases (htkk_web KHBS_05KK_PBT_ROWS/ADD/TT89_PBT/ONLY_RELEASED off).
+W4_CASES = ('05KK-PBT-khbs-add-row-Q3-2026', '05KK-PBT-khbs-add-annex-Q3-2026', '05KK-TT89-PBT-khbs-Q4-2026', '05KK-PBT-khbs-only-Q3-2026')
 MONTH = '05KK-khbs-increase-M03-2026'
 PBT = '05KK-PBT-khbs-Q3-2026'
 PBT_NO_MST = '05KK-PBT-nomst-khbs-Q3-2026'
@@ -39,8 +41,10 @@ def manifest(case_id, module):
 
 class Kk05KhbsWebCases(unittest.TestCase):
     def test_five_cases_merged_with_their_own_producer_menus_and_periods(self):
-        self.assertEqual(m.KK05_CASES, CASES)
-        self.assertEqual(set(kk05.CASES), set(CASES))
+        self.assertEqual(m.KK05_CASES, CASES + W4_CASES)
+        self.assertEqual(set(kk05.CASES), set(CASES + W4_CASES))
+        self.assertEqual(kk05.CASES['05KK-PBT-khbs-add-annex-Q3-2026']['originalAnnexParts'], ())
+        self.assertTrue(all(kk05.CASES[c]['annexParts'] == (kk05.PBT,) and kk05.CASES[c]['inputMode'] == kk05.IMPORT_TICK for c in W4_CASES))
         self.assertFalse(set(m.NTNN_CASES) & set(CASES))
         self.assertEqual((m.MENUS['L7'], m.MENUS['Z8']), (('864', '2.9.3'), ('2036', '3.0.9')))
         self.assertEqual(m.PERIODS['L7'], ('Q', '3/2026', '01/07/2026', '30/09/2026'))
@@ -106,15 +110,18 @@ class Kk05KhbsDriverWiring(unittest.TestCase):
         ids = re.search(r'KhbsCaseIds=new string\[\]\{(.*?)\};', plans, re.S).group(1)
         self.assertEqual(set(re.findall('"([^"]+)"', ids)), set(registry.NTNN_KHBS_CASES))
         self.assertRegex(plans, r'KhbsSoLan\(string caseId\)\{return [^;]*caseId=="05KK-khbs-lan2-Q3-2026"[^;]*\?2:')
-        counts = re.search(r'int leaves=caseId=="05KK-khbs-increase-Q3-2026"\|\|caseId=="05KK-khbs-increase-M03-2026"\?(\d+):caseId=="05KK-TT89-khbs-increase-Q4-2026"\?(\d+):caseId=="05KK-PBT-khbs-Q3-2026"\|\|caseId=="05KK-PBT-nomst-khbs-Q3-2026"\?(\d+):(\d+);', plans)
+        counts = re.search(r'int leaves=caseId=="05KK-khbs-increase-Q3-2026"\|\|caseId=="05KK-khbs-increase-M03-2026"\?(\d+):caseId=="05KK-TT89-khbs-increase-Q4-2026"\?(\d+):caseId=="05KK-PBT-khbs-Q3-2026"\|\|caseId=="05KK-PBT-nomst-khbs-Q3-2026"\?(\d+):\n   // W4[^\n]*\n   caseId=="05KK-PBT-khbs-add-row-Q3-2026"\|\|caseId=="05KK-PBT-khbs-add-annex-Q3-2026"\?(\d+):caseId=="05KK-PBT-khbs-only-Q3-2026"\?(\d+):caseId=="05KK-TT89-PBT-khbs-Q4-2026"\?(\d+):(\d+);', plans)
         self.assertIsNotNone(counts)
         expected = [m.tax_leaf_count(c) + 4 for c in ('05KK-khbs-increase-Q3-2026', '05KK-TT89-khbs-increase-Q4-2026', PBT)]
         self.assertEqual([int(x) for x in counts.groups()[:3]], expected)
         self.assertEqual(m.tax_leaf_count(MONTH) + 4, int(counts.group(1)))
         self.assertEqual(m.tax_leaf_count(PBT_NO_MST) + 4, int(counts.group(3)))
-        self.assertIn('bool pbt=caseId=="05KK-PBT-khbs-Q3-2026"||caseId=="05KK-PBT-nomst-khbs-Q3-2026",month=', plans)
+        self.assertIn('bool pbt=caseId=="05KK-PBT-khbs-Q3-2026"||caseId=="05KK-PBT-nomst-khbs-Q3-2026"||caseId=="05KK-PBT-khbs-add-row-Q3-2026"||caseId=="05KK-PBT-khbs-add-annex-Q3-2026"||caseId=="05KK-PBT-khbs-only-Q3-2026",month=', plans)
         self.assertIn('month?"month":"quarter","19","2026",month?"03":"3",month?"01/03/2026":"01/07/2026",month?"31/03/2026":"30/09/2026"', plans)
-        self.assertEqual({m.tax_leaf_count(c) + 4 for c in ('05KK-khbs-lan2-Q3-2026', '05KK-khbs-decrease-Q3-2026')}, {int(counts.group(4))})
+        self.assertEqual({m.tax_leaf_count(c) + 4 for c in ('05KK-khbs-lan2-Q3-2026', '05KK-khbs-decrease-Q3-2026')}, {int(counts.group(7))})
+        # W4 observation cases: web B leaves + 4 each.
+        self.assertEqual({m.tax_leaf_count(c) + 4 for c in ('05KK-PBT-khbs-add-row-Q3-2026', '05KK-PBT-khbs-add-annex-Q3-2026')}, {int(counts.group(4))})
+        self.assertEqual([m.tax_leaf_count(c) + 4 for c in ('05KK-PBT-khbs-only-Q3-2026', '05KK-TT89-PBT-khbs-Q4-2026')], [int(counts.group(5)), int(counts.group(6))])
         self.assertIn('"Validate/KHBS_05_KK_TNCN_TT80_293.xsd","91a2d625d1ddeaf5fe71fb5ca0413d25d063d3adb99e9b975e322d95a56d8ec4"', plans)
         self.assertIn('"Validate/KHBS_05_KK_TNCN_TT89_309.xsd","619a2ecf3228d80742e9dbea5c3939308f74fea55a94073e33bbc7efb23bdf97"', plans)
         self.assertIn('internal static HtkkDeclarationTickPlan KhbsImportTick(string caseId){return caseId=="05KK-PBT-khbs-Q3-2026"||caseId=="05KK-PBT-nomst-khbs-Q3-2026"?ImportTick("05KK-PBT-two-provinces-Q3-2026"):', plans)
@@ -122,7 +129,7 @@ class Kk05KhbsDriverWiring(unittest.TestCase):
     def test_driver_runs_the_tick_plan_in_every_khbs_round_and_resets_it(self):
         web = (ROOT / 'HtkkDeclarationWebImport.cs').read_text(encoding='utf-8')
         khbs = (ROOT / 'HtkkDeclarationKhbs.cs').read_text(encoding='utf-8')
-        self.assertIn('declarationTickPlan=DeclarationKhbsMode()?HtkkDeclarationCasePlans.KhbsImportTick(declarationPlan.CaseId):HtkkDeclarationCasePlans.ImportTick(declarationPlan.CaseId);', web)
+        self.assertIn('declarationTickPlan=DeclarationKhbsMode()?HtkkDeclarationCasePlans.KhbsImportTick(declarationPlan.CaseId,declarationKhbsRound):HtkkDeclarationCasePlans.ImportTick(declarationPlan.CaseId);', web)
         reset = khbs[khbs.index('private void BeginDeclarationKhbsRound()'):]
         for field in ('declarationTickPlannedCount=0', 'declarationTickActionCount=0', 'declarationTickMethodPinsMatched=false', 'declarationTickEditsMatched=false', 'declarationTickTicksMatched=false'):
             self.assertIn(field, reset)
@@ -131,7 +138,7 @@ class Kk05KhbsDriverWiring(unittest.TestCase):
         probe = (ROOT / 'probe-htkk-windows.ps1').read_text(encoding='utf-8')
         formats = (ROOT / 'HtkkNativeCaseFormats.ps1').read_text(encoding='utf-8')
         self.assertIn("$HtkkNtnnKhbsLan2Cases=@('01NTNN-khbs-lan2-M09-2026','01NTNN-NCCNN-khbs-lan2-M10-2026','05KK-khbs-lan2-Q3-2026','01CNKD-khbs-lan2-Q3-2026','02QTT-khbs-lan2-Y2025','05QTT-khbs-lan2-Y2025','05QTT-khbs-lan2-add-employee-Y2025','03TNDN-khbs-lan2-Y2025','03NTNN-khbs-lan2-M09-2026','01TCKT-310-khbs-lan2-hop-tac-kd-Q4-2026','01GTGT-TT89-khbs-lan2-increase-M10-2026','01GTGT-TT89-khbs-lan2-decrease-M10-2026','01GTGT-TT89-khbs-lan2-increase-Q4-2026','04GTGT-TT89-khbs-lan2-increase-M10-2026')", formats)
-        self.assertIn("$HtkkNtnnKhbsTickCases=@('05KK-PBT-khbs-Q3-2026','05KK-PBT-nomst-khbs-Q3-2026','01CNKD-PL01-khbs-Q3-2026','03NTNN-khbs-increase-M09-2026','03NTNN-khbs-lan2-M09-2026','03NTNN-khbs-decrease-M09-2026','01CNKD-PL03-khbs-Q3-2026','04GTGT-TT89-khbs-annex-M10-2026')", formats)
+        self.assertIn("$HtkkNtnnKhbsTickCases=@('05KK-PBT-khbs-Q3-2026','05KK-PBT-nomst-khbs-Q3-2026','01CNKD-PL01-khbs-Q3-2026','03NTNN-khbs-increase-M09-2026','03NTNN-khbs-lan2-M09-2026','03NTNN-khbs-decrease-M09-2026','01CNKD-PL03-khbs-Q3-2026','04GTGT-TT89-khbs-annex-M10-2026','03NTNN-khbs-add-row-M09-2026','05KK-PBT-khbs-add-row-Q3-2026','05KK-PBT-khbs-add-annex-Q3-2026','05KK-TT89-PBT-khbs-Q4-2026','05KK-PBT-khbs-only-Q3-2026')", formats)
         self.assertIn('$khbsLan2=$env:EXPECTED_WEB_CASE_ID -cin $HtkkNtnnKhbsLan2Cases', probe)
         self.assertIn('$khbsTickCase=$env:EXPECTED_WEB_CASE_ID -cin $HtkkNtnnKhbsTickCases', probe)
         self.assertIn('if($khbsTickCase){$matched=$matched -and $lastGui.declarationTickMethodPinsMatched', probe)

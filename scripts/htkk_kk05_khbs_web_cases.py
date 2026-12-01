@@ -40,6 +40,22 @@ CASES = {
     '05KK-PBT-nomst-khbs-Q3-2026': {'producerCase': 'kk05-pbt-nomst-khbs-q3-2026', 'menuId': 'L7', 'soLan': 1, 'web': (7431, 'b04f39670dc346f449478eb09c0c3b63473ed847e941e8448c7aab4f5f50c68e'), 'original': (3545, 'af7979790358175e67f9e7751902827db28e2376ffe04d29cea97c984b0b97b3'), 'prior': None, 'leafTarget': 230,
         'annexParts': (PBT,), 'inputMode': IMPORT_TICK,
         'expected': {'rows': ['[29]', '[30]', '[14]'], 'subitems': [['1001', '1000000']], 'allocation': [['', '10300', '1000000']], 'ct10': '1000000', 'ct11': '1000000', 'ct3a_1': '2026-11-13', 'ct3a_2': '14', 'ct3b': '4200'}},
+    # W4 observation cases (htkk_web gates KHBS_05KK_PBT_ROWS/ADD/TT89_PBT/ONLY_RELEASED, all off; producer unreleasedScope): a
+    # branch added to a lần đầu with the head office alone (its [10]…[14] against 0, its Muc_I.2 group), the table added on the bổ sung
+    # (the lần đầu without it: originalAnnexParts empty), Z8 with the table (no ten_xa cell in the Z8 sheet: empty key part, no Muc_I.2
+    # row by static reading) and only the table changed (the tờ khai group dropped).
+    '05KK-PBT-khbs-add-row-Q3-2026': {'producerCase': 'kk05-pbt-khbs-add-row-q3-2026', 'menuId': 'L7', 'soLan': 1, 'web': (10595, '10e5661c7c893b121e2b70c12bd451bf4430302b2ff89222788cf563af2b93d3'), 'original': (3020, '5a74bf05462d83c106732e3a2c243ccf7e8b760d6f6f830f2743bca0a47e46b6'), 'prior': None, 'leafTarget': 360,
+        'annexParts': (PBT,), 'inputMode': IMPORT_TICK,
+        'expected': {'rows': ['[18]', '[19]', '[21]', '[22]', '[26]', '[27]', '[29]', '[30]', '[10]', '[11]', '[12]', '[13]', '[14]'], 'subitems': [['1001', '3000000']], 'allocation': [['00001', '10300', '3000000']], 'ct10': '3000000', 'ct11': '3000000', 'ct3a_1': '2026-11-13', 'ct3a_2': '14', 'ct3b': '12600'}},
+    '05KK-PBT-khbs-add-annex-Q3-2026': {'producerCase': 'kk05-pbt-khbs-add-annex-q3-2026', 'menuId': 'L7', 'soLan': 1, 'web': (11135, 'd99940bd7f14e525b276615f33cdda5fda13071d1f3fde4bd4df9192e14e1136'), 'original': (2003, '077189398fbc32706962038d3c135ac16cdb83c5a9b356cbf20442a14919ed65'), 'prior': None, 'leafTarget': 360,
+        'annexParts': (PBT,), 'originalAnnexParts': (), 'inputMode': IMPORT_TICK,
+        'expected': {'rows': ['[29]', '[30]', '[10]', '[10]', '[11]', '[11]', '[12]', '[12]', '[13]', '[13]', '[14]', '[14]'], 'subitems': [['1001', '1000000']], 'allocation': [['9999999997', '10100', '6000000'], ['00001', '10300', '4000000']], 'ct10': '1000000', 'ct11': '10000000', 'ct3a_1': '2026-11-13', 'ct3a_2': '14', 'ct3b': '0'}},
+    '05KK-TT89-PBT-khbs-Q4-2026': {'producerCase': 'kk05-tt89-pbt-khbs-q4-2026', 'menuId': 'Z8', 'soLan': 1, 'web': (7308, 'e3e638b0548b2cca48e0b262739aa29a008dddef0d10e3870c9b30c5d3db85b9'), 'original': (3724, '2be9f14424e207ad2a88ee2edc0619fac48a251a1c9f804e396248990790419d'), 'prior': None, 'leafTarget': 237,
+        'annexParts': (PBT,), 'inputMode': IMPORT_TICK,
+        'expected': {'rows': ['[42]', '[43]', '[14]'], 'subitems': [['1001', '1000000']], 'allocation': [], 'ct10': '1000000', 'ct11': '0', 'ct3a_1': '2026-11-13', 'ct3a_2': '0', 'ct3b': '0'}},
+    '05KK-PBT-khbs-only-Q3-2026': {'producerCase': 'kk05-pbt-khbs-only-q3-2026', 'menuId': 'L7', 'soLan': 1, 'web': (7483, 'd2b330bf43f6ac2b85acb1d985e6e6191ea73faaec11aae6f722597b8e46654a'), 'original': (3541, '7f42c909ac6ba799691bf3f560211ce3fb20b4fa94a52ad7b4cc5c5fda70c69e'), 'prior': None, 'leafTarget': 228,
+        'annexParts': (PBT,), 'inputMode': IMPORT_TICK,
+        'expected': {'rows': ['[14]', '[14]'], 'subitems': [], 'allocation': [['9999999997', '10100', '-1000000'], ['00001', '10300', '1000000']], 'ct10': '0', 'ct11': '0', 'ct3a_1': '', 'ct3a_2': '0', 'ct3b': '0'}},
 }
 for _spec in CASES.values():
     _spec.setdefault('annexParts', ())

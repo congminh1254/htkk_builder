@@ -155,7 +155,7 @@ TRUSTED_ADAPTERS={
  # KHBS 01/NTNN: I9 imported (C0 and bổ sung), Y8 typed (the original import resets the Y8 tables); lần 2 has its own adapter.
  '01-ntnn-tt80-2.5.1-khbs':{'producer':NTNN_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':[],'driver':NTNN_KHBS_DRIVER,'menuId':'I9','xmlVersion':'2.5.1','periods':{'month':('09/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.2'},
  '01-ntnn-tt80-2.5.1-khbs-lan2':{'producer':NTNN_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':[],'driver':NTNN_KHBS_DRIVER,'menuId':'I9','xmlVersion':'2.5.1','periods':{'month':('09/2026',)},'amendmentOrder':2,'htkkVersion':'5.8.2'},
- '01-ntnn-nccnn-tt89-3.0.9-khbs':{'producer':NTNN_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':[],'driver':NTNN_KHBS_DRIVER,'menuId':'Y8','xmlVersion':'3.0.9','periods':{'month':('10/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.2'},
+ '01-ntnn-nccnn-tt89-3.0.9-khbs':{'producer':NTNN_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':[],'driver':NTNN_KHBS_DRIVER,'menuId':'Y8','xmlVersion':'3.0.9','periods':{'month':('10/2026',),'day':('15/10/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.2'},
  '01-ntnn-nccnn-tt89-3.0.9-khbs-lan2':{'producer':NTNN_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':[],'driver':NTNN_KHBS_DRIVER,'menuId':'Y8','xmlVersion':'3.0.9','periods':{'month':('10/2026',)},'amendmentOrder':2,'htkkVersion':'5.8.2'},
  # HTKK 5.8.5 observation cases of Y8 KHBS (lần 1, typed like the 5.8.2 ones): mục II under the 5.8.5 MapMCT_TieuMuc / MapMCT
  # (HTKK-5.8.5-IMPACT.md section 2) and phần I with a contract dated after the run day (checkTKChinh 5.8.5 drops E_33 / E_36).
@@ -166,6 +166,9 @@ TRUSTED_ADAPTERS={
  '05-kk-tncn-2.9.3-khbs-lan2':{'producer':KK05_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':[],'driver':NTNN_KHBS_DRIVER,'menuId':'L7','xmlVersion':'2.9.3','periods':{'quarter':('3/2026',)},'amendmentOrder':2,'htkkVersion':'5.8.2'},
  '05-kk-tncn-2.9.3-khbs-pbt':{'producer':KK05_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':['01-1'],'driver':NTNN_KHBS_DRIVER,'menuId':'L7','xmlVersion':'2.9.3','periods':{'quarter':('3/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.2','tick':True},
  '05-kk-tncn-tt89-3.0.9-khbs':{'producer':KK05_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':[],'driver':NTNN_KHBS_DRIVER,'menuId':'Z8','xmlVersion':'3.0.9','periods':{'quarter':('4/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.2'},
+ # W4: Z8 quý 4/2026 with 05-1/PBT (05KK-TT89-PBT-khbs-Q4-2026), imported then its Thuế tỉnh/CCT chosen again (the tick plan of
+ # 05KK-TT89-PBT-two-provinces-Q4-2026, whose lần đầu matched).
+ '05-kk-tncn-tt89-3.0.9-khbs-pbt':{'producer':KK05_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':['01-1'],'driver':NTNN_KHBS_DRIVER,'menuId':'Z8','xmlVersion':'3.0.9','periods':{'quarter':('4/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.2','tick':True},
  # KHBS 01/CNKD: U5 3.1.0 quý 3/2026, imported; lần 2 has its own adapter; the PL 01 case is imported then its giảm thuế ticks
  # made again in the grid (KhbsImportTick = the reviewed tick plan of the lần đầu PL 01 case).
  '01-cnkd-hkd-3.1.0-khbs':{'producer':CNKD_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':[],'driver':NTNN_KHBS_DRIVER,'menuId':'U5','xmlVersion':'3.1.0','periods':{'quarter':('3/2026',),'month':('10/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.2','summary':False},
@@ -195,7 +198,7 @@ TRUSTED_ADAPTERS={
  # lần 2 has its own adapter.
  '01-tckt-tt89-3.1.0-khbs-bk1':{'producer':TCKT01_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':['01-1'],'driver':NTNN_KHBS_DRIVER,'menuId':'Y7','xmlVersion':'3.1.0','periods':{'quarter':('4/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.2'},
  '01-tckt-tt89-3.1.0-khbs-bk1-lan2':{'producer':TCKT01_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':['01-1'],'driver':NTNN_KHBS_DRIVER,'menuId':'Y7','xmlVersion':'3.1.0','periods':{'quarter':('4/2026',)},'amendmentOrder':2,'htkkVersion':'5.8.2'},
- '01-tckt-tt89-3.1.0-khbs-bk2':{'producer':TCKT01_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':['01-2'],'driver':NTNN_KHBS_DRIVER,'menuId':'Y7','xmlVersion':'3.1.0','periods':{'month':('10/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.2'},
+ '01-tckt-tt89-3.1.0-khbs-bk2':{'producer':TCKT01_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':['01-2'],'driver':NTNN_KHBS_DRIVER,'menuId':'Y7','xmlVersion':'3.1.0','periods':{'month':('10/2026',),'day':('15/10/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.2'},
  # J1 03/NTNN 3.0.8 (non-gating): KieuKy 18 like I9; FinishImportXML clears rate [9], so the case uses rate 0.
  '03-ntnn-tt80-3.0.8':_declaration('J1','3.0.8',{'month':('10/2026',),'day':('20/10/2026',)},[]),
  # D6/Y1 04/NTNN quyết toán (non-gating): KieuKy 22 = SetLayoutToKhaiTuNgayDenNgay, period 'range' (from-to

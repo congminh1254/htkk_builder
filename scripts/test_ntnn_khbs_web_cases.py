@@ -39,7 +39,10 @@ class NtnnKhbsWebCases(unittest.TestCase):
         self.assertEqual(sorted(m.NTNN_CASES), sorted(['01NTNN-khbs-grossup-lan1-M09-2026', '01NTNN-khbs-lan2-M09-2026', '01NTNN-khbs-decrease-M09-2026',
                                                   '01NTNN-NCCNN-khbs-part1-M10-2026', '01NTNN-NCCNN-khbs-part2-M10-2026', '01NTNN-NCCNN-khbs-lan2-M10-2026',
                                                   '01NTNN-NCCNN-khbs-part1-nodate-M10-2026', '01NTNN-NCCNN-khbs-part2-nodate-M10-2026',
-                                                  '01NTNN-NCCNN-khbs-part2-585-M10-2026', '01NTNN-NCCNN-khbs-part2-tncn-585-M10-2026', '01NTNN-NCCNN-khbs-part1-future-contract-M10-2026']))
+                                                  '01NTNN-NCCNN-khbs-part2-585-M10-2026', '01NTNN-NCCNN-khbs-part2-tncn-585-M10-2026', '01NTNN-NCCNN-khbs-part1-future-contract-M10-2026',
+                                                  # W4 observation cases (htkk_web KHBS_NTNN_ROWS/REKEY/OCCURRENCE_RELEASED off).
+                                                  '01NTNN-NCCNN-khbs-add-row-M10-2026', '01NTNN-khbs-remove-row-M09-2026', '01NTNN-NCCNN-khbs-rekey-contract-M10-2026',
+                                                  '01NTNN-khbs-rekey-date-M09-2026', '01NTNN-NCCNN-khbs-occurrence-D15-10-2026']))
         for case_id, c in m.CASES.items():
             self.assertEqual(m.names(case_id)[-2:], (m.WEB_NAME, m.MANIFEST_NAME))
             self.assertEqual(m.names(case_id)[0], m.ORIGINAL_NAME)
@@ -55,7 +58,9 @@ class NtnnKhbsWebCases(unittest.TestCase):
         # The lần-2 previous version is the lần-1 case's own file, and every I9 case starts from the same lần đầu.
         lan1, lan2 = m.CASES['01NTNN-khbs-grossup-lan1-M09-2026'], m.CASES['01NTNN-khbs-lan2-M09-2026']
         self.assertEqual(lan2['prior'], lan1['web'])
-        self.assertEqual(len({c['original'] for c in m.CASES.values() if c['menuId'] == 'I9'}), 1)
+        # Every I9 case shares one lần đầu, except the W4 row-removal case whose lần đầu has a second contractor.
+        self.assertEqual(len({c['original'] for k, c in m.CASES.items() if c['menuId'] == 'I9' and k != '01NTNN-khbs-remove-row-M09-2026'}), 1)
+        self.assertNotEqual(m.CASES['01NTNN-khbs-remove-row-M09-2026']['original'], lan1['original'])
         # Y8 lần 2: the previous version is the phần I lần-1 case's own file, on the same lần đầu.
         y8_lan1, y8_lan2 = m.CASES['01NTNN-NCCNN-khbs-part1-M10-2026'], m.CASES['01NTNN-NCCNN-khbs-lan2-M10-2026']
         self.assertEqual((y8_lan2['soLan'], y8_lan2['prior'], y8_lan2['original']), (2, y8_lan1['web'], y8_lan1['original']))
