@@ -1199,3 +1199,17 @@ kích hoạt bằng nhấp thật vào tab như các sửa combo (`DeclarationTi
 đường editor của HTKK.exe (bộ ghim của 03/NTNN: `winFpSpread_CellChange`, `winFpSpread_EnterCell`, `WinDoWorkEvent.CellChange`); phương
 thức nghiệp vụ G7 là điều ca quan sát.
 
+Lần chạy đầu (release 46503625254, web 0b9477e4, builder 7b842d0): `01TCKT-310-rates-midpoint-Q4-2026` (46509726801) và
+`01TCKT-310-rate-half-percent-Q4-2026` (46509730003) khớp cả cây: HTKK ghi ct06_tyLe 0,005 là `0.01` (ra xa số 0, không về số chẵn)
+và 0,015 là `0.02`; I = ROUND(H × K) ra xa số 0 ở điểm giữa (1.500.001, 1.500.005). Bảy ca 01/TTS không khớp, hai nguyên nhân:
+- Bốn ca hợp đồng đã khai dừng ở ô kiểm (`declarationCellMismatchMask` 1408 / 192 / 240 / 48): đúng các ô AV ([28] mã hợp đồng).
+  `InspectDeclarationGrid` chỉ so số (`Decimal.TryParse`), nên giá trị chữ luôn lệch (`declarationCellZeroMask` 0: ô có giá trị).
+  Sửa ở driver: kiểm có giá trị mong đợi không phải số so văn bản giá trị ô (thứ tự byte); kiểm số giữ nguyên.
+- Ba ca kỳ lẻ ngày khớp mọi ô nhưng lệch cây (`declarationTreeMismatchMask` 16, hai lá, tệp gốc giữ ở nhánh output): lá tháng của
+  dòng hợp đồng (01-1 ct20, 01-2 ct22 = BA = IF(AI<>0,AI,0)) là số tháng làm tròn sau khi ImportTick tính lại, và 01-2 ct25 (AP) của
+  dòng hợp đồng được `CheckChiTieu23BoTichDongHD` (CellChange_2 khi sửa giá) tích khi mọi dòng kỳ đều tích. Sửa ở web (htkk_web,
+  sau cờ TTS01_PARTIAL_MONTH_RELEASED); cây web mới trùng ba tệp gốc mọi lá.
+`01TCKT-310-bds-other-province-M10-2026` (46509723939) dừng ở bước hồ sơ (`edit-signer`, editor không phải TextBox), trước mọi bước
+riêng của ca; chạy lại. `01CNKD-PL03-khbs-Q3-2026` (46510016105): tệp B HTKK kết xuất sau nhập và gõ L291 không có PLuc (PL 03) và
+ct17 nhóm 04 thiếu 300.000 của PL 03 (3.750.000 so với 4.050.000 của web); nguyên nhân chưa xác định, cờ PL 03 giữ false.
+

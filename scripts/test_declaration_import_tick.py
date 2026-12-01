@@ -596,3 +596,12 @@ class TtsPartialPeriods(unittest.TestCase):
         self.assertEqual((rows[0]['ct22'], main['ct24'], main['ct25']), ('10328447', '119612914', '5980646'))
         rows, main = cases.tts_expected('01TTS-organization-partial-month-M10-2026')
         self.assertEqual((rows[0]['ct21'], rows[0]['ct22'], main['ct24'], main['ct25']), ('131612903', '65806452', '42580645', '2129032'))
+
+
+class TextCellCheck(unittest.TestCase):
+    def test_a_check_whose_expected_value_is_not_a_number_compares_the_cell_text(self):
+        # 01/TTS [28] (AV) holds a code; the numeric-only comparison reported every AV check as a mismatch (runs 46509677267,
+        # 46509680424, 46509689083, 46509692092: declarationCellMismatchMask on the AV checks only, declarationCellZeroMask 0).
+        source = (pathlib.Path(__file__).resolve().parent / 'HtkkDeclarationWebImport.cs').read_text(encoding='utf-8')
+        self.assertIn('if(!Decimal.TryParse(parts[2],NumberStyles.Number,CultureInfo.InvariantCulture,out expected)){if(observed==null||Convert.ToString(observed,CultureInfo.InvariantCulture).Trim()!=parts[2])declarationCellMismatchMask|=1<<index;}', source)
+        self.assertIn('else if(!Decimal.TryParse(Convert.ToString(Get(cell,"Value"),CultureInfo.InvariantCulture),NumberStyles.Float,CultureInfo.InvariantCulture,out actual)||actual!=expected)declarationCellMismatchMask|=1<<index;', source)
