@@ -23,7 +23,10 @@ tndn03 = load('htkk_tndn03_khbs_web_cases_test', 'htkk_tndn03_khbs_web_cases.py'
 support = load('ntnn_khbs_test_support_tndn03', 'ntnn_khbs_test_support.py')
 sm = support.pin(load('htkk_ntnn_khbs_web_cases_tndn03_pinned', 'htkk_ntnn_khbs_web_cases.py'))
 registry = load('htkk_native_cases_tndn03', 'htkk_native_cases.py')
-CASES = ('03TNDN-khbs-increase-Y2025', '03TNDN-khbs-lan2-Y2025', '03TNDN-khbs-decrease-Y2025', '03TNDN-khbs-rate15-Y2025', '03TNDN-khbs-negative-Y2025')
+Y2026 = ('03TNDN-khbs-increase-Y2026', '03TNDN-khbs-annex-values-Y2026', '03TNDN-khbs-rate-change-Y2026', '03TNDN-khbs-header-industry-Y2026', '03TNDN-khbs-annex034-Y2026')
+ANNEX034 = '03TNDN-khbs-annex034-Y2026'
+CASES = ('03TNDN-khbs-increase-Y2025', '03TNDN-khbs-lan2-Y2025', '03TNDN-khbs-decrease-Y2025', '03TNDN-khbs-rate15-Y2025', '03TNDN-khbs-negative-Y2025',
+         '03TNDN-khbs-increase-Y2026', '03TNDN-khbs-annex-values-Y2026', '03TNDN-khbs-rate-change-Y2026', '03TNDN-khbs-header-industry-Y2026', '03TNDN-khbs-annex034-Y2026')
 NEGATIVE = '03TNDN-khbs-negative-Y2025'
 INCREASE, LAN2, RATE15 = '03TNDN-khbs-increase-Y2025', '03TNDN-khbs-lan2-Y2025', '03TNDN-khbs-rate15-Y2025'
 ANNEX = 'PLuc_03_1A_TNDN'
@@ -51,18 +54,20 @@ class Tndn03KhbsWebCases(unittest.TestCase):
             self.assertEqual(m.manifest_fields(case_id)['exporter'], 'lib/htkk-tndn03-khbs.ts')
             self.assertEqual(m.names(case_id), (m.ORIGINAL_NAME,) + ((m.PRIOR_NAME,) if case_id == LAN2 else ()) + (m.WEB_NAME, m.MANIFEST_NAME))
             self.assertEqual(m.input_mode(case_id), 'khbs-web-xml-import-reexport')
-            self.assertEqual(c['annexParts'], (ANNEX,))
+            self.assertEqual(c['annexParts'], (ANNEX, 'PLuc_03_4_TNDN') if case_id == ANNEX034 else (ANNEX,))
             self.assertEqual(c['khbsParts'], ('PL01_KHBS', 'PL01_1_KHBS'))
             self.assertTrue(m.khbs_summary(case_id))
             self.assertEqual(m.validate_manifest(manifest(case_id, m))['caseId'], case_id)
             self.assertEqual(set(c['expected']), {'rows', 'subitems', 'ct10', 'ct3a_1', 'ct3a_2', 'ct3b'})
             # Năm 2025 is due 31/03/2026 (GetHanNopToKhai, N8 branch): 227 days to ngày lập 13/11/2026.
-            self.assertEqual((c['expected']['ct3a_1'], c['expected']['ct3a_2']), ('2026-11-13', '227'))
+            # W9 năm 2026 is due 31/03/2027: no late day to the same ngày lập.
+            self.assertEqual((c['expected']['ct3a_1'], c['expected']['ct3a_2']), ('2026-11-13', '0' if case_id in Y2026 else '227'))
             self.assertEqual(c['expected']['subitems'][0][0], '1052')
             # The negative case changes 12 items (no B1 / B2 / B13), so its B file has fewer leaves.
-            self.assertEqual(m.tax_leaf_count(case_id), 382 if case_id == NEGATIVE else 421)
+            self.assertEqual(m.tax_leaf_count(case_id), {NEGATIVE: 382, '03TNDN-khbs-annex-values-Y2026': 408, '03TNDN-khbs-rate-change-Y2026': 343, ANNEX034: 341}.get(case_id, 421))
         self.assertEqual(m.CASES[LAN2]['prior'], m.CASES[INCREASE]['web'])
-        self.assertEqual(len({m.CASES[c]['original'] for c in CASES if c != RATE15}), 1)
+        self.assertEqual(len({m.CASES[c]['original'] for c in CASES if c != RATE15 and c not in Y2026}), 1)
+        self.assertEqual(len({m.CASES[c]['original'] for c in Y2026 if c != ANNEX034}), 1)
         self.assertNotEqual(m.CASES[RATE15]['original'], m.CASES[INCREASE]['original'])
         neg = m.CASES[NEGATIVE]['expected']
         self.assertEqual((neg['rows'][-3:], neg['subitems'], neg['ct10'], neg['ct3b']), (['I', 'I1', 'E1_PN'], [['1052', '-60000000']], '-60000000', '-4086000'))
@@ -71,12 +76,12 @@ class Tndn03KhbsWebCases(unittest.TestCase):
         for case_id in CASES:
             row = registry.CASES[case_id]
             self.assertIs(row['releaseGate'], False)
-            self.assertEqual(registry.htkk_version(case_id), '5.8.2')
+            self.assertEqual(registry.htkk_version(case_id), '5.8.5' if case_id in Y2026 else '5.8.2')
             self.assertEqual(registry.driver(case_id), 'declaration-amendment-khbs-inspect')
             self.assertEqual(row['format'], m.manifest_fields(case_id)['format'])
             self.assertEqual(row['unit']['amendmentOrder'], m.CASES[case_id]['soLan'])
-            self.assertEqual((row['unit']['menuId'], row['unit']['adapterVersion'], row['unit']['periodType'], row['unit']['periodValue']), ('N8', '2.9.4', 'year', '2025'))
-            self.assertEqual(row['unit']['annexes'], ['03-1A'])
+            self.assertEqual((row['unit']['menuId'], row['unit']['adapterVersion'], row['unit']['periodType'], row['unit']['periodValue']), ('N8', '2.9.4', 'year', '2026' if case_id in Y2026 else '2025'))
+            self.assertEqual(row['unit']['annexes'], ['03-1A', '03-4'] if case_id == ANNEX034 else ['03-1A'])
         self.assertTrue(set(CASES) <= set(registry.NTNN_KHBS_CASES))
         self.assertFalse(set(CASES) & set(registry.NTNN_KHBS_NO_SUMMARY_CASES))
         self.assertFalse(set(CASES) & set(registry.NTNN_KHBS_TICK_CASES))
@@ -125,10 +130,13 @@ class Tndn03KhbsDriverWiring(unittest.TestCase):
         body = plans[plans.index('private static HtkkDeclarationCasePlan Tndn03KhbsPlan('):]
         body = body[:body.index('\n }\n')]
         self.assertIn('"Validate/KHBS_03_TNDN_TT80_294.xsd","42f72f6af7b53d74113c7005a1284ba1dacfd9267eae5ca50ad1d0b4f9558ba2"', body)
-        self.assertIn('int leaves=caseId=="%s"?%d:%d;' % (NEGATIVE, m.tax_leaf_count(NEGATIVE) + 4, m.tax_leaf_count(INCREASE) + 4), body)
+        self.assertIn('int leaves=caseId=="%s"?%d:caseId=="03TNDN-khbs-annex-values-Y2026"?%d:caseId=="03TNDN-khbs-rate-change-Y2026"?%d:caseId=="03TNDN-khbs-annex034-Y2026"?%d:%d;' % (NEGATIVE, m.tax_leaf_count(NEGATIVE) + 4, m.tax_leaf_count('03TNDN-khbs-annex-values-Y2026') + 4, m.tax_leaf_count('03TNDN-khbs-rate-change-Y2026') + 4, m.tax_leaf_count('03TNDN-khbs-annex034-Y2026') + 4, m.tax_leaf_count(INCREASE) + 4), body)
+        self.assertEqual({m.tax_leaf_count(c) for c in ('03TNDN-khbs-increase-Y2026', '03TNDN-khbs-header-industry-Y2026')}, {m.tax_leaf_count(INCREASE)})
         self.assertIn('WorkbookService,leaves,new string[0],new string[0]', body)
-        self.assertIn('new HtkkDeclarationCasePlan(caseId,"N8","2.9.4","892","Tndn03TT80Nckt294",new string[]{"101","101_2","N8"},"year","11","2025","","01/01/2025","31/12/2025",false,', body)
-        self.assertIn('new string[]{"03-1A/TNDN"},new string[]{"03|Tờ khai","03-1A|03-1A/TNDN"},', body)
+        # Năm 2025, or năm 2026 for the W9 cases; 03-4/TNDN ticked for 03TNDN-khbs-annex034-Y2026 only.
+        self.assertIn('new HtkkDeclarationCasePlan(caseId,"N8","2.9.4","892","Tndn03TT80Nckt294",new string[]{"101","101_2","N8"},"year","11",y2026?"2026":"2025","",y2026?"01/01/2026":"01/01/2025",y2026?"31/12/2026":"31/12/2025",false,', body)
+        self.assertIn('bool y2026=caseId.EndsWith("-Y2026",StringComparison.Ordinal),annex034=caseId=="03TNDN-khbs-annex034-Y2026";', body)
+        self.assertIn('annex034?new string[]{"03-1A/TNDN","03-4/TNDN"}:new string[]{"03-1A/TNDN"},annex034?new string[]{"03|Tờ khai","03-1A|03-1A/TNDN","03-4|03-4/TNDN"}:new string[]{"03|Tờ khai","03-1A|03-1A/TNDN"},', body)
         first = plans[plans.index('case "03TNDN-profit20-Y2025":'):]
         first = first[:first.index(';\n')]
         for pin in ('"InterfaceTemplates/excel/03_TNDN_TT80_294.xls","f7482448c4628bb56120eaa0cda5c245474c45f770b1d9f1c1b4caf31c319476"', '"InterfaceTemplates/xml/03_TNDN_TT80_294.xml","cc05576d5356323c4f76e486814b72a3d48dd597523c1a0c11fba956e18be568"'):

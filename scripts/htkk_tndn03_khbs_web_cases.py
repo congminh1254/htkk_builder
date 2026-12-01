@@ -25,6 +25,11 @@ _ORIGINAL = (4125, '4a0b53ff79be58fdb0c33d528e105eaffaf4f2bd8fe6eb211528a7fb82aa
 _INCREASE = (11291, 'eda1cf507d229d8b6b3fca0a9ed96ff2d814690478f63d0f86c3ae3b61e11ff1')
 _ROWS = ['B1', 'B2', 'B13', 'B14', 'C1', 'C4', 'C6', 'C9', 'C17', 'E', 'E1', 'H1', 'I', 'I1', 'E1_PN']
 _LATE = {'ct3a_1': '2026-11-13', 'ct3a_2': '227'}
+# W9 năm 2026 (HTKK 5.8.5): period, oracle, and the lần đầu of 03TNDN-profit20-Y2026 signed 13/11/2026; on time (hạn 31/03/2027).
+ANNEX_034 = 'PLuc_03_4_TNDN'
+_Y2026 = {'period': ('Y', '2026', '01/01/2026', '31/12/2026'), 'htkkVersion': '5.8.5'}
+_ORIGINAL_2026 = (4125, '24d824014957cd8eee357ab66cc61556be36192be58f840943ee8d71fc71e474')
+_ON_TIME = {'ct3a_1': '2026-11-13', 'ct3a_2': '0'}
 CASES = {
     '03TNDN-khbs-increase-Y2025': {'producerCase': 'tndn03-khbs-increase-y2025', 'menuId': 'N8', 'soLan': 1, 'web': _INCREASE, 'original': _ORIGINAL, 'prior': None, 'leafTarget': 421,
         'expected': {'rows': _ROWS, 'subitems': [['1052', '2000000']], 'ct10': '2000000', **_LATE, 'ct3b': '136200'}},
@@ -42,6 +47,23 @@ CASES = {
     # now writes "(20.000.000)" (10459 bytes).
     '03TNDN-khbs-negative-Y2025': {'producerCase': 'tndn03-khbs-negative-y2025', 'menuId': 'N8', 'soLan': 1, 'web': (10459, '08a3eb9d990c582ffb0947745a18163ca0b5305ca9a29daaa484ac9b937ba0d9'), 'original': _ORIGINAL, 'prior': None, 'leafTarget': 382,
         'expected': {'rows': ['B14', 'C1', 'C4', 'C6', 'C9', 'C17', 'E', 'E1', 'H1', 'I', 'I1', 'E1_PN'], 'subitems': [['1052', '-60000000']], 'ct10': '-60000000', **_LATE, 'ct3b': '-4086000'}},
+    # ---- W9 (htkk_web work/w9): năm 2026 on the HTKK 5.8.5 oracle, non-gating. Ngày lập stays the fixed 13/11/2026 the driver types,
+    # before the hạn nộp 31/03/2027 of năm 2026, so no late days. Lần đầu: 03TNDN-profit20-Y2026 (ngày lập 13/11/2026) or, for the
+    # 03-4 case, 03TNDN-annex034-one-country-Y2026. The web widenings run while their flags are off (KHBS_03TNDN_*_RELEASED).
+    '03TNDN-khbs-increase-Y2026': {'producerCase': 'tndn03-khbs-increase-y2026', 'menuId': 'N8', 'soLan': 1, 'web': (11284, 'ecf231a641ddd3ad9eb24a0565abba5e1038d8f0dd52601ca2ce784b11428cad'), 'original': _ORIGINAL_2026, 'prior': None, 'leafTarget': 421,
+        **_Y2026, 'expected': {'rows': _ROWS, 'subitems': [['1052', '2000000']], 'ct10': '2000000', **_ON_TIME, 'ct3b': '0'}},
+    # ANNEX_VALUES: 03-1A [04] E23 5 tỷ → 5,01 tỷ moves ctA1 (P35) and [B14] = [C7] 1,2 tỷ → 1,21 tỷ; 03-1A has no MapMCT item.
+    '03TNDN-khbs-annex-values-Y2026': {'producerCase': 'tndn03-khbs-annex-values-y2026', 'menuId': 'N8', 'soLan': 1, 'web': (10993, '05a4191b5f2bfb91a10ab6ea201f1e8f3663d5d0403ddc15e4eb887c6d139dcb'), 'original': _ORIGINAL_2026, 'prior': None, 'leafTarget': 408,
+        **_Y2026, 'expected': {'rows': ['A1', 'B13', 'B14', 'C1', 'C4', 'C6', 'C9', 'C17', 'E', 'E1', 'H1', 'I', 'I1', 'E1_PN'], 'subitems': [['1052', '2000000']], 'ct10': '2000000', **_ON_TIME, 'ct3b': '0'}},
+    # RATE: thuế suất C7 20% → 15%. MapMCT item C7 is ctC7_thueSuat, so the rate itself is a row (20 → 15); C9 named with 15%.
+    '03TNDN-khbs-rate-change-Y2026': {'producerCase': 'tndn03-khbs-rate-change-y2026', 'menuId': 'N8', 'soLan': 1, 'web': (9581, '35d090c055309a8c3b753eeface1c9099ce4289948c752f75de9d15fc4d9efae'), 'original': _ORIGINAL_2026, 'prior': None, 'leafTarget': 343,
+        **_Y2026, 'expected': {'rows': ['C7', 'C9', 'C17', 'E', 'E1', 'H1', 'I', 'I1', 'E1_PN'], 'subitems': [['1052', '-60000000']], 'ct10': '-60000000', **_ON_TIME, 'ct3b': '0'}},
+    # HEADER: ngành nghề ct04 C10 → G46 (no MapMCT item) and [B2] 25tr → 26tr, [B14] = [C7] 1,201 tỷ.
+    '03TNDN-khbs-header-industry-Y2026': {'producerCase': 'tndn03-khbs-header-industry-y2026', 'menuId': 'N8', 'soLan': 1, 'web': (11235, '4f5491359f2c37b2a4cb47324740ca3f516b4117dfeed957aa448821a7501e77'), 'original': _ORIGINAL_2026, 'prior': None, 'leafTarget': 421,
+        **_Y2026, 'expected': {'rows': _ROWS, 'subitems': [['1052', '200000']], 'ct10': '200000', **_ON_TIME, 'ct3b': '0'}},
+    # 03-4/TNDN attached (dynamic rows; no MapMCT item): [08] 10tr → 8tr lowers ctC16 (O78 = 03-4 total) and raises C17, E1, I1 by 2tr.
+    '03TNDN-khbs-annex034-Y2026': {'producerCase': 'tndn03-khbs-annex034-y2026', 'menuId': 'N8', 'soLan': 1, 'web': (9636, '238d407ccf6b8518a3fc958734849f0131feae36f9e3f4d29f7870cd5aebfc45'), 'original': (4482, '95689bd3259b0a896261a9ef1497303f4712c17dcfb7657f46c23305553d3f30'), 'prior': None, 'leafTarget': 341,
+        **_Y2026, 'annexParts': (ANNEX, ANNEX_034), 'expected': {'rows': ['C16', 'C17', 'E', 'E1', 'H1', 'I', 'I1', 'E1_PN'], 'subitems': [['1052', '2000000']], 'ct10': '2000000', **_ON_TIME, 'ct3b': '0'}},
 }
 # Public HTKK 5.8.2 catalogue texts of N8 that the native 01/KHBS / 01-1/KHBS may carry beyond the reviewed files (the B8 cases
 # needed them to retain the export, cohorts e0ad917 / fc800a2): Project/Menu.xml sheet names of N8, Project/MapMCT.xml Map N8 (its
@@ -308,6 +330,6 @@ _C9_RATES = tuple(_C9[0] + sep + _C9[1] % rate for rate in ('15', '17', '20') fo
 CATALOGUE_TEXTS = frozenset(_SHEETS + _CODES + _CAPTIONS + _SUBITEMS + _C9_RATES)
 for _spec in CASES.values():
     _spec['catalogueTexts'] = CATALOGUE_TEXTS
-    _spec['annexParts'] = (ANNEX,)
+    _spec.setdefault('annexParts', (ANNEX,))
     _spec['inputMode'] = IMPORT
     _spec['producer'], _spec['exporter'] = PRODUCER, EXPORTER

@@ -97,6 +97,8 @@ TRUSTED_ADAPTERS={
  # Năm 2026 (quyết toán 2026; HTKK 5.8.5 cases): CheckPeriod refuses a year only after DateTime.Today.Year (0063) and
  # CheckTuNgayDenNgay a từ ngày after today (0401), so 01/01/2026–31/12/2026 opens from 2026-01-01 (no notBefore).
  '03-tndn-2.9.4':_declaration('N8','2.9.4',{'year':('2025','2026')},['03-1A']),
+ # W9: 03/TNDN năm 2026 with the dynamic annex 03-4/TNDN (thuế đã nộp ở nước ngoài) ticked in the period dialog; HTKK 5.8.5.
+ '03-tndn-2.9.4-annex034':{**_declaration('N8','2.9.4',{'year':('2026',)},['03-1A','03-4']),'htkkVersion':'5.8.5'},
  # A2 requires BCKQHĐKD and BCĐTK (HTKK CheckChonPlBctc/Validate_0 0485): 01-1 + 01-4.
  '133-b01a-dnn-2.3.2':_declaration('A2','2.3.2',{'year':('2025','2026')},['01-1','01-4']),
  # 78 requires exactly one LCTT at export (HTKK cmdExport_Click 0478): KQHĐSXKD + LCTTGT.
@@ -187,6 +189,10 @@ TRUSTED_ADAPTERS={
  # KHBS 03/TNDN: N8 2.9.4 năm 2025 with 03-1A/TNDN (chosen in the period dialog), every round imported; lần 2 has its own adapter.
  '03-tndn-2.9.4-khbs':{'producer':TNDN03_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':['03-1A'],'driver':NTNN_KHBS_DRIVER,'menuId':'N8','xmlVersion':'2.9.4','periods':{'year':('2025',)},'amendmentOrder':1,'htkkVersion':'5.8.2'},
  '03-tndn-2.9.4-khbs-lan2':{'producer':TNDN03_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':['03-1A'],'driver':NTNN_KHBS_DRIVER,'menuId':'N8','xmlVersion':'2.9.4','periods':{'year':('2025',)},'amendmentOrder':2,'htkkVersion':'5.8.2'},
+ # W9 (htkk_web work/w9; HTKK 5.8.5, non-gating): KHBS of 03/TNDN năm 2026 (the widened bổ sung of the web: annex values, rate,
+ # header), and with the dynamic annex 03-4/TNDN ticked in the period dialog (its rows come from every imported file).
+ '03-tndn-2.9.4-khbs-2026':{'producer':TNDN03_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':['03-1A'],'driver':NTNN_KHBS_DRIVER,'menuId':'N8','xmlVersion':'2.9.4','periods':{'year':('2026',)},'amendmentOrder':1,'htkkVersion':'5.8.5'},
+ '03-tndn-2.9.4-khbs-annex034':{'producer':TNDN03_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':['03-1A','03-4'],'driver':NTNN_KHBS_DRIVER,'menuId':'N8','xmlVersion':'2.9.4','periods':{'year':('2026',)},'amendmentOrder':1,'htkkVersion':'5.8.5'},
  # KHBS 03/NTNN: J1 3.0.8 tháng 09/2026, every round imported then its rates [9] typed again (FinishImportXML clears them;
  # HtkkDeclarationCasePlans.KhbsImportTick); lần 2 has its own adapter.
  '03-ntnn-tt80-3.0.8-khbs':{'producer':NTNN03_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':[],'driver':NTNN_KHBS_DRIVER,'menuId':'J1','xmlVersion':'3.0.8','periods':{'month':('09/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.2','tick':True},

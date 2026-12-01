@@ -69,7 +69,7 @@ class NtnnKhbsWebCases(unittest.TestCase):
             self.assertIs(row['releaseGate'], False)
             # 01/GTGT TT89 (Z5) exists only from HTKK 5.8.4; the Y8 observation cases of HTKK 5.8.5 and the 04/GTGT cases run on 5.8.5;
             # every other KHBS case runs on 5.8.2.
-            self.assertEqual(row['htkkVersion'], '5.8.4' if case_id in m.GTGT01_TT89_CASES else '5.8.5' if case_id in m.Y8_585_CASES or case_id in m.GTGT04_CASES else '5.8.2')
+            self.assertEqual(row['htkkVersion'], '5.8.4' if case_id in m.GTGT01_TT89_CASES else '5.8.5' if case_id in m.Y8_585_CASES or case_id in m.GTGT04_CASES or case_id in m.TNDN03_2026_CASES else '5.8.2')
             self.assertEqual(m.manifest_fields(case_id)['htkkVersion'], row['htkkVersion'])
             self.assertEqual(row['format'], m.manifest_fields(case_id)['format'])
             self.assertEqual(row['unit']['amendmentOrder'], m.CASES[case_id]['soLan'])

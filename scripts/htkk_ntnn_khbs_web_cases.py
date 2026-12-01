@@ -142,6 +142,8 @@ CASES.update(tndn03.CASES)
 MENUS.update(tndn03.MENUS)
 PERIODS.update(tndn03.PERIODS)
 TNDN03_CASES = tuple(tndn03.CASES)
+# W9 năm 2026 cases on the HTKK 5.8.5 oracle (their spec carries htkkVersion and period).
+TNDN03_2026_CASES = tuple(c for c in tndn03.CASES if tndn03.CASES[c].get('htkkVersion') == '5.8.5')
 _ntnn03_spec = importlib.util.spec_from_file_location('htkk_ntnn03_khbs_web_cases_data', pathlib.Path(__file__).with_name('htkk_ntnn03_khbs_web_cases.py'))
 ntnn03 = importlib.util.module_from_spec(_ntnn03_spec)
 _ntnn03_spec.loader.exec_module(ntnn03)
