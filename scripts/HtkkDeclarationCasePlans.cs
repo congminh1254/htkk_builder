@@ -76,8 +76,10 @@ internal sealed class HtkkCaseGeography {
  internal HtkkCaseGeography(string[] v){
   if(v==null||v.Length!=12)throw new InvalidOperationException();foreach(string item in v)if(String.IsNullOrEmpty(item))throw new InvalidOperationException();
   ProfileHeadCode=v[0];ProfileHeadName=v[1];ProfileOfficeCode=v[2];ProfileOfficeName=v[3];ProvinceCode=v[4];ProvinceName=v[5];WardCode=v[6];WardName=v[7];HeadCode=v[8];HeadName=v[9];OfficeCode=v[10];OfficeName=v[11];
-  // 0611: the period's CQT quản lý is the profile's.
-  if(OfficeCode!=ProfileOfficeCode||OfficeName!=ProfileOfficeName)throw new InvalidOperationException();
+  // 0611 (the period's CQT quản lý is the profile's) is HTKK's check for D1 / Z5 only (htkk_case_geography.py, test_case_geography.py);
+  // Y7 with 02/BK-KTBĐS takes the office of the property's xã (01TCKT-310-bds-other-province-M10-2026). Asserting it here for every
+  // case threw on that case's first geography read, right after the profile's signer edit (runs 46509723939, 46699645942: stage
+  // edit-signer, 5 inputs). The owner and the cấp cục refusal (0688) stay with the table's tests.
  }
 }
 

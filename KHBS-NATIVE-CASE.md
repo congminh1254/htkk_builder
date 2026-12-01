@@ -846,6 +846,12 @@ What only these runs decide: that a B9 bổ sung lists no row per person; Muc_I.
 keeps the Header of the imported bổ sung; the ct04 / ct05 texts HTKK writes for a new or removed dependant ([14] dd/MM/yyyy, months
 MM/yyyy, "" on the missing side); and whether a B8 bổ sung without 02-1 carries the default 02-1 sheet (web assumption, as B9 05-2).
 
+Release 46693777660 (web 13cb8256, collector 46700284646): the eight 05/QTT cases and `02QTT-khbs-add-annex-Y2025`,
+`02QTT-khbs-header-Y2025` matched; `02QTT-khbs-add-dependant-Y2025` matched earlier in run 46686453393 (web 1e50af06, same input;
+run 46699842347 stopped at readiness). `02QTT-khbs-remove-dependant-Y2025` (run 46699846208) and `02QTT-khbs-remove-annex-Y2025`
+(46699854622) differed only in ct04 of [16] / [17] on pass-2 rows: HTKK keeps the previous month without "/" ("012025"). The
+default 02-1 sheet was right. htkk_web cecf5d40 writes it so; the two cases have new web pins and wait for a re-run.
+
 ## 03/TNDN TT80 (N8 2.9.4): mode `declaration-amendment-khbs-inspect` (observation cases)
 
 htkk_web (docs/KE-KHAI-BO-SUNG-03-TNDN.md, `lib/htkk-tndn03-khbs.ts`, hidden behind `KHBS_03TNDN_RELEASED` / `_LATER_RELEASED` = false)

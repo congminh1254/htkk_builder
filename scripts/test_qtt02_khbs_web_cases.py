@@ -79,6 +79,8 @@ class Qtt02KhbsWebCases(unittest.TestCase):
         self.assertEqual([r[2] for r in rows if r[1].startswith('NGUOI PHU THUOC C')], ['', '', '', ''])
         removed = m.CASES['02QTT-khbs-remove-dependant-Y2025']['expected']['annexRows']
         self.assertEqual([r[3] for r in removed if r[1].startswith('NGUOI PHU THUOC B')], ['', '', '', ''])
+        # Pass 2 keeps the months of the previous version without "/" (HTKK 5.8.2 run 46699846208); [14] stays dd/MM/yyyy.
+        self.assertEqual([r[2] for r in removed if r[1].startswith('NGUOI PHU THUOC B')], ['01/03/2018', 'Con', '012025', '122025'])
         self.assertNotEqual(m.CASES[REFUND]['original'], m.CASES[DECREASE]['original'])
         self.assertEqual(m.CASES[REFUND]['expected']['refund'], [['1001', '2000000']])
         self.assertEqual({c: m.tax_leaf_count(c) for c in CASES}, LEAVES)
