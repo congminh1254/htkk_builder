@@ -28,7 +28,7 @@ class WorkbookNativeCases(unittest.TestCase):
         self.assertNotIn('03TNDN-loss-c3b-Y2025', workflow)
         # The expected-refusal adapter of D1 (period-refusal-observe, no sheet opened) runs on the declaration driver too.
         # D1 runs on its own drivers, and on the declaration KHBS driver only with phụ lục 01-10/GTGT (htkk_gtgt01_khbs_annex10_web_cases.py).
-        d1_declaration_khbs = ('01-gtgt-2.8.3-khbs-annex10-decl', '01-gtgt-2.8.3-khbs-annex10-decl-add')
+        d1_declaration_khbs = ('01-gtgt-2.8.3-khbs-annex10-decl', '01-gtgt-2.8.3-khbs-annex10-decl-add', '01-gtgt-2.8.3-khbs-w2-decl')
         self.assertTrue(all((a['menuId'] == 'D1') == (a['driver'] in ('gtgt-web-import-inspect', 'gtgt-amendment-khbs-inspect') or a['adapterId'] in d1_declaration_khbs or a['adapterId'] == '01-gtgt-2.8.3-period-refusal') for a in registry.ADAPTERS.values()))
         self.assertTrue(all(registry.ADAPTERS[a]['driver'] == 'declaration-amendment-khbs-inspect' for a in d1_declaration_khbs))
         self.assertEqual(registry.TRUSTED_ADAPTERS['01-gtgt-2.8.3-period-refusal']['mode'], registry.REFUSAL_MODE)

@@ -32,7 +32,9 @@ def manifest(case_id, module):
 
 class Gtgt01KhbsAnnex10WebCases(unittest.TestCase):
     def test_three_cases_merged_with_their_own_producer_menu_period_and_oracle(self):
-        self.assertEqual(m.GTGT01_ANNEX10_CASES, CASES)
+        # The three 01-10 cases, then the W2 observation cases merged through this module (test_gtgt01_khbs_w2_web_cases.py).
+        self.assertEqual(m.GTGT01_ANNEX10_CASES[:3], CASES)
+        self.assertEqual(m.GTGT01_ANNEX10_CASES[3:], ('01GTGT-khbs-ct21-on-to-sale-M10-2026', '01GTGT-khbs-annex12-remove-M10-2026', '01GTGT-khbs-annex12-only-M10-2026'))
         self.assertEqual(m.MENUS['D1'], ('842', '2.8.3'))
         self.assertEqual(m.PERIODS['D1'], ('M', '10/2026', '01/10/2026', '31/10/2026'))
         self.assertEqual(m.period_of(m.CASES[QUARTER]), ('Q', '3/2026', '01/07/2026', '30/09/2026'))
