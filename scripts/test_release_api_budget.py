@@ -256,7 +256,7 @@ class ReleaseBudget(unittest.TestCase):
   # Dispatch: one pending status per dispatched case (the workflow dispatch is a builder-repository request).
   sent=[]
   value=dict(result)
-  d.dispatch(value,'actions','status',send=lambda url,token,payload:sent.append(url),builder='c'*40,get=lambda url,token:{'total_count':0,'workflow_runs':[]},sleep=lambda s:None,now=lambda:datetime.datetime(2026,12,2,tzinfo=datetime.timezone.utc))
+  d.dispatch(value,'actions','status',send=lambda url,token,payload:sent.append(url),builder='c'*40,get=lambda url,token:{'total_count':0,'workflow_runs':[]},sleep=lambda s:None,now=lambda:datetime.datetime(2027,1,4,tzinfo=datetime.timezone.utc))
   counts['dispatch']=sum(url.startswith('https://api.github.com/repos/'+d.REPO+'/') for url in sent);counts['dispatched']=sum('/dispatches' in url for url in sent)
   # Per native job: the fetch, the retention of its output and its status callback.
   counts['job fetch']={len(fetch_case(case)[1]) for case,_,_,_ in fx.fixtures()}
@@ -350,7 +350,8 @@ class CollectedRetention(unittest.TestCase):
 GATE=len(registry.GATE_CASES)
 EXTRA_CONTEXTS=3 # htkk-builder, htkk-native/candidates and the native harness sample, besides the gating cases
 SYNTHETIC=400
-DECEMBER=datetime.datetime(2026,12,2,tzinfo=datetime.timezone.utc)
+# After every notBefore (2026-12-01; 2027-01-04 for the W9 năm 2026 03/TNDN bổ sung cases).
+DECEMBER=datetime.datetime(2027,1,4,tzinfo=datetime.timezone.utc)
 class Anything:
  """A web fake for collector rounds over synthetic cases: every request is recorded and answered."""
  def __init__(self):self.calls=[];self.n=0

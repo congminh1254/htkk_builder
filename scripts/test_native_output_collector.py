@@ -120,7 +120,8 @@ class CollectedDispatch(unittest.TestCase):
   return {'format':'htkk-web-input-publication-v2','sourceCommit':SOURCE,'requestId':REQUEST,'planSha256':'f'*64,'cases':[{'caseId':case,'artifactCommit':INPUT} for case in d.CASES]}
  def test_candidates_get_no_status_and_one_collector_for_the_cohort(self):
   calls=[];collected=frozenset(registry.CANDIDATE_CASES)
-  count=d.dispatch(self.publication(),'actions-token','status-token',lambda *a:calls.append(a),now=lambda:DISPATCHED,collected=collected)
+  # After every notBefore, the W9 năm 2026 03/TNDN bổ sung cases' 2027-01-04 included.
+  count=d.dispatch(self.publication(),'actions-token','status-token',lambda *a:calls.append(a),now=lambda:datetime.datetime(2027,1,4,8,0,0,tzinfo=datetime.timezone.utc),collected=collected)
   self.assertEqual(count,len(d.CASES))
   statuses=[p for url,t,p in calls if '/statuses/' in url];probes=[p for url,t,p in calls if url.endswith('/probe-htkk-windows.yml/dispatches')]
   collectors=[(t,p) for url,t,p in calls if url.endswith('/native-collect.yml/dispatches')]
@@ -132,7 +133,7 @@ class CollectedDispatch(unittest.TestCase):
    case=probe['inputs']['web_case_id'];expected=d.inputs(SOURCE,{'caseId':case,'artifactCommit':INPUT},REQUEST,'f'*64,case in collected)
    self.assertEqual(probe['inputs'],expected)
    self.assertEqual(probe['inputs'].get('output_retention'),'collected' if case in collected else None)
-  self.assertEqual(collectors,[('actions-token',{'ref':'main','inputs':{'commit_sha':SOURCE,'request_id':REQUEST,'input_commit':INPUT,'plan_sha256':'f'*64,'dispatched_at':'2026-12-02T08:00:00Z'}})])
+  self.assertEqual(collectors,[('actions-token',{'ref':'main','inputs':{'commit_sha':SOURCE,'request_id':REQUEST,'input_commit':INPUT,'plan_sha256':'f'*64,'dispatched_at':'2027-01-04T08:00:00Z'}})])
   # The gating statuses and probe dispatches come first; the collector is dispatched last.
   self.assertTrue(calls[-1][0].endswith('/native-collect.yml/dispatches'))
  def test_a_release_gating_case_is_never_collected(self):
