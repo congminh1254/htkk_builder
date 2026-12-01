@@ -484,7 +484,9 @@ public sealed partial class HtkkGuiReferenceAutomation {
    // Original numeric cells hold double/decimal; the invariant round-trip text may use an exponent.
    // declarationCellZeroMask: the checked cell holds no value or a numeric 0 (tells a cleared cell from a different amount).
    object observed=Get(cell,"Value");decimal zero;if(observed==null||Convert.ToString(observed,CultureInfo.InvariantCulture).Trim().Length==0||(Decimal.TryParse(Convert.ToString(observed,CultureInfo.InvariantCulture),NumberStyles.Float,CultureInfo.InvariantCulture,out zero)&&zero==0m))declarationCellZeroMask|=1<<index;
-   if(!Decimal.TryParse(Convert.ToString(Get(cell,"Value"),CultureInfo.InvariantCulture),NumberStyles.Float,CultureInfo.InvariantCulture,out actual)||!Decimal.TryParse(parts[2],NumberStyles.Number,CultureInfo.InvariantCulture,out expected)||actual!=expected)declarationCellMismatchMask|=1<<index;
+   // A check whose expected value is not a number (01/TTS [28] mã hợp đồng, a text cell) compares the cell's value text ordinally.
+   if(!Decimal.TryParse(parts[2],NumberStyles.Number,CultureInfo.InvariantCulture,out expected)){if(observed==null||Convert.ToString(observed,CultureInfo.InvariantCulture).Trim()!=parts[2])declarationCellMismatchMask|=1<<index;}
+   else if(!Decimal.TryParse(Convert.ToString(Get(cell,"Value"),CultureInfo.InvariantCulture),NumberStyles.Float,CultureInfo.InvariantCulture,out actual)||actual!=expected)declarationCellMismatchMask|=1<<index;
    if(Convert.ToBoolean(Get(cell,"Locked")))declarationCellLockedMask|=1<<index;
   }
   bool matched=declarationCellMismatchMask==0&&declarationCellCheckCount==checks.Length;

@@ -1138,6 +1138,12 @@ def tts_expected(case_id):
             key = (g['mst'], p['year'])
             totals[key] = totals.get(key, D(0)) + p['value']
     rows, ct23, ct24 = [], D(0), D(0)
+    # A sheet with a period not in whole months runs web-xml-import-tick-reexport: the price edit makes CellChange_1/2 recompute
+    # every contract, so HTKK's export carries the contract row's BA = IF(contract months<>0, contract months, 0) and, on 01-2,
+    # CheckChiTieu23BoTichDongHD ticks the contract row's AP when all its periods are ticked (runs 46509683486, 46509686326,
+    # 46509696995; htkk_web lib/htkk-declaration-descriptor.ts ttsTypedMonths). A whole-month sheet keeps the import oracle.
+    typed = any(isinstance(p['months'], float) for g in groups for p in g['periods'])
+    sheet02 = 'PLuc_02_BK_TTS' in CASES[case_id]['annexElements']
     for g in groups:
         value = sum((p['value'] for p in g['periods']), D(0))
         if any(isinstance(p['months'], float) for p in g['periods']):
@@ -1166,8 +1172,10 @@ def tts_expected(case_id):
         hd_tax = _round(hd_revenue * D('0.05'))
         # The month leaf is the hidden column BA = IF(contract months<>0, ...); the contract months column has a path_
         # leaf the file never carries, so the original re-export of an imported file writes 0 (runs 43678752516,
-        # 43678754348: 12 and 6 in, 0 out); the web file writes the same.
-        rows.append({'ct20': '0', 'ct21': str(value), 'ct22': str(average), 'ct22a': '0', 'ct23': '0', 'ct24': str(hd_revenue), 'ct25': str(hd_tax), 'ct26': str(hd_tax)})
+        # 43678754348: 12 and 6 in, 0 out); the web file writes the same, except on a typed sheet (above).
+        hd_months = str(months) if typed and months else '0'
+        hd_taxable = '1' if typed and sheet02 and cells and all(c['ct23'] == '1' for c in cells) else '0'
+        rows.append({'ct20': hd_months, 'ct21': str(value), 'ct22': str(average), 'ct22a': '0', 'ct23': hd_taxable, 'ct24': str(hd_revenue), 'ct25': str(hd_tax), 'ct26': str(hd_tax)})
         rows.extend(cells)
     ct25 = _round(ct24 * D('0.05'))
     ct28 = _round(D(ct27) * D('0.05'))
