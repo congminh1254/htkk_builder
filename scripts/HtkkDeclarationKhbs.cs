@@ -114,7 +114,7 @@ public sealed partial class HtkkGuiReferenceAutomation {
  // CQT cấp Cục combos of 01-2 empty (no XML leaf), so cmdSave answered 0015 "Thông tin kê khai sai, có muốn ghi lại không?" (release
  // 46631906629, runs 46636852843 / 46636856010). The restoration of the D1 annex cases (RestoreImportedAnnex12HeadAuthorities) is run first.
  private bool DeclarationAnnex12RestoreRound(){return DeclarationKhbsMode()&&webInputVerified&&HtkkDeclarationCasePlans.KhbsAnnex12RestoreRound(webCaseId,declarationKhbsRound);}
- private bool DeclarationAnnex12Case(){return DeclarationKhbsMode()&&webInputVerified&&Array.IndexOf(HtkkDeclarationCasePlans.KhbsAnnex12RestoreCaseIds,webCaseId)>=0;}
+ private bool DeclarationKhbsAnnex12Case(){return DeclarationKhbsMode()&&webInputVerified&&Array.IndexOf(HtkkDeclarationCasePlans.KhbsAnnex12RestoreCaseIds,webCaseId)>=0;}
  private void DeclarationKhbsInputDone(){
   declarationKhbsStepMask|=declarationKhbsRound==0?1:16;declarationKhbsClock=null;ObserveDeclarationKhbsAnnexState();
   if(DeclarationAnnex12RestoreRound()&&!annex12WebHeadAuthorityRestored){declarationPhase="khbs-annex12-restore";Record();return;}
