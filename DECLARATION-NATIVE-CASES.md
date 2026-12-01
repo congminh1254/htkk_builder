@@ -1212,6 +1212,12 @@ và 0,015 là `0.02`; I = ROUND(H × K) ra xa số 0 ở điểm giữa (1.500.0
 `01TCKT-310-bds-other-province-M10-2026` (46509723939, rồi 46699645942) dừng ở `edit-signer` với 5 lần nhập: ô người ký đã nhập
 xong, rồi lần đọc địa bàn đầu tiên (`CaseGeography`) ném lỗi vì hàm dựng `HtkkCaseGeography` buộc CQT quản lý của kỳ bằng CQT hồ
 sơ (0611) cho mọi ca, trong khi HTKK chỉ kiểm 0611 cho D1, Z5; Y7 lấy CQT của xã nơi có bất động sản (10309, hồ sơ 10129). Đã bỏ
-kiểm này ở driver (bảng địa bàn Python vẫn giữ 0611 cho D1, Z5 và 0688). `01CNKD-PL03-khbs-Q3-2026` (46510016105): tệp B HTKK kết xuất sau nhập và gõ L291 không có PLuc (PL 03) và
+kiểm này ở driver (bảng địa bàn Python vẫn giữ 0611 cho D1, Z5 và 0688).
+Run 46733937074 (release 46726870912, builder 0cd3f4e, có sửa trên): qua bước hồ sơ, dừng ở `declaration-period-inputs-not-matched`
+với `periodGeographyMatched` false; ngày kỳ, lần đầu và phụ lục đều khớp. Trên hộp chọn kỳ 5.8.5 của Y7, `cboCQTCuc` và `cboCQTChiCuc`
+bị khóa (enabled false): `cboXa_SelectedIndexChanged` (menu Y7) tự đặt Text của hai hộp theo CQT của xã trong `Catalogue_CQT_Dia_Ban`
+(10309019 → 10309 "Thuế cơ sở 6 Thành phố Hải Phòng", cấp cục 10300 "Thuế Thành phố Hải Phòng", đúng như bảng địa bàn của ca). Kết
+quả không cho biết hộp nào lệch, nên driver ghi thêm `declarationPeriodGeographyMask` (4 bit mỗi hộp: hiện, bật, nhãn có trong danh
+sách, đã chọn và TTPeriodInfo giữ đúng mã và nhãn); lần chạy sau sẽ chỉ ra hộp lệch. `01CNKD-PL03-khbs-Q3-2026` (46510016105): tệp B HTKK kết xuất sau nhập và gõ L291 không có PLuc (PL 03) và
 ct17 nhóm 04 thiếu 300.000 của PL 03 (3.750.000 so với 4.050.000 của web); nguyên nhân chưa xác định, cờ PL 03 giữ false.
 

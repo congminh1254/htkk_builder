@@ -49,6 +49,15 @@ public sealed partial class HtkkGuiReferenceAutomation {
  // 12/yyyy), 4 only blanks, slashes or underscores, 5 other text. Bits 12/13: mskTuThang/mskDenThang visible
  // after the period dialog was configured; bit 14: the TTinChung read succeeded.
  private int declarationPeriodShapeMask=0;
+ // declarationPeriodGeographyMask: 4 bits per period geography combo (cboTinh << 0, cboXa << 4, cboCQTCuc << 8, cboCQTChiCuc << 12):
+ // 1 visible, 2 enabled, 4 the case's label is one of its items, 8 selected and TTPeriodInfo holds the case's code and label.
+ private int declarationPeriodGeographyMask=0;
+ private bool ObservedGeography(Control period,string name,int shift,string code,string label,string codeProperty,string labelProperty){
+  ComboBox combo=ReadableNamed(period,name) as ComboBox;int bits=1;
+  if(combo!=null){if(combo.Enabled)bits|=2;for(int index=0;index<combo.Items.Count&&index<4096;index++)if(combo.GetItemText(combo.Items[index])==label){bits|=4;break;}}
+  bool matched=SelectGeography(period,name,code,label,codeProperty,labelProperty);if(matched)bits|=8;
+  declarationPeriodGeographyMask|=bits<<shift;return matched;
+ }
  private static int PeriodTextShape(string text,string own,string yearBound){
   if(text==null||text.Length==0)return 1;if(text==own)return 2;if(text==yearBound)return 3;
   bool blank=true;foreach(char c in text)if(c!=' '&&c!='/'&&c!='_'){blank=false;break;}
@@ -67,8 +76,8 @@ public sealed partial class HtkkGuiReferenceAutomation {
  private bool declarationAnnexListFailed=false;
  private string DeclarationAnnexListJson(){
   string q=((char)34).ToString();StringBuilder json=new StringBuilder();
-  string[] names=new string[]{"declarationAnnexListMask","declarationAnnexListRows","declarationAnnexListTickedBefore","declarationAnnexListLockedBefore","declarationAnnexListTickedAfter","declarationAnnexListActions","declarationPeriodShapeMask"};
-  int[] counts=new int[]{declarationAnnexListMask,declarationAnnexListRows,declarationAnnexListTickedBefore,declarationAnnexListLockedBefore,declarationAnnexListTickedAfter,declarationAnnexListActions,declarationPeriodShapeMask};
+  string[] names=new string[]{"declarationAnnexListMask","declarationAnnexListRows","declarationAnnexListTickedBefore","declarationAnnexListLockedBefore","declarationAnnexListTickedAfter","declarationAnnexListActions","declarationPeriodShapeMask","declarationPeriodGeographyMask"};
+  int[] counts=new int[]{declarationAnnexListMask,declarationAnnexListRows,declarationAnnexListTickedBefore,declarationAnnexListLockedBefore,declarationAnnexListTickedAfter,declarationAnnexListActions,declarationPeriodShapeMask,declarationPeriodGeographyMask};
   for(int index=0;index<names.Length;index++)json.Append(","+q+names[index]+q+":"+counts[index].ToString(CultureInfo.InvariantCulture));
   return json.ToString();
  }
@@ -378,10 +387,10 @@ public sealed partial class HtkkGuiReferenceAutomation {
   bool geography=true;
   // The case's place (defaults 101 / 10129087 / 10100 / 10129); each combo is refilled by the original handler of the one before.
   HtkkCaseGeography place=CaseGeography();
-  if(VisibleNamed(period,"cboTinh")){SetStage(HtkkAutomationStage.GtgtPeriodProvinceSelecting);Record();geography=SelectGeography(period,"cboTinh",place.ProvinceCode,place.ProvinceName,"MaTinh","TenTinh")&&geography;}
-  if(VisibleNamed(period,"cboXa")){SetStage(HtkkAutomationStage.GtgtPeriodWardSelecting);Record();geography=SelectGeography(period,"cboXa",place.WardCode,place.WardName,"MaXa","TenXa")&&geography;}
-  if(VisibleNamed(period,"cboCQTCuc")){SetStage(HtkkAutomationStage.GtgtPeriodTaxheadSelecting);Record();geography=SelectGeography(period,"cboCQTCuc",place.HeadCode,place.HeadName,"maCQTCapCuc","tenCQTCapCuc")&&geography;}
-  if(VisibleNamed(period,"cboCQTChiCuc")){SetStage(HtkkAutomationStage.GtgtPeriodTaxlocalSelecting);Record();geography=SelectGeography(period,"cboCQTChiCuc",place.OfficeCode,place.OfficeName,"maCQTQuanLy","tenCQTQuanLy")&&geography;}
+  if(VisibleNamed(period,"cboTinh")){SetStage(HtkkAutomationStage.GtgtPeriodProvinceSelecting);Record();geography=ObservedGeography(period,"cboTinh",0,place.ProvinceCode,place.ProvinceName,"MaTinh","TenTinh")&&geography;}
+  if(VisibleNamed(period,"cboXa")){SetStage(HtkkAutomationStage.GtgtPeriodWardSelecting);Record();geography=ObservedGeography(period,"cboXa",4,place.WardCode,place.WardName,"MaXa","TenXa")&&geography;}
+  if(VisibleNamed(period,"cboCQTCuc")){SetStage(HtkkAutomationStage.GtgtPeriodTaxheadSelecting);Record();geography=ObservedGeography(period,"cboCQTCuc",8,place.HeadCode,place.HeadName,"maCQTCapCuc","tenCQTCapCuc")&&geography;}
+  if(VisibleNamed(period,"cboCQTChiCuc")){SetStage(HtkkAutomationStage.GtgtPeriodTaxlocalSelecting);Record();geography=ObservedGeography(period,"cboCQTChiCuc",12,place.OfficeCode,place.OfficeName,"maCQTQuanLy","tenCQTQuanLy")&&geography;}
   periodGeographyMatched=geography;
   SelectDeclarationAnnexes(period);
   periodDescriptions.Clear();periodControlCount=0;int visited=0;DescribePeriod(period,ref visited);

@@ -156,8 +156,10 @@ class Harness(unittest.TestCase):
         self.assertIn('expected["maCQTCapCuc"]=place.ProfileHeadCode;expected["maCQTNoiNop"]=place.ProfileOfficeCode;', core)
         self.assertNotIn('"Thuế cơ sở 16 Thành phố Hà Nội"', core)
         # Period dialog of the declaration driver: no fixed place left.
-        for combo, code, name in (('cboTinh', 'ProvinceCode', 'ProvinceName'), ('cboXa', 'WardCode', 'WardName'), ('cboCQTCuc', 'HeadCode', 'HeadName'), ('cboCQTChiCuc', 'OfficeCode', 'OfficeName')):
-            self.assertIn('SelectGeography(period,"' + combo + '",place.' + code + ',place.' + name + ',', driver)
+        # Each combo goes through ObservedGeography (the original SelectGeography plus declarationPeriodGeographyMask, run 46733937074).
+        for shift, (combo, code, name) in zip((0, 4, 8, 12), (('cboTinh', 'ProvinceCode', 'ProvinceName'), ('cboXa', 'WardCode', 'WardName'), ('cboCQTCuc', 'HeadCode', 'HeadName'), ('cboCQTChiCuc', 'OfficeCode', 'OfficeName'))):
+            self.assertIn('ObservedGeography(period,"' + combo + '",' + str(shift) + ',place.' + code + ',place.' + name + ',', driver)
+        self.assertIn('bool matched=SelectGeography(period,name,code,label,codeProperty,labelProperty);if(matched)bits|=8;', driver)
         self.assertNotIn('"10129087"', driver); self.assertNotIn('"Thuế cơ sở 16 Thành phố Hà Nội"', driver)
         # The case id is read from the staged sidecar once, and the later input check must see the same id.
         self.assertIn('(caseGeographyId!=null&&caseGeographyId!=id)', driver)
