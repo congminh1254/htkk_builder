@@ -29,6 +29,8 @@ registry = load('htkk_native_cases_ntnn03', 'htkk_native_cases.py')
 baseline = load('htkk_oracle_baselines_ntnn03', 'generate-htkk-oracle-baselines.py')
 CASES = ('03NTNN-khbs-increase-M09-2026', '03NTNN-khbs-lan2-M09-2026', '03NTNN-khbs-decrease-M09-2026')
 INCREASE, LAN2, DECREASE = CASES
+# W4 observation case (htkk_web KHBS_NTNN_ROWS_RELEASED off): row C added.
+ADD_ROW = '03NTNN-khbs-add-row-M09-2026'
 
 
 def manifest(case_id, module):
@@ -42,8 +44,8 @@ def manifest(case_id, module):
 
 class Ntnn03KhbsWebCases(unittest.TestCase):
     def test_three_cases_merged_with_their_own_producer_menu_and_period(self):
-        self.assertEqual(m.NTNN03_CASES, CASES)
-        self.assertEqual(set(ntnn03.CASES), set(CASES))
+        self.assertEqual(m.NTNN03_CASES, CASES + (ADD_ROW,))
+        self.assertEqual(set(ntnn03.CASES), set(CASES + (ADD_ROW,)))
         self.assertFalse((set(m.NTNN_CASES) | set(m.KK05_CASES) | set(m.CNKD_CASES) | set(m.QTT02_CASES) | set(m.QTT05_CASES) | set(m.TNDN03_CASES)) & set(CASES))
         self.assertEqual(m.MENUS['J1'], ('840', '3.0.8'))
         self.assertEqual(m.PERIODS['J1'], ('M', '09/2026', '01/09/2026', '30/09/2026'))
@@ -106,7 +108,9 @@ class Ntnn03KhbsDriverWiring(unittest.TestCase):
         body = plans[plans.index('private static HtkkDeclarationCasePlan Ntnn03KhbsPlan('):]
         body = body[:body.index('\n }\n')]
         self.assertIn('"Validate/KHBS_03_NTNN_TT80_308.xsd","c99ad92ba68a08a8e319e52e6c617970d978882885bd746be01a67f8425d7272"', body)
-        self.assertIn('WorkbookService,%d,new string[0],new string[0]' % (m.tax_leaf_count(INCREASE) + 4), body)
+        self.assertIn('WorkbookService,caseId=="%s"?%d:%d,new string[0],new string[0]' % (ADD_ROW, m.tax_leaf_count(ADD_ROW) + 4, m.tax_leaf_count(INCREASE) + 4), body)
+        # Its rates: rows 34-35 in round 0 (lần đầu), rows 34-36 in round 1.
+        self.assertIn('if(caseId=="03NTNN-khbs-add-row-M09-2026")return new HtkkDeclarationTickPlan(round==0?new string[]{"number|BU34|5","number|BU35|2"}:new string[]{"number|BU34|5","number|BU35|2","number|BU36|5"},', plans)
         self.assertIn('new HtkkDeclarationCasePlan(caseId,"J1","3.0.8","840","Ntnn03TT80Nckt308",new string[]{"101","101_8","J1"},"month","18","2026","09","01/09/2026","30/09/2026",false,', body)
         # The lần đầu J1 plan (03NTNN-no-rate-M10-2026) and the KHBS plan share the workbook and layout pins.
         first = plans[plans.index('case "03NTNN-no-rate-M10-2026":'):]
@@ -161,7 +165,7 @@ class Ntnn03KhbsDriverWiring(unittest.TestCase):
         listed = re.search(r"\$HtkkNtnnKhbsCases=@\((.*?)\)\n", formats).group(1)
         self.assertTrue(set(CASES) <= set(re.findall("'([^']+)'", listed)))
         self.assertEqual(re.findall("'(03NTNN-[^']+)'", re.search(r"\$HtkkNtnnKhbsLan2Cases=@\((.*?)\)\n", formats).group(1)), [LAN2])
-        self.assertEqual(set(re.findall("'(03NTNN-[^']+)'", re.search(r"\$HtkkNtnnKhbsTickCases=@\((.*?)\)\n", formats).group(1))), set(CASES))
+        self.assertEqual(set(re.findall("'(03NTNN-[^']+)'", re.search(r"\$HtkkNtnnKhbsTickCases=@\((.*?)\)\n", formats).group(1))), set(CASES + (ADD_ROW,)))
         registry_text = (ROOT / 'htkk-native-automation-registry.json').read_text(encoding='utf-8')
         reader = (ROOT / 'Get-HtkkSafeGuiReferenceResult.ps1').read_text(encoding='utf-8')
         for case_id in CASES:

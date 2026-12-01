@@ -66,6 +66,11 @@ class Registry(unittest.TestCase):
                  '03TNDN-khbs-increase-Y2025', '03TNDN-khbs-lan2-Y2025', '03TNDN-khbs-decrease-Y2025', '03TNDN-khbs-rate15-Y2025', '03TNDN-khbs-negative-Y2025',
                  '03NTNN-khbs-increase-M09-2026', '03NTNN-khbs-lan2-M09-2026', '03NTNN-khbs-decrease-M09-2026',
                  '01TCKT-310-khbs-hop-tac-kd-Q4-2026', '01TCKT-310-khbs-lan2-hop-tac-kd-Q4-2026', '01TCKT-310-khbs-decrease-hop-tac-kd-Q4-2026', '01TCKT-310-khbs-bds-M10-2026',
+                 # W4 list-row observation cases (HTKK 5.8.2).
+                 '01NTNN-NCCNN-khbs-add-row-M10-2026', '01NTNN-khbs-remove-row-M09-2026', '01NTNN-NCCNN-khbs-rekey-contract-M10-2026', '01NTNN-khbs-rekey-date-M09-2026',
+                 '01NTNN-NCCNN-khbs-occurrence-D15-10-2026', '03NTNN-khbs-add-row-M09-2026', '01TCKT-310-khbs-add-row-hop-tac-kd-Q4-2026', '01TCKT-310-khbs-remove-row-hop-tac-kd-Q4-2026',
+                 '01TCKT-310-khbs-table-only-hop-tac-kd-Q4-2026', '01TCKT-310-khbs-occurrence-D15-10-2026', '05KK-PBT-khbs-add-row-Q3-2026', '05KK-PBT-khbs-add-annex-Q3-2026',
+                 '05KK-TT89-PBT-khbs-Q4-2026', '05KK-PBT-khbs-only-Q3-2026',
                  '01GTGT-khbs-negative-zero-to-purchase-M10-2026',
                  # Kê khai bổ sung with the NQ 204/2025/QH15 annex on HTKK 5.8.2: D1 with 01-10/GTGT, U5 with the phụ lục giảm thuế GTGT.
                  '01GTGT-khbs-annex10-increase-M10-2026', '01GTGT-khbs-annex10-Q3-2026', '01GTGT-khbs-add-annex10-M10-2026', '01CNKD-annex13-khbs-Q3-2026', '01CNKD-khbs-increase-M10-2026', '01CNKD-PL03-khbs-Q3-2026',
