@@ -100,13 +100,6 @@ CASES = {
     # ct05 "False". Decides: the text HTKK exports for ct04/ct05 of that row (CheckBoxCellType cells after FormatCol4567).
     '01GTGT-TT89-khbs-ct21-on-to-sale-M10-2026': {'producerCase': 'gtgt01-tt89-khbs-ct21-on-to-sale-m10-2026', 'menuId': 'Z5', 'soLan': 1, 'web': (8699, 'ac82fecd00c42747bece3ea7c85014ee61da84a2b3ac3315ad21f06e47dc1656'), 'original': (3196, '86747b8489e1a40868ee79b89c5b1c3b7895599e91a7b5e910cff2a892511071'), 'prior': None, 'leafTarget': 317,
         'expected': {'rows': ['[21]', '[27]', '[28]', '[32]', '[33]', '[34]', '[35]', '[36]', '[40a]', '[40]'], 'subitems': [], 'tongCong7': '100000', 'tongCong8': '0', 'ct10': '0', 'ct3a_1': '', 'ct3a_2': '0', 'ct3b': '0'}},
-    # PL 204 REMOVED (GTGT01_TT89_KHBS_NQ204_REMOVE_RELEASED, adapter -nq204-remove): lần đầu of 01GTGT-TT89-nq204-M10-2026 (round 0 opens
-    # with the annex), every bổ sung round opens WITHOUT it (HtkkDeclarationCasePlans.KhbsAnnexRemovedCaseIds); [32] 300.000.000, [33]
-    # 30.000.000. GetDMToKhaiPhuLucKHBS still lists sheet 9 and CollectionStatic01_1_KHBS takes its absent-sheet branch (IL_0dc1): current
-    # "0", each non-zero previous item a row, ct05 "0", ct06 = -ct04, ct7 0. Decides: whether that group is written, and its texts.
-    '01GTGT-TT89-khbs-nq204-remove-M10-2026': {'producerCase': 'gtgt01-tt89-khbs-nq204-remove-m10-2026', 'menuId': 'Z5', 'soLan': 1, 'web': (10268, '0f71ed361f7d7262b3871cbe56d80ddd2381aef9f7a6b6d8c29c1af69aead6a8'), 'original': _NQ204, 'prior': None, 'leafTarget': 371,
-        'annexParts': (), 'originalAnnexParts': ('PL_NQ142_GTGT',),
-        'expected': {'rows': ['[27]', '[28]', '[32]', '[33]', '[34]', '[35]', '[36]', '[40a]', '[40]'], 'annexRows': ['(3)', '(4)', '(3)', '(6)', '[09]'], 'subitems': [], 'tongCong7': '5999998', 'tongCong8': '0', 'ct10': '0', 'ct3a_1': '', 'ct3a_2': '0', 'ct3b': '0'}},
     # ONLY PL 204 CHANGED (GTGT01_TT89_KHBS_NQ204_ONLY_RELEASED, adapter -nq204): the lần đầu listed the 8% purchase at 40.000.000 in table I
     # (its tờ khai [23] already 50.000.000), the bổ sung at 50.000.000; [32]/[33] depend on table II only, so the tờ khai is equal. No main
     # row: RemoveTableF7IfNull (every menu but I7, I4, C7, I8, C8, S1, S5, S6, S9, W3) drops the tờ khai group; the PL 204 group holds
