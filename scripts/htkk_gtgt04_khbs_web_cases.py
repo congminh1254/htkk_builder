@@ -27,7 +27,12 @@ HTKK_VERSION = '5.8.5'
 MENUS = {'Z3': ('2035', '3.0.9'), 'D4': ('847', '2.7.4')}
 # kieuKy, kyKKhai, kyKKhaiTuNgay, kyKKhaiDenNgay of every file: Z3 tháng 10/2026 (Z3 starts 10/2026), D4 tháng 9/2026 (D4 ends 09/2026).
 PERIODS = {'Z3': ('M', '10/2026', '01/10/2026', '31/10/2026'), 'D4': ('M', '09/2026', '01/09/2026', '30/09/2026')}
-IMPORT = 'khbs-web-xml-import-reexport'
+# How the driver puts each round's file into HTKK, as the harness records it (probe-htkk-windows.ps1: a case of
+# $HtkkNtnnKhbsTickCases, i.e. a 'tick' adapter, is khbs-web-xml-import-tick-reexport). The publisher compares the two exactly
+# (publish-htkk-declaration-native-output.py validate_provenance), so the annex case, whose imports are completed by the thuế suất
+# choices of KhbsImportTick, must say tick: with the plain mode its matched export (262 leaves, runs 46481608464 and 46497555385)
+# was rejected as PROVENANCE before retention.
+IMPORT, IMPORT_TICK = 'khbs-web-xml-import-reexport', 'khbs-web-xml-import-tick-reexport'
 _Q4 = ('Q', '4/2026', '01/10/2026', '31/12/2026')
 _Q3 = ('Q', '3/2026', '01/07/2026', '30/09/2026')
 # Z3 lần đầu (the inputs of the native-matched 04GTGT-TT89-one-group-M10-2026) and its bổ sung lần 1, the prior of the lần 2 case.
@@ -51,7 +56,7 @@ CASES = {
     # Z3 with PL 01-1/GTGT on both versions (lần đầu of 04GTGT-TT89-reduction-annex-M10-2026): row A 123.456.750 -> 150.000.000 (1%):
     # [22] 123.458.000 -> 150.001.250, [23] 987.663 -> 1.200.010; six tờ khai rows, no annex row, 1701 +212.347.
     '04GTGT-TT89-khbs-annex-M10-2026': {'producerCase': 'gtgt04-tt89-khbs-annex-m10-2026', 'menuId': 'Z3', 'soLan': 1, 'web': (8726, '162b682f0c7031ec6ba2b95391fc521d4783d6336c2c83a65309295f97258163'), 'original': (4409, 'c33cc5bca46e814dd761d6915b308037e7717717430199ef104af389d41c7a41'), 'prior': None, 'leafTarget': 262,
-        'annexParts': ('PL_NQ204_GTGT',),
+        'annexParts': ('PL_NQ204_GTGT',), 'inputMode': IMPORT_TICK,
         'expected': {'rows': _Z3_ROWS, 'subitems': [['1701', '212347']], 'ct10': '212347', 'ct3a_1': _DATE, 'ct3a_2': '0', 'ct3b': '0'}},
     # D4 tháng 9/2026 (hạn 20/10/2026: 24 late days): lần đầu of 04GTGT-TT80-one-group-M09-2026; [22] 200.000.000 -> 260.000.000;
     # five rows, 1701 +600.000, ct3b 0,03% x 24 x 600.000 = 4.320.
@@ -81,6 +86,6 @@ CATALOGUE_TEXTS = frozenset((
 for _spec in CASES.values():
     _spec.setdefault('annexParts', ())
     _spec['catalogueTexts'] = CATALOGUE_TEXTS
-    _spec['inputMode'] = IMPORT
+    _spec.setdefault('inputMode', IMPORT)
     _spec['htkkVersion'] = HTKK_VERSION
     _spec['producer'], _spec['exporter'] = PRODUCER, EXPORTER

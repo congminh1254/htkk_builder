@@ -412,6 +412,16 @@
       "profilePolicy": "synthetic-9999999997-v1"
     },
     {
+      "adapterId": "01-cnkd-hkd-3.1.0-khbs-pl03",
+      "htkkVersion": "5.8.2",
+      "menuId": "U5",
+      "xmlVersion": "3.1.0",
+      "producer": "scripts/generate-htkk-web-cnkd-khbs-reference.mjs",
+      "driver": "declaration-amendment-khbs-inspect",
+      "privacyValidator": "ntnn-khbs-v1",
+      "profilePolicy": "synthetic-9999999997-v1"
+    },
+    {
       "adapterId": "02-qtt-tncn-2.7.3-khbs",
       "htkkVersion": "5.8.2",
       "menuId": "B8",
@@ -562,6 +572,26 @@
       "profilePolicy": "synthetic-9999999997-v1"
     },
     {
+      "adapterId": "01-tts-tt40-2.8.3-bk1-tick",
+      "htkkVersion": "5.8.2",
+      "menuId": "G7",
+      "xmlVersion": "2.8.3",
+      "producer": "scripts/generate-htkk-declaration-reference.mjs",
+      "driver": "declaration-web-import-inspect",
+      "privacyValidator": "declaration-v1",
+      "profilePolicy": "synthetic-9999999997-v1"
+    },
+    {
+      "adapterId": "01-tts-tt40-2.8.3-bk2-tick",
+      "htkkVersion": "5.8.2",
+      "menuId": "G7",
+      "xmlVersion": "2.8.3",
+      "producer": "scripts/generate-htkk-declaration-reference.mjs",
+      "driver": "declaration-web-import-inspect",
+      "privacyValidator": "declaration-v1",
+      "profilePolicy": "synthetic-9999999997-v1"
+    },
+    {
       "adapterId": "01-tckt-tt89-3.0.9-bk1",
       "htkkVersion": "5.8.1",
       "menuId": "Y7",
@@ -594,6 +624,16 @@
     {
       "adapterId": "01-tckt-tt89-3.1.0-bk2",
       "htkkVersion": "5.8.2",
+      "menuId": "Y7",
+      "xmlVersion": "3.1.0",
+      "producer": "scripts/generate-htkk-declaration-reference.mjs",
+      "driver": "declaration-web-import-inspect",
+      "privacyValidator": "declaration-v1",
+      "profilePolicy": "synthetic-9999999997-v1"
+    },
+    {
+      "adapterId": "01-tckt-tt89-3.1.0-bk2-585",
+      "htkkVersion": "5.8.5",
       "menuId": "Y7",
       "xmlVersion": "3.1.0",
       "producer": "scripts/generate-htkk-declaration-reference.mjs",
@@ -2666,6 +2706,153 @@
       }
     },
     {
+      "caseId": "01TTS-declared-changed-Y2025",
+      "producerCase": "tts01-declared-changed-y2025",
+      "adapterId": "01-tts-tt40-2.8.3-bk1",
+      "htkkVersion": "5.8.2",
+      "format": "htkk-web-tts01-declared-changed-y2025-input-v1",
+      "stagingDirectory": "htkk-web-reference-tts01-declared-changed-y2025-input",
+      "inputBranch": "declaration-web-reference-tts01-declared-changed-y2025-input",
+      "outputBranch": "declaration-web-native-tts01-declared-changed-y2025-output",
+      "statusContext": "htkk-native/tts01-declared-changed-y2025",
+      "releaseGate": false,
+      "unit": {
+        "menuId": "G7",
+        "adapterVersion": "2.8.3",
+        "periodType": "year",
+        "periodValue": "2025",
+        "activityCode": "00",
+        "annexes": ["01-1"],
+        "amendmentOrder": 0
+      }
+    },
+    {
+      "caseId": "01TTS-organization-declared-M10-2026",
+      "producerCase": "tts01-organization-declared-m10-2026",
+      "adapterId": "01-tts-tt40-2.8.3-bk2",
+      "htkkVersion": "5.8.2",
+      "format": "htkk-web-tts01-organization-declared-m10-2026-input-v1",
+      "stagingDirectory": "htkk-web-reference-tts01-organization-declared-m10-2026-input",
+      "inputBranch": "declaration-web-reference-tts01-organization-declared-m10-2026-input",
+      "outputBranch": "declaration-web-native-tts01-organization-declared-m10-2026-output",
+      "statusContext": "htkk-native/tts01-organization-declared-m10-2026",
+      "releaseGate": false,
+      "unit": {
+        "menuId": "G7",
+        "adapterVersion": "2.8.3",
+        "periodType": "month",
+        "periodValue": "10/2026",
+        "activityCode": "00",
+        "annexes": ["01-2"],
+        "amendmentOrder": 0
+      }
+    },
+    {
+      "caseId": "01TTS-partial-months-Y2025",
+      "producerCase": "tts01-partial-months-y2025",
+      "adapterId": "01-tts-tt40-2.8.3-bk1-tick",
+      "htkkVersion": "5.8.2",
+      "format": "htkk-web-tts01-partial-months-y2025-input-v1",
+      "stagingDirectory": "htkk-web-reference-tts01-partial-months-y2025-input",
+      "inputBranch": "declaration-web-reference-tts01-partial-months-y2025-input",
+      "outputBranch": "declaration-web-native-tts01-partial-months-y2025-output",
+      "statusContext": "htkk-native/tts01-partial-months-y2025",
+      "releaseGate": false,
+      "unit": {
+        "menuId": "G7",
+        "adapterVersion": "2.8.3",
+        "periodType": "year",
+        "periodValue": "2025",
+        "activityCode": "00",
+        "annexes": ["01-1"],
+        "amendmentOrder": 0
+      }
+    },
+    {
+      "caseId": "01TTS-organization-partial-month-M10-2026",
+      "producerCase": "tts01-organization-partial-month-m10-2026",
+      "adapterId": "01-tts-tt40-2.8.3-bk2-tick",
+      "htkkVersion": "5.8.2",
+      "format": "htkk-web-tts01-organization-partial-month-m10-2026-input-v1",
+      "stagingDirectory": "htkk-web-reference-tts01-organization-partial-month-m10-2026-input",
+      "inputBranch": "declaration-web-reference-tts01-organization-partial-month-m10-2026-input",
+      "outputBranch": "declaration-web-native-tts01-organization-partial-month-m10-2026-output",
+      "statusContext": "htkk-native/tts01-organization-partial-month-m10-2026",
+      "releaseGate": false,
+      "unit": {
+        "menuId": "G7",
+        "adapterVersion": "2.8.3",
+        "periodType": "month",
+        "periodValue": "10/2026",
+        "activityCode": "00",
+        "annexes": ["01-2"],
+        "amendmentOrder": 0
+      }
+    },
+    {
+      "caseId": "01TTS-mixed-declared-first-Y2025",
+      "producerCase": "tts01-mixed-declared-first-y2025",
+      "adapterId": "01-tts-tt40-2.8.3-bk1",
+      "htkkVersion": "5.8.2",
+      "format": "htkk-web-tts01-mixed-declared-first-y2025-input-v1",
+      "stagingDirectory": "htkk-web-reference-tts01-mixed-declared-first-y2025-input",
+      "inputBranch": "declaration-web-reference-tts01-mixed-declared-first-y2025-input",
+      "outputBranch": "declaration-web-native-tts01-mixed-declared-first-y2025-output",
+      "statusContext": "htkk-native/tts01-mixed-declared-first-y2025",
+      "releaseGate": false,
+      "unit": {
+        "menuId": "G7",
+        "adapterVersion": "2.8.3",
+        "periodType": "year",
+        "periodValue": "2025",
+        "activityCode": "00",
+        "annexes": ["01-1"],
+        "amendmentOrder": 0
+      }
+    },
+    {
+      "caseId": "01TTS-organization-declared-Q4-2026",
+      "producerCase": "tts01-organization-declared-q4-2026",
+      "adapterId": "01-tts-tt40-2.8.3-bk2",
+      "htkkVersion": "5.8.2",
+      "format": "htkk-web-tts01-organization-declared-q4-2026-input-v1",
+      "stagingDirectory": "htkk-web-reference-tts01-organization-declared-q4-2026-input",
+      "inputBranch": "declaration-web-reference-tts01-organization-declared-q4-2026-input",
+      "outputBranch": "declaration-web-native-tts01-organization-declared-q4-2026-output",
+      "statusContext": "htkk-native/tts01-organization-declared-q4-2026",
+      "releaseGate": false,
+      "unit": {
+        "menuId": "G7",
+        "adapterVersion": "2.8.3",
+        "periodType": "quarter",
+        "periodValue": "4/2026",
+        "activityCode": "00",
+        "annexes": ["01-2"],
+        "amendmentOrder": 0
+      }
+    },
+    {
+      "caseId": "01TTS-organization-partial-months-Q4-2026",
+      "producerCase": "tts01-organization-partial-months-q4-2026",
+      "adapterId": "01-tts-tt40-2.8.3-bk2-tick",
+      "htkkVersion": "5.8.2",
+      "format": "htkk-web-tts01-organization-partial-months-q4-2026-input-v1",
+      "stagingDirectory": "htkk-web-reference-tts01-organization-partial-months-q4-2026-input",
+      "inputBranch": "declaration-web-reference-tts01-organization-partial-months-q4-2026-input",
+      "outputBranch": "declaration-web-native-tts01-organization-partial-months-q4-2026-output",
+      "statusContext": "htkk-native/tts01-organization-partial-months-q4-2026",
+      "releaseGate": false,
+      "unit": {
+        "menuId": "G7",
+        "adapterVersion": "2.8.3",
+        "periodType": "quarter",
+        "periodValue": "4/2026",
+        "activityCode": "00",
+        "annexes": ["01-2"],
+        "amendmentOrder": 0
+      }
+    },
+    {
       "caseId": "01TCKT-hop-tac-kd-two-individuals-Q4-2026",
       "producerCase": "tckt01-hop-tac-kd-two-individuals-q4-2026",
       "adapterId": "01-tckt-tt89-3.0.9-bk1",
@@ -2806,6 +2993,70 @@
         "periodValue": "4/2026",
         "activityCode": "00",
         "annexes": ["01-1", "01-3"],
+        "amendmentOrder": 0
+      }
+    },
+    {
+      "caseId": "01TCKT-310-bds-other-province-M10-2026",
+      "producerCase": "tckt01-310-bds-other-province-m10-2026",
+      "adapterId": "01-tckt-tt89-3.1.0-bk2-585",
+      "htkkVersion": "5.8.5",
+      "format": "htkk-web-tckt01-310-bds-other-province-m10-2026-input-v1",
+      "stagingDirectory": "htkk-web-reference-tckt01-310-bds-other-province-m10-2026-input",
+      "inputBranch": "declaration-web-reference-tckt01-310-bds-other-province-m10-2026-input",
+      "outputBranch": "declaration-web-native-tckt01-310-bds-other-province-m10-2026-output",
+      "statusContext": "htkk-native/tckt01-310-bds-other-province-m10-2026",
+      "releaseGate": false,
+      "periodLocation": {"province": "103", "ward": "10309019", "taxOfficeHead": "10300", "taxOffice": "10309"},
+      "unit": {
+        "menuId": "Y7",
+        "adapterVersion": "3.1.0",
+        "periodType": "month",
+        "periodValue": "10/2026",
+        "activityCode": "00",
+        "annexes": ["01-2"],
+        "amendmentOrder": 0
+      }
+    },
+    {
+      "caseId": "01TCKT-310-rates-midpoint-Q4-2026",
+      "producerCase": "tckt01-310-rates-midpoint-q4-2026",
+      "adapterId": "01-tckt-tt89-3.1.0-bk1",
+      "htkkVersion": "5.8.2",
+      "format": "htkk-web-tckt01-310-rates-midpoint-q4-2026-input-v1",
+      "stagingDirectory": "htkk-web-reference-tckt01-310-rates-midpoint-q4-2026-input",
+      "inputBranch": "declaration-web-reference-tckt01-310-rates-midpoint-q4-2026-input",
+      "outputBranch": "declaration-web-native-tckt01-310-rates-midpoint-q4-2026-output",
+      "statusContext": "htkk-native/tckt01-310-rates-midpoint-q4-2026",
+      "releaseGate": false,
+      "unit": {
+        "menuId": "Y7",
+        "adapterVersion": "3.1.0",
+        "periodType": "quarter",
+        "periodValue": "4/2026",
+        "activityCode": "00",
+        "annexes": ["01-1"],
+        "amendmentOrder": 0
+      }
+    },
+    {
+      "caseId": "01TCKT-310-rate-half-percent-Q4-2026",
+      "producerCase": "tckt01-310-rate-half-percent-q4-2026",
+      "adapterId": "01-tckt-tt89-3.1.0-bk1",
+      "htkkVersion": "5.8.2",
+      "format": "htkk-web-tckt01-310-rate-half-percent-q4-2026-input-v1",
+      "stagingDirectory": "htkk-web-reference-tckt01-310-rate-half-percent-q4-2026-input",
+      "inputBranch": "declaration-web-reference-tckt01-310-rate-half-percent-q4-2026-input",
+      "outputBranch": "declaration-web-native-tckt01-310-rate-half-percent-q4-2026-output",
+      "statusContext": "htkk-native/tckt01-310-rate-half-percent-q4-2026",
+      "releaseGate": false,
+      "unit": {
+        "menuId": "Y7",
+        "adapterVersion": "3.1.0",
+        "periodType": "quarter",
+        "periodValue": "4/2026",
+        "activityCode": "00",
+        "annexes": ["01-1"],
         "amendmentOrder": 0
       }
     },
@@ -4540,6 +4791,48 @@
         "periodValue": "3/2026",
         "activityCode": "00",
         "annexes": ["01-3"],
+        "amendmentOrder": 1
+      }
+    },
+    {
+      "caseId": "01CNKD-khbs-increase-M10-2026",
+      "producerCase": "cnkd01-khbs-increase-m10-2026",
+      "adapterId": "01-cnkd-hkd-3.1.0-khbs",
+      "format": "htkk-web-cnkd01-khbs-increase-m10-2026-input-v1",
+      "stagingDirectory": "htkk-web-reference-cnkd01-khbs-increase-m10-2026-input",
+      "inputBranch": "declaration-web-reference-cnkd01-khbs-increase-m10-2026-input",
+      "outputBranch": "declaration-web-native-cnkd01-khbs-increase-m10-2026-output",
+      "statusContext": "htkk-native/cnkd01-khbs-increase-m10-2026",
+      "releaseGate": false,
+      "htkkVersion": "5.8.2",
+      "unit": {
+        "menuId": "U5",
+        "adapterVersion": "3.1.0",
+        "periodType": "month",
+        "periodValue": "10/2026",
+        "activityCode": "00",
+        "annexes": [],
+        "amendmentOrder": 1
+      }
+    },
+    {
+      "caseId": "01CNKD-PL03-khbs-Q3-2026",
+      "producerCase": "cnkd01-pl03-khbs-q3-2026",
+      "adapterId": "01-cnkd-hkd-3.1.0-khbs-pl03",
+      "format": "htkk-web-cnkd01-pl03-khbs-q3-2026-input-v1",
+      "stagingDirectory": "htkk-web-reference-cnkd01-pl03-khbs-q3-2026-input",
+      "inputBranch": "declaration-web-reference-cnkd01-pl03-khbs-q3-2026-input",
+      "outputBranch": "declaration-web-native-cnkd01-pl03-khbs-q3-2026-output",
+      "statusContext": "htkk-native/cnkd01-pl03-khbs-q3-2026",
+      "releaseGate": false,
+      "htkkVersion": "5.8.2",
+      "unit": {
+        "menuId": "U5",
+        "adapterVersion": "3.1.0",
+        "periodType": "quarter",
+        "periodValue": "3/2026",
+        "activityCode": "00",
+        "annexes": ["01-5"],
         "amendmentOrder": 1
       }
     },

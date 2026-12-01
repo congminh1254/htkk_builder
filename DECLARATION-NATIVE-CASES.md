@@ -1172,3 +1172,30 @@ menu, gõ kỳ, tích phụ lục như ca nhận cùng menu, bấm "Đồng ý" 
 
 D1 chạy trên driver khai báo chỉ trong ca từ chối (menu 101 → 101_1 → D1, hộp kỳ có địa bàn và hoạt động như Z5); kế hoạch từ chối
 không ghim workbook vì không mở sheet. Chưa chạy trên Windows.
+
+## W5 — 01/TTS hợp đồng đã khai và kỳ lẻ ngày; 01/TCKT CQT nơi có bất động sản và tỷ lệ 0,5%/1,5% (không chặn phát hành, chưa chạy)
+
+htkk_web `work/w5` (cờ `TTS01_DECLARED_CONTRACT_RELEASED`, `TTS01_PARTIAL_MONTH_RELEASED`, `TCKT01_PROPERTY_TAX_OFFICE_RELEASED`,
+`TCKT01_DECIMAL_RATE_RELEASED`, đều tắt; producer `scripts/generate-htkk-declaration-reference.mjs`). Bộ đọc độc lập ở
+`htkk_declaration_web_cases.py` (`tts_period_months`, `tts_expected`, `tckt_expected`), không dùng engine TypeScript.
+
+| Ca | Adapter / oracle | Điều quan sát |
+|---|---|---|
+| `01TTS-declared-changed-Y2025` | `01-tts-tt40-2.8.3-bk1`, 5.8.2 | Hai hợp đồng đã khai (02, 03) mang mã của lần khai trước: `TinhMaHopDong` chỉ viết cho 01, `CheckSaiCauTrungMaHD` (E_23) nhận mã `10129_9999999997000_ngày_số`; mã giữ nguyên sau nhập XML và trên mọi dòng kỳ. |
+| `01TTS-organization-declared-M10-2026` | `01-tts-tt40-2.8.3-bk2`, 5.8.2 | Tổ chức khai thay tháng 10/2026, hợp đồng 03 đã khai tháng 9: mã `10129_9999999997000_01092026_01` trên mọi dòng; [24] chỉ tháng 10. |
+| `01TTS-mixed-declared-first-Y2025` | `01-tts-tt40-2.8.3-bk1`, 5.8.2 | Hợp đồng đã khai (02, mã 2023) đứng trước hợp đồng mới (01): `TinhMaHopDong` đánh số mã mới theo STT (`…_01042025_02`). |
+| `01TTS-organization-declared-Q4-2026` | `01-tts-tt40-2.8.3-bk2` (thêm quý 4/2026), 5.8.2 | Tổ chức khai thay, 02 và 03 của hai cá nhân; [24] chỉ kỳ quý 4 của cá nhân thuộc diện nộp. |
+| `01TTS-partial-months-Y2025` | `01-tts-tt40-2.8.3-bk1-tick`, 5.8.2 | Kỳ lẻ ngày mã 2, 6.1, 6.2, 4, 5 và 7 (`TinhTongGiaTriHD`, `CellChange_1`). |
+| `01TTS-organization-partial-month-M10-2026` | `01-tts-tt40-2.8.3-bk2-tick`, 5.8.2 | 01-2/BK-TTS (`CellChange_2`), mã 6.1, 1, 6.2; AK = Math.Round(65.806.451,5) = 65.806.452. |
+| `01TTS-organization-partial-months-Q4-2026` | `01-tts-tt40-2.8.3-bk2-tick`, 5.8.2 | 01-2/BK-TTS, mã 2, 4, 6.1; AI = Math.Round(2,87) = 3. |
+| `01TCKT-310-rate-half-percent-Q4-2026` | `01-tckt-tt89-3.1.0-bk1`, 5.8.2 | Chỉ nhóm 01 (0,5%), thuế tròn đồng: I = 200.000.000 × 0,5% = 1.000.000; hỏi ct06_tyLe 0,005 ở 2 chữ số là 0.01 (ra xa số 0, ứng viên) hay 0 (về số chẵn). |
+| `01TCKT-310-bds-other-province-M10-2026` | `01-tckt-tt89-3.1.0-bk2-585`, 5.8.5 | `periodLocation` 103 / 10309019 / 10300 / 10309: hộp chọn kỳ 5.8.5 đặt CQT nơi nộp theo xã nơi có bất động sản; kết xuất `maCQTNoiNop` 10309 (hồ sơ vẫn 10129). Y7 không có kiểm 0611 (chỉ D1, Z5); 0688 từ chối CQT cấp cục (`htkk_case_geography.py`). |
+| `01TCKT-310-rates-midpoint-Q4-2026` | `01-tckt-tt89-3.1.0-bk1`, 5.8.2 | Nhóm 01 (0,5%) và 04 (1,5%): web ghi ct06_tyLe 0.01 / 0.02 (văn bản ô số 2 chữ số, ra xa số 0 — ứng viên); I = ROUND(H × K) ở điểm giữa. Cây khớp thì quy tắc đúng; lệch thì dấu hiệu `declarationTreeFirstTextShape` chỉ lá đầu. |
+
+Ba ca kỳ lẻ ngày chạy chế độ `web-xml-import-tick-reexport`: `FinishImportXML` của G7 không tính lại, nên sau khi nhập, kế hoạch
+`ImportTick` gõ lại giá 1 tháng (AE) của một dòng kỳ mỗi hợp đồng trên sheet bảng kê, 1 rồi giá trong tệp, để FarPoint phát Change
+hai lần và `CellChange_1/2` tính lại cả hợp đồng. Dạng sửa mới `number|sheet|cell|value` (`HtkkDeclarationTickPlan`): sheet khác 01,
+kích hoạt bằng nhấp thật vào tab như các sửa combo (`DeclarationTickActivate`), rồi cùng đường editor gốc như sheet 01. Chỉ ghim
+đường editor của HTKK.exe (bộ ghim của 03/NTNN: `winFpSpread_CellChange`, `winFpSpread_EnterCell`, `WinDoWorkEvent.CellChange`); phương
+thức nghiệp vụ G7 là điều ca quan sát.
+

@@ -25,9 +25,20 @@ public static class HtkkNativeProfileLifecycleFixture {
   Reject(delegate{good.Bind(owner,close,spread);});
   close.Enabled=false;Need(!good.Ready);Reject(delegate{good.RequestClose();});Need(close.Clicks==0);close.Enabled=true;
   good.RequestClose();Need(good.CloseRequested&&close.Clicks==1&&!good.Closed);Reject(delegate{good.RequestClose();});Need(close.Clicks==1);
+  // A repeated close: never before the spacing, never with an original message, a disabled or dirty owner; at most twice.
+  Need(!good.RepeatClose(false,HtkkNativeProfileLifecycle.CloseRetrySeconds-1)&&!good.RepeatClose(true,60)&&close.Clicks==1);
+  owner.Enabled=false;Need(!good.RepeatClose(false,60)&&close.Clicks==1);owner.Enabled=true;
+  Need(good.RepeatClose(false,HtkkNativeProfileLifecycle.CloseRetrySeconds)&&close.Clicks==2&&good.CloseRequests==2);
+  Need(good.RepeatClose(false,60)&&close.Clicks==3&&good.CloseRequests==HtkkNativeProfileLifecycle.MaxCloseRequests);
+  Need(!good.RepeatClose(false,600)&&close.Clicks==3);
   owner.Visible=false;Need(good.Closed);owner.Visible=true;owner.IsDisposed=true;Need(good.Closed&&!good.IdentityMatched);
+  // Never before the first request, never once closed.
+  HTKK.frmWinToKhai later=new HTKK.frmWinToKhai(false);Button laterClose=Close(later);Control laterSpread=new Control();laterSpread.Owner=later;
+  HtkkNativeProfileLifecycle waiting=new HtkkNativeProfileLifecycle();waiting.Bind(later,laterClose,laterSpread);Need(!waiting.RepeatClose(false,60)&&laterClose.Clicks==0);
+  waiting.RequestClose();later.Visible=false;Need(!waiting.RepeatClose(false,60)&&laterClose.Clicks==1);
   HTKK.frmWinToKhai dirty=new HTKK.frmWinToKhai(true);Button dirtyClose=Close(dirty);Control dirtySpread=new Control();dirtySpread.Owner=dirty;
   HtkkNativeProfileLifecycle blocked=new HtkkNativeProfileLifecycle();blocked.Bind(dirty,dirtyClose,dirtySpread);Need(blocked.Ready&&!blocked.Clean);Reject(delegate{blocked.RequestClose();});Need(dirty.Dirty&&dirtyClose.Clicks==0&&!blocked.CloseRequested);
+  Need(!blocked.RepeatClose(false,60)&&dirtyClose.Clicks==0);
   HTKK.frmWinToKhai other=new HTKK.frmWinToKhai(false);Control foreignSpread=new Control();foreignSpread.Owner=other;
   Reject(delegate{new HtkkNativeProfileLifecycle().Bind(dirty,dirtyClose,foreignSpread);});
   Button wrong=Close(dirty);wrong.Name="other";Reject(delegate{new HtkkNativeProfileLifecycle().Bind(dirty,wrong,dirtySpread);});
@@ -46,4 +57,4 @@ public static class HtkkNativeProfileLifecycleFixture {
 '@
 Add-Type -TypeDefinition $fixture -ErrorAction Stop
 if([HtkkNativeProfileLifecycleFixture]::Run() -ne 16){throw 'Lifecycle fixture incomplete.'}
-'PASS: original profile lifecycle ownership, clean observation, single close, asynchronous completion and shared editor policy (unit fixture only).'
+'PASS: original profile lifecycle ownership, clean observation, single close, bounded repeated close, asynchronous completion and shared editor policy (unit fixture only).'

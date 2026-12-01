@@ -154,7 +154,8 @@ class Gtgt01Tt89KhbsWebCases(unittest.TestCase):
             self.assertEqual(row['format'], m.manifest_fields(case_id)['format'])
             period = ('quarter', '4/2026') if case_id != OTHER_PROVINCE else ('month', '10/2026')
             self.assertEqual(row['unit'], {'menuId': 'Z5', 'adapterVersion': '3.0.9', 'periodType': period[0], 'periodValue': period[1], 'activityCode': '00', 'annexes': [], 'amendmentOrder': 2 if lan2 else 1})
-        self.assertEqual(registry.GEOGRAPHY_CASES, ('01GTGT-TT89-other-province-M10-2026', OTHER_PROVINCE, W2_PLACE))
+        # The Y7 case (01/TCKT, property in another province) carries a period place too (test_case_geography.py).
+        self.assertEqual(registry.GEOGRAPHY_CASES, ('01TCKT-310-bds-other-province-M10-2026', '01GTGT-TT89-other-province-M10-2026', OTHER_PROVINCE, W2_PLACE))
         self.assertTrue(set(NEW) <= set(registry.NTNN_KHBS_CASES))
         self.assertEqual(registry.TRUSTED_ADAPTERS['01-gtgt-tt89-3.0.9-khbs-lan2']['htkkVersion'], '5.8.4')
         self.assertEqual(registry.TRUSTED_ADAPTERS['01-gtgt-tt89-3.0.9-khbs-lan2']['amendmentOrder'], 2)

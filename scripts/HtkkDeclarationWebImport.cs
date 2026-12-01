@@ -190,7 +190,7 @@ public sealed partial class HtkkGuiReferenceAutomation {
    profileClosed=profileLifecycle.Closed;SetStage(profileClosed?HtkkAutomationStage.DeclarationMenuWaiting:HtkkAutomationStage.WaitingProfileClose);Record();return;
   }
   if(!profileLifecycle.CloseRequested){DeclarationTerminal(HtkkAutomationStage.DeclarationProfilePreconditionsNotMatched);return;}
-  profileClosed=profileLifecycle.Closed;if(!profileClosed){SetStage(HtkkAutomationStage.WaitingProfileClose);Record();return;}
+  profileClosed=profileLifecycle.Closed;if(!profileClosed){profileLifecycle.RepeatCloseIfDue(OriginalMessageVisible());SetStage(HtkkAutomationStage.WaitingProfileClose);Record();return;}
   if(navigationPhase=="decl-sheet"){InspectDeclarationSheet();return;}
   List<Form> menus=new List<Form>();List<Control> seen=new List<Control>();foreach(Form candidate in Application.OpenForms){if(candidate.Visible&&!candidate.IsDisposed)FindMainMenus(candidate,menus,seen);}
   if(menus.Count>1)throw new InvalidOperationException();Form main=menus.Count==1?menus[0]:null;

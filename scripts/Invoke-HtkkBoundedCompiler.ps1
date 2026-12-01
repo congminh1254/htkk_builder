@@ -41,8 +41,17 @@ function Invoke-HtkkBoundedCompiler {
   [Parameter(Mandatory=$true)][string]$Executable,
   [Parameter(Mandatory=$true)][string]$WorkingDirectory,
   [string[]]$Arguments=@(),
-  [ValidateRange(100,30000)][int]$TimeoutMilliseconds=30000
+  [ValidateRange(100,30000)][int]$TimeoutMilliseconds=30000,
+  # A cold runner's first csc start can exceed the 30-second bound (runs 46309196490, 46297227390, 46481087852).
+  # Opt-in: one timed-out compile whose Job cleanup was verified is run once more, unchanged and with the same bound.
+  # Every other outcome (exit, failed cleanup, tool failure, invalid output) is returned as it is.
+  [switch]$RetryVerifiedTimeoutOnce
  )
+ if($RetryVerifiedTimeoutOnce){
+  $first=Invoke-HtkkBoundedCompiler -Executable $Executable -WorkingDirectory $WorkingDirectory -Arguments $Arguments -TimeoutMilliseconds $TimeoutMilliseconds
+  if($first.status -cne 'process-timeout' -or -not $first.timedOut -or -not $first.jobCleanupVerified -or -not $first.processStopped){return $first}
+  return Invoke-HtkkBoundedCompiler -Executable $Executable -WorkingDirectory $WorkingDirectory -Arguments $Arguments -TimeoutMilliseconds $TimeoutMilliseconds
+ }
  $safe=[ordered]@{status='not-started';started=$false;timedOut=$false;processStopped=$true;jobCleanupVerified=$true;exitCode=$null;timeoutMilliseconds=$TimeoutMilliseconds;compilerErrorCodes=@();diagnosticsVerified=$false;childEnvironmentPolicy='os-essentials-only';lifetimeBoundary='windows-job-before-resume'}
  $owner=$null;$stdoutPath=$null;$stderrPath=$null
  if(-not(Get-Variable -Name htkkHelperJobsStopped -Scope Script -ErrorAction SilentlyContinue)){$script:htkkHelperJobsStopped=$true}

@@ -32,7 +32,7 @@ function Invoke-HtkkCommonHeaderOracle {
   }
   New-Item -ItemType Directory -Path (Join-Path $directory 'DATAFILES')|Out-Null;$configuration.Save($program+'.config')
   $safe.compilerJobCleanupVerified=$false
-  $compilerRun=Invoke-HtkkBoundedCompiler -Executable $compiler -WorkingDirectory $directory -Arguments @('/nologo','/target:exe','/platform:x86','/optimize+',('/out:'+$program),$source) -TimeoutMilliseconds 30000
+  $compilerRun=Invoke-HtkkBoundedCompiler -Executable $compiler -WorkingDirectory $directory -Arguments @('/nologo','/target:exe','/platform:x86','/optimize+',('/out:'+$program),$source) -TimeoutMilliseconds 30000 -RetryVerifiedTimeoutOnce
   $safe.compilerJobCleanupVerified=$compilerRun.jobCleanupVerified;$safe.compilerExitCode=$compilerRun.exitCode;$safe.compilerErrorCodes=$compilerRun.compilerErrorCodes
   if(-not $compilerRun.jobCleanupVerified -or $compilerRun.status -notin @('exited','process-timeout')){$safe.status='host-or-tool-failure';return $safe}
   if($compilerRun.timedOut){$safe.status='compile-timeout';return $safe}
