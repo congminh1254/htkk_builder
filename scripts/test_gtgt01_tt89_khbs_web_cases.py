@@ -302,7 +302,9 @@ class Gtgt01Tt89KhbsDriverWiring(unittest.TestCase):
                     self.assertIn('case "01GTGT-TT89-khbs-pl012-nq204-M10-2026":', plans)
                     continue
                 self.assertTrue(c['expected']['pl012Rows'])
-                self.assertEqual(c['expected']['ct11'], str(sum(int(a[2]) for a in c['expected']['allocation'])))
+                # HTKK 5.8.4 writes no 01-2 Muc_I.2 row on Z5 (release 46906118817, rerun 46961102253), so ct11 is 0 and ct3a_1 empty
+                # whatever htkk_web reads into `allocation`.
+                self.assertEqual((c['expected']['ct11'], c['expected']['ct3a_1']), ('0', ''))
             self.assertEqual((row['unit']['annexes'], c['annexParts']), ([annex], (part,)))
             self.assertEqual(c.get('originalAnnexParts', c['annexParts']), () if 'add-annex' in case_id else (part,))
             self.assertIn('case "%s":' % case_id, plans)
