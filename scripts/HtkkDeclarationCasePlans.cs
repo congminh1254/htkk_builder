@@ -454,7 +454,7 @@ internal static class HtkkDeclarationCasePlans {
    // 01_6_2 = 01_6_GTGT_DVVT).
    bool dtvt=caseId=="01GTGT-TT89-khbs-pl016-dtvt-M10-2026";
    w10Annex=dtvt?"01-6/GTGT (ĐTVT)":"01-6/GTGT (CSSX)";w10Sheet=(dtvt?"01_6_GTGT_DVVT|":"01_6_GTGT_CSSX|")+w10Annex;
-   leaves=caseId=="01GTGT-TT89-khbs-pl016-cssx-row-M10-2026"?304:caseId=="01GTGT-TT89-khbs-pl016-cssx-ratio-M10-2026"?369:caseId=="01GTGT-TT89-khbs-pl016-add-annex-M10-2026"?434:278;
+   leaves=caseId=="01GTGT-TT89-khbs-pl016-cssx-row-M10-2026"?332:caseId=="01GTGT-TT89-khbs-pl016-cssx-ratio-M10-2026"?410:caseId=="01GTGT-TT89-khbs-pl016-add-annex-M10-2026"?488:293;
   }
   // Quý 4/2026: the period of the lần đầu case 01GTGT-TT89-quarter-Q4-2026 (KieuKy 19, quarter 4).
   bool quarter=caseId.EndsWith("-Q4-2026",StringComparison.Ordinal);

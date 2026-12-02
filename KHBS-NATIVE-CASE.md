@@ -1237,6 +1237,15 @@ htkk_gtgt04_khbs_web_cases.py declared `khbs-web-xml-import-reexport` for all se
 exactly. The case now declares the tick mode; test_gtgt04_khbs_web_cases.py checks that every KHBS case's contract mode is the one the
 harness records for it.
 
+## W11b: rerun 46961102253 (web c6271a0bc, builder 511aa61, collector 46968189878)
+
+- 01-2: HTKK 5.8.4 still exported the default Muc_I.2 group, now with tongCong_ct11 0 and ct3a_1 empty (the web file carried the
+  default row): HTKK builds no 01-2 Muc_I.2 row on Z5 and the total follows the table. -only, -move-location, -nq204 matched; -increase,
+  -lan2, -Q4, -add-annex differed only there. Expected values (ct11 0, ct3a_1 "") and pins updated; htkk_web reproduces all seven files.
+- 01-6: the five cases exported the rows htkk_web reads statically, after a leading default group; the web files now write that group
+  and the rows (new pins and leaf counts 289, 328, 406, 289, 484).
+- 01GTGT-TT89-pl016-cssx-M10-2026 run 46967764392: STARTUP_WINDOW_NOT_OBSERVED (environment; run 46957644533 of the same release matched).
+
 ## W11: Z5 kê khai bổ sung with PL 01-6/GTGT, and the W10 01-2 result (observation cases, work/w11)
 
 Release run 46906118817 (web f445ef64a, builder 55d9f97, collector 46914600657): the five W10 01-8 cases matched; the seven 01-2 cases
