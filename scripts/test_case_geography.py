@@ -160,6 +160,11 @@ class Harness(unittest.TestCase):
         for shift, (combo, code, name) in zip((0, 4, 8, 12), (('cboTinh', 'ProvinceCode', 'ProvinceName'), ('cboXa', 'WardCode', 'WardName'), ('cboCQTCuc', 'HeadCode', 'HeadName'), ('cboCQTChiCuc', 'OfficeCode', 'OfficeName'))):
             self.assertIn('ObservedGeography(period,"' + combo + '",' + str(shift) + ',place.' + code + ',place.' + name + ',', driver)
         self.assertIn('bool matched=SelectGeography(period,name,code,label,codeProperty,labelProperty);if(matched)bits|=8;', driver)
+        # Y7 5.8.5 enables the place panel only once 02/BK-KTBĐS is ticked (run 46781045525, mask 4373): an unmatched place is
+        # chosen again after the annexes.
+        annexes = driver.index('SelectDeclarationAnnexes(period);')
+        self.assertIn('if(!periodGeographyMatched){', driver[annexes:annexes + 600])
+        self.assertEqual(driver.count('ObservedGeography(period,"cboTinh",0,place.ProvinceCode,place.ProvinceName,"MaTinh","TenTinh")'), 2)
         self.assertNotIn('"10129087"', driver); self.assertNotIn('"Thuế cơ sở 16 Thành phố Hà Nội"', driver)
         # The case id is read from the staged sidecar once, and the later input check must see the same id.
         self.assertIn('(caseGeographyId!=null&&caseGeographyId!=id)', driver)

@@ -393,6 +393,18 @@ public sealed partial class HtkkGuiReferenceAutomation {
   if(VisibleNamed(period,"cboCQTChiCuc")){SetStage(HtkkAutomationStage.GtgtPeriodTaxlocalSelecting);Record();geography=ObservedGeography(period,"cboCQTChiCuc",12,place.OfficeCode,place.OfficeName,"maCQTQuanLy","tenCQTQuanLy")&&geography;}
   periodGeographyMatched=geography;
   SelectDeclarationAnnexes(period);
+  // Y7 (HTKK 5.8.5): pnTinhCQT, the panel of cboTinh / cboXa, is enabled only once 02/BK-KTBĐS is ticked
+  // (frmHTKKPeriod.axfpsPhuLuc_ButtonClicked), and cboXa then sets both CQT combos. Before the annex tick the place cannot be
+  // chosen (run 46781045525: declarationPeriodGeographyMask 4373, cboTinh visible with the label listed but disabled). A place
+  // not matched before the annexes is chosen again after them; the mask then describes this second pass.
+  if(!periodGeographyMatched){
+   declarationPeriodGeographyMask=0;geography=true;
+   if(VisibleNamed(period,"cboTinh")){SetStage(HtkkAutomationStage.GtgtPeriodProvinceSelecting);Record();geography=ObservedGeography(period,"cboTinh",0,place.ProvinceCode,place.ProvinceName,"MaTinh","TenTinh")&&geography;}
+   if(VisibleNamed(period,"cboXa")){SetStage(HtkkAutomationStage.GtgtPeriodWardSelecting);Record();geography=ObservedGeography(period,"cboXa",4,place.WardCode,place.WardName,"MaXa","TenXa")&&geography;}
+   if(VisibleNamed(period,"cboCQTCuc")){SetStage(HtkkAutomationStage.GtgtPeriodTaxheadSelecting);Record();geography=ObservedGeography(period,"cboCQTCuc",8,place.HeadCode,place.HeadName,"maCQTCapCuc","tenCQTCapCuc")&&geography;}
+   if(VisibleNamed(period,"cboCQTChiCuc")){SetStage(HtkkAutomationStage.GtgtPeriodTaxlocalSelecting);Record();geography=ObservedGeography(period,"cboCQTChiCuc",12,place.OfficeCode,place.OfficeName,"maCQTQuanLy","tenCQTQuanLy")&&geography;}
+   periodGeographyMatched=geography;
+  }
   periodDescriptions.Clear();periodControlCount=0;int visited=0;DescribePeriod(period,ref visited);
   declarationPeriodMatched=periodDateMatched&&periodFirstMatched&&periodGeographyMatched&&settlementMatched;
   if(declarationPeriodMatched&&declarationAnnexListFailed){DeclarationTerminal(HtkkAutomationStage.DeclarationPeriodAnnexListNotMatched);return;}

@@ -1218,6 +1218,10 @@ với `periodGeographyMatched` false; ngày kỳ, lần đầu và phụ lục �
 bị khóa (enabled false): `cboXa_SelectedIndexChanged` (menu Y7) tự đặt Text của hai hộp theo CQT của xã trong `Catalogue_CQT_Dia_Ban`
 (10309019 → 10309 "Thuế cơ sở 6 Thành phố Hải Phòng", cấp cục 10300 "Thuế Thành phố Hải Phòng", đúng như bảng địa bàn của ca). Kết
 quả không cho biết hộp nào lệch, nên driver ghi thêm `declarationPeriodGeographyMask` (4 bit mỗi hộp: hiện, bật, nhãn có trong danh
-sách, đã chọn và TTPeriodInfo giữ đúng mã và nhãn); lần chạy sau sẽ chỉ ra hộp lệch. `01CNKD-PL03-khbs-Q3-2026` (46510016105): tệp B HTKK kết xuất sau nhập và gõ L291 không có PLuc (PL 03) và
+sách, đã chọn và TTPeriodInfo giữ đúng mã và nhãn); lần chạy sau sẽ chỉ ra hộp lệch.
+Run 46781045525 (release 46776522677): `declarationPeriodGeographyMask` 4373 = 0x1115: cboTinh hiện, có nhãn "Thành phố Hải Phòng"
+nhưng bị khóa và chưa chọn; cboXa, cboCQTCuc, cboCQTChiCuc chỉ hiện. IL `frmHTKKPeriod.axfpsPhuLuc_ButtonClicked` (5.8.5): với Y7, tích
+02/BK-KTBĐS mới bật `pnTinhCQT` (khung chứa cboTinh, cboXa), rồi đặt hai hộp CQT theo xã. Driver chọn địa bàn trước khi tích phụ lục,
+nên lúc đó chưa chọn được. Sửa: địa bàn chưa khớp thì chọn lại sau khi tích phụ lục (mask ghi lần thứ hai). `01CNKD-PL03-khbs-Q3-2026` (46510016105): tệp B HTKK kết xuất sau nhập và gõ L291 không có PLuc (PL 03) và
 ct17 nhóm 04 thiếu 300.000 của PL 03 (3.750.000 so với 4.050.000 của web); nguyên nhân chưa xác định, cờ PL 03 giữ false.
 
