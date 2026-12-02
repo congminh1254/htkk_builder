@@ -283,6 +283,17 @@ TRUSTED_ADAPTERS={
  # versions (-nq204) or added by the bổ sung (-nq204-add: round 0 opens and imports without it, HtkkDeclarationCasePlans.RoundAnnexes).
  '01-gtgt-tt89-3.0.9-khbs-nq204':{'producer':GTGT01_TT89_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':['01_11'],'driver':NTNN_KHBS_DRIVER,'menuId':'Z5','xmlVersion':'3.0.9','periods':{'month':('10/2026',),'quarter':('4/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.4'},
  '01-gtgt-tt89-3.0.9-khbs-nq204-add':{'producer':GTGT01_TT89_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':['01_11'],'driver':NTNN_KHBS_DRIVER,'menuId':'Z5','xmlVersion':'3.0.9','periods':{'month':('10/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.4'},
+ # W10 observation cases (htkk_web gates GTGT01_TT89_KHBS_PL018_RELEASED, GTGT01_TT89_KHBS_PL012_RELEASED, off), HTKK 5.8.4: Z5 with PL
+ # 01-8/GTGT, one adapter per sheet (Menu 01_8 xuất khẩu, 01_9 5%, 01_10 giải thể; ticked in every round, round 0 of the add case
+ # excepted: KhbsAnnexAddedCaseIds), and with PL 01-2/GTGT (Menu 01_2); lần 2 on their own adapters (amendmentOrder 2).
+ '01-gtgt-tt89-3.0.9-khbs-pl018-xk':{'producer':GTGT01_TT89_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':['01_8'],'driver':NTNN_KHBS_DRIVER,'menuId':'Z5','xmlVersion':'3.0.9','periods':{'month':('10/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.4'},
+ '01-gtgt-tt89-3.0.9-khbs-pl018-5pct':{'producer':GTGT01_TT89_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':['01_9'],'driver':NTNN_KHBS_DRIVER,'menuId':'Z5','xmlVersion':'3.0.9','periods':{'month':('10/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.4'},
+ '01-gtgt-tt89-3.0.9-khbs-pl018-5pct-lan2':{'producer':GTGT01_TT89_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':['01_9'],'driver':NTNN_KHBS_DRIVER,'menuId':'Z5','xmlVersion':'3.0.9','periods':{'month':('10/2026',)},'amendmentOrder':2,'htkkVersion':'5.8.4'},
+ '01-gtgt-tt89-3.0.9-khbs-pl018-gt':{'producer':GTGT01_TT89_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':['01_10'],'driver':NTNN_KHBS_DRIVER,'menuId':'Z5','xmlVersion':'3.0.9','periods':{'month':('10/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.4'},
+ '01-gtgt-tt89-3.0.9-khbs-pl012':{'producer':GTGT01_TT89_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':['01_2'],'driver':NTNN_KHBS_DRIVER,'menuId':'Z5','xmlVersion':'3.0.9','periods':{'month':('10/2026',),'quarter':('4/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.4'},
+ '01-gtgt-tt89-3.0.9-khbs-pl012-lan2':{'producer':GTGT01_TT89_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':['01_2'],'driver':NTNN_KHBS_DRIVER,'menuId':'Z5','xmlVersion':'3.0.9','periods':{'month':('10/2026',)},'amendmentOrder':2,'htkkVersion':'5.8.4'},
+ # 01-2/GTGT together with PL 204/2025/QH15 (Menu 01_2 and 01_11, both ticked in every round).
+ '01-gtgt-tt89-3.0.9-khbs-pl012-nq204':{'producer':GTGT01_TT89_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':['01_2','01_11'],'driver':NTNN_KHBS_DRIVER,'menuId':'Z5','xmlVersion':'3.0.9','periods':{'month':('10/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.4'},
  # D1 with phụ lục 01-10/GTGT (Menu sheet 01_10) on the declaration KHBS driver, HTKK 5.8.2: on both versions, or added.
  '01-gtgt-2.8.3-khbs-annex10-decl':{'producer':GTGT01_KHBS_ANNEX10_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':['01_10'],'driver':NTNN_KHBS_DRIVER,'menuId':'D1','xmlVersion':'2.8.3','periods':{'month':('10/2026',),'quarter':('3/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.2'},
  '01-gtgt-2.8.3-khbs-annex10-decl-add':{'producer':GTGT01_KHBS_ANNEX10_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':['01_10'],'driver':NTNN_KHBS_DRIVER,'menuId':'D1','xmlVersion':'2.8.3','periods':{'month':('10/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.2'},
@@ -361,7 +372,9 @@ def not_before(c):
  except ValueError:check(False)
  return value
 CASES={c['caseId']:c for c in REGISTRY['cases']}
-check(0<len(CASES)<=256 and len(CASES)==len(REGISTRY['cases']))
+# A bound on what the readers parse, like PUBLICATION_MAX_BYTES below (no GitHub limit applies to the registry itself: each case is
+# dispatched on its own, and the publication's 128 KiB holds at least 750 cases). Raised from 256 for the W10 Z5 cases.
+check(0<len(CASES)<=320 and len(CASES)==len(REGISTRY['cases']))
 for c in CASES.values():
  case_version(c);not_before(c)
  check(re.fullmatch('[A-Za-z0-9-]{1,100}',c['caseId']) and re.fullmatch('[a-z0-9-]{1,80}',c['producerCase']))

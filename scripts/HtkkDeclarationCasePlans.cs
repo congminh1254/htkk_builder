@@ -207,11 +207,14 @@ internal static class HtkkDeclarationCasePlans {
   "01NTNN-NCCNN-khbs-add-row-M10-2026","01NTNN-khbs-remove-row-M09-2026","01NTNN-NCCNN-khbs-rekey-contract-M10-2026","01NTNN-khbs-rekey-date-M09-2026","01NTNN-NCCNN-khbs-occurrence-D15-10-2026","03NTNN-khbs-add-row-M09-2026",
   // The cases for the J1 / I9 parts of KHBS_NTNN_REKEY_RELEASED and KHBS_NTNN_OCCURRENCE_RELEASED (flags off).
   "01NTNN-khbs-occurrence-D20-09-2026","03NTNN-khbs-rekey-rate-M09-2026","03NTNN-khbs-rekey-contract-M09-2026","03NTNN-khbs-occurrence-D20-10-2026",
-  "01TCKT-310-khbs-add-row-hop-tac-kd-Q4-2026","01TCKT-310-khbs-remove-row-hop-tac-kd-Q4-2026","01TCKT-310-khbs-table-only-hop-tac-kd-Q4-2026","01TCKT-310-khbs-occurrence-D15-10-2026","05KK-PBT-khbs-add-row-Q3-2026","05KK-PBT-khbs-add-annex-Q3-2026","05KK-TT89-PBT-khbs-Q4-2026","05KK-PBT-khbs-only-Q3-2026"};
+  "01TCKT-310-khbs-add-row-hop-tac-kd-Q4-2026","01TCKT-310-khbs-remove-row-hop-tac-kd-Q4-2026","01TCKT-310-khbs-table-only-hop-tac-kd-Q4-2026","01TCKT-310-khbs-occurrence-D15-10-2026","05KK-PBT-khbs-add-row-Q3-2026","05KK-PBT-khbs-add-annex-Q3-2026","05KK-TT89-PBT-khbs-Q4-2026","05KK-PBT-khbs-only-Q3-2026",
+  // W10 observation cases (htkk_web gates GTGT01_TT89_KHBS_PL018_RELEASED, GTGT01_TT89_KHBS_PL012_RELEASED, both off): Z5 bổ sung with
+  // PL 01-8/GTGT (one of the three sheets) or PL 01-2/GTGT; Gtgt01Tt89KhbsPlan ticks the annex of the case.
+  "01GTGT-TT89-khbs-pl018-5pct-M10-2026","01GTGT-TT89-khbs-pl018-xk-M10-2026","01GTGT-TT89-khbs-pl018-gt-M10-2026","01GTGT-TT89-khbs-pl018-lan2-M10-2026","01GTGT-TT89-khbs-pl018-add-annex-M10-2026","01GTGT-TT89-khbs-pl012-only-M10-2026","01GTGT-TT89-khbs-pl012-increase-M10-2026","01GTGT-TT89-khbs-pl012-lan2-M10-2026","01GTGT-TT89-khbs-pl012-Q4-2026","01GTGT-TT89-khbs-pl012-add-annex-M10-2026","01GTGT-TT89-khbs-pl012-move-location-M10-2026","01GTGT-TT89-khbs-pl012-nq204-M10-2026"};
  // A kê khai bổ sung that ADDS its phụ lục (htkk_web gates GTGT01_TT89_KHBS_NQ204_ADD_RELEASED, KHBS_01GTGT_ANNEX10_ADD_RELEASED): the lần
  // đầu (round 0) is opened and imported WITHOUT the plan's annexes, every bổ sung round with them, so the saved lần trước has no
  // data file for the annex sheet (WinFnProcess.ReadSheet_LanTruoc returns null): what these cases observe.
- internal static readonly string[] KhbsAnnexAddedCaseIds=new string[]{"01GTGT-TT89-khbs-nq204-add-annex-M10-2026","01GTGT-khbs-add-annex10-M10-2026","05KK-PBT-khbs-add-annex-Q3-2026"};
+ internal static readonly string[] KhbsAnnexAddedCaseIds=new string[]{"01GTGT-TT89-khbs-nq204-add-annex-M10-2026","01GTGT-TT89-khbs-pl018-add-annex-M10-2026","01GTGT-TT89-khbs-pl012-add-annex-M10-2026","01GTGT-khbs-add-annex10-M10-2026","05KK-PBT-khbs-add-annex-Q3-2026"};
  // The plan of a round (round -1: not a KHBS run): the case plan itself, except round 0 of a case above, whose copy has no annex,
  // and the bổ sung rounds of the D1 01-2 cases below, whose copy has 01-2/GTGT (period dialog and sheet count of that round only;
  // every other field is the case plan's).
@@ -236,6 +239,12 @@ internal static class HtkkDeclarationCasePlans {
   return new HtkkDeclarationCasePlan(p.CaseId,p.MenuId,p.VersionXml,p.MaTKhai,p.BusinessClass,p.MenuChain,p.PeriodKind,p.KieuKy,p.Year,p.PeriodNumber,p.FromDate,p.ToDate,p.ContinuousOperation,
    new string[]{"01-2/GTGT"},new string[]{p.SheetNames[0],"01_2|01-2/GTGT"},p.WorkbookFile,p.WorkbookSha256,p.LayoutFile,p.LayoutSha256,p.SchemaFile,p.SchemaSha256,p.BaseSchemaFile,p.BaseSchemaSha256,p.WebServiceName,p.LeafCount,p.CellChecks,p.XmlChecks);
  }
+ // The plan with one ticked annex and its sheet (W10 Z5 cases with 01-8/GTGT or 01-2/GTGT, Gtgt01Tt89KhbsPlan).
+ private static HtkkDeclarationCasePlan WithAnnex(HtkkDeclarationCasePlan p,string annex,string sheet){return WithAnnexes(p,new string[]{annex},new string[]{p.SheetNames[0],sheet});}
+ private static HtkkDeclarationCasePlan WithAnnexes(HtkkDeclarationCasePlan p,string[] annexes,string[] sheets){
+  return new HtkkDeclarationCasePlan(p.CaseId,p.MenuId,p.VersionXml,p.MaTKhai,p.BusinessClass,p.MenuChain,p.PeriodKind,p.KieuKy,p.Year,p.PeriodNumber,p.FromDate,p.ToDate,p.ContinuousOperation,
+   annexes,sheets,p.WorkbookFile,p.WorkbookSha256,p.LayoutFile,p.LayoutSha256,p.SchemaFile,p.SchemaSha256,p.BaseSchemaFile,p.BaseSchemaSha256,p.WebServiceName,p.LeafCount,p.CellChecks,p.XmlChecks);
+ }
  private static HtkkDeclarationCasePlan WithoutAnnexes(HtkkDeclarationCasePlan p){
   return new HtkkDeclarationCasePlan(p.CaseId,p.MenuId,p.VersionXml,p.MaTKhai,p.BusinessClass,p.MenuChain,p.PeriodKind,p.KieuKy,p.Year,p.PeriodNumber,p.FromDate,p.ToDate,p.ContinuousOperation,
    new string[0],new string[]{p.SheetNames[0]},p.WorkbookFile,p.WorkbookSha256,p.LayoutFile,p.LayoutSha256,p.SchemaFile,p.SchemaSha256,p.BaseSchemaFile,p.BaseSchemaSha256,p.WebServiceName,p.LeafCount,p.CellChecks,p.XmlChecks);
@@ -244,7 +253,7 @@ internal static class HtkkDeclarationCasePlans {
  // on 04/01/2027, after the year they amend (htkk_tndn03_khbs_web_cases.py fixedDate; registry notBefore 2027-01-04).
  internal static string KhbsDateText(string caseId){return caseId.StartsWith("03TNDN-khbs-",StringComparison.Ordinal)&&caseId.EndsWith("-Y2026",StringComparison.Ordinal)?"04/01/2027":"13/11/2026";}
  internal static bool KhbsDateMatches(string caseId,string text){DateTime parsed,expected=DateTime.ParseExact(KhbsDateText(caseId),"dd/MM/yyyy",System.Globalization.CultureInfo.InvariantCulture);return DateTime.TryParseExact(text,new string[]{"d/M/yyyy","dd/MM/yyyy"},System.Globalization.CultureInfo.InvariantCulture,System.Globalization.DateTimeStyles.None,out parsed)&&parsed.Date==expected.Date;}
- internal static int KhbsSoLan(string caseId){return caseId=="01NTNN-khbs-lan2-M09-2026"||caseId=="01NTNN-NCCNN-khbs-lan2-M10-2026"||caseId=="05KK-khbs-lan2-Q3-2026"||caseId=="02QTT-khbs-lan2-Y2025"||caseId=="05QTT-khbs-lan2-Y2025"||caseId=="05QTT-khbs-lan2-add-employee-Y2025"||caseId=="03TNDN-khbs-lan2-Y2025"||caseId=="03NTNN-khbs-lan2-M09-2026"||caseId=="01TCKT-310-khbs-lan2-hop-tac-kd-Q4-2026"||caseId=="01GTGT-TT89-khbs-lan2-increase-M10-2026"||caseId=="01GTGT-TT89-khbs-lan2-decrease-M10-2026"||caseId=="01GTGT-TT89-khbs-lan2-increase-Q4-2026"||caseId=="04GTGT-TT89-khbs-lan2-increase-M10-2026"||caseId=="01CNKD-khbs-lan2-Q3-2026"?2:Array.IndexOf(KhbsCaseIds,caseId)>=0?1:0;}
+ internal static int KhbsSoLan(string caseId){return caseId=="01NTNN-khbs-lan2-M09-2026"||caseId=="01NTNN-NCCNN-khbs-lan2-M10-2026"||caseId=="05KK-khbs-lan2-Q3-2026"||caseId=="02QTT-khbs-lan2-Y2025"||caseId=="05QTT-khbs-lan2-Y2025"||caseId=="05QTT-khbs-lan2-add-employee-Y2025"||caseId=="03TNDN-khbs-lan2-Y2025"||caseId=="03NTNN-khbs-lan2-M09-2026"||caseId=="01TCKT-310-khbs-lan2-hop-tac-kd-Q4-2026"||caseId=="01GTGT-TT89-khbs-lan2-increase-M10-2026"||caseId=="01GTGT-TT89-khbs-lan2-decrease-M10-2026"||caseId=="01GTGT-TT89-khbs-lan2-increase-Q4-2026"||caseId=="01GTGT-TT89-khbs-pl018-lan2-M10-2026"||caseId=="01GTGT-TT89-khbs-pl012-lan2-M10-2026"||caseId=="04GTGT-TT89-khbs-lan2-increase-M10-2026"||caseId=="01CNKD-khbs-lan2-Q3-2026"?2:Array.IndexOf(KhbsCaseIds,caseId)>=0?1:0;}
  // Whether a bổ sung round runs the original "Tổng hợp KHBS": not for 01/CNKD (U5 KieuKHBS "" in the 5.8.2 Menu.xml;
  // frmWinToKhai.LoadButton shows btnTongHopKHBS only for LoaiToKhai B with a non-empty KieuKHBS).
  internal static bool KhbsSummary(string caseId){return Array.IndexOf(KhbsCaseIds,caseId)>=0&&!caseId.StartsWith("01CNKD-",StringComparison.Ordinal);}
@@ -427,12 +436,27 @@ internal static class HtkkDeclarationCasePlans {
   // W2 observation cases: [21] changed 317 + 4 (the [21] row), only PL 204 changed 244 + 4 (no tờ khai group); [09]/[10] changed and Mục B 304 + 4 (the default).
   if(caseId=="01GTGT-TT89-khbs-ct21-on-to-sale-M10-2026")leaves=321;
   else if(caseId=="01GTGT-TT89-khbs-nq204-only-M10-2026")leaves=248;
+  // W10 (web B leaf count + 4): PL 01-8/GTGT, the sheet of the lần đầu case 01GTGT-TT89-pl018-{5pct,xk,gt}-M10-2026 (Menu 01_9 = workbook
+  // 01_8_2, 01_8 = 01_8_1, 01_10 = 01_8_3), ticked in every round but round 0 of the add case (RoundPlan); PL 01-2/GTGT as
+  // 01GTGT-TT89-pl012-M10-2026 (Menu 01_2 = workbook 01_2).
+  string w10Annex=null,w10Sheet=null;
+  if(caseId.StartsWith("01GTGT-TT89-khbs-pl018-",StringComparison.Ordinal)){
+   bool xk=caseId=="01GTGT-TT89-khbs-pl018-xk-M10-2026",gt=caseId=="01GTGT-TT89-khbs-pl018-gt-M10-2026";
+   w10Annex=xk?"01-8/GTGT (Xuất khẩu)":gt?"01-8/GTGT (Giải thể, phá sản)":"01-8/GTGT (5%)";w10Sheet=(xk?"01_8_1|":gt?"01_8_3|":"01_8_2|")+w10Annex;
+   leaves=xk?510:gt?361:450;
+  }else if(caseId.StartsWith("01GTGT-TT89-khbs-pl012-",StringComparison.Ordinal)){
+   w10Annex="01-2/GTGT";w10Sheet="01_2|01-2/GTGT";
+   leaves=caseId=="01GTGT-TT89-khbs-pl012-only-M10-2026"||caseId=="01GTGT-TT89-khbs-pl012-move-location-M10-2026"?326:caseId=="01GTGT-TT89-khbs-pl012-add-annex-M10-2026"?404:caseId=="01GTGT-TT89-khbs-pl012-nq204-M10-2026"?380:419;
+  }
   // Quý 4/2026: the period of the lần đầu case 01GTGT-TT89-quarter-Q4-2026 (KieuKy 19, quarter 4).
   bool quarter=caseId.EndsWith("-Q4-2026",StringComparison.Ordinal);
-  return new HtkkDeclarationCasePlan(caseId,"Z5","3.0.9","2032","Gtgt01TT89Nckt309",new string[]{"101","101_1","Z5"},quarter?"quarter":"month","19","2026",quarter?"4":"10","01/10/2026",quarter?"31/12/2026":"31/10/2026",false,
+  HtkkDeclarationCasePlan plan=new HtkkDeclarationCasePlan(caseId,"Z5","3.0.9","2032","Gtgt01TT89Nckt309",new string[]{"101","101_1","Z5"},quarter?"quarter":"month","19","2026",quarter?"4":"10","01/10/2026",quarter?"31/12/2026":"31/10/2026",false,
    nq204?new string[]{"PL 204/2025/QH15"}:new string[0],nq204?new string[]{"01|Tờ khai","01_10|PL 204/2025/QH15"}:new string[]{"01|Tờ khai"},
    "InterfaceTemplates/excel/01_GTGT_TT89_309.xls","5370eb12c05cc2770e85ccc1bee7e6a7dc6138065f4c0fc4e0a418d3d9ee4585","InterfaceTemplates/xml/01_GTGT_TT89_309.xml","ba96834481a4b5b8a1c803572d10fafb669538402ed06f80a504c3212488638a",
    "Validate/KHBS_01_GTGT_TT89_309.xsd","8481f7c98ca9e008742552bda4f7ecc814cb91d453584b179fdf2d7767d9da19",TKhaiThueDbhc,TKhaiThueDbhcSha256,WorkbookService,leaves,new string[0],new string[0]);
+  // 01-2/GTGT with PL 204/2025/QH15: both ticked, in Menu order.
+  if(caseId=="01GTGT-TT89-khbs-pl012-nq204-M10-2026")return WithAnnexes(plan,new string[]{"01-2/GTGT","PL 204/2025/QH15"},new string[]{plan.SheetNames[0],"01_2|01-2/GTGT","01_10|PL 204/2025/QH15"});
+  return w10Annex==null?plan:WithAnnex(plan,w10Annex,w10Sheet);
  }
  // 04/GTGT KHBS (D4 2.7.4, Z3 3.0.9, HTKK 5.8.5; htkk_web lib/htkk-gtgt04-khbs.ts, KHBS-NATIVE-CASE.md "04/GTGT"): the plans of the
  // lần đầu cases 04GTGT-TT89-one-group-M10-2026 / -quarter-Q4-2026 / -reduction-annex-M10-2026 and 04GTGT-TT80-one-group-M09-2026 /
@@ -610,6 +634,8 @@ internal static class HtkkDeclarationCasePlans {
    case "01NTNN-NCCNN-khbs-add-row-M10-2026":case "01NTNN-khbs-remove-row-M09-2026":case "01NTNN-NCCNN-khbs-rekey-contract-M10-2026":case "01NTNN-khbs-rekey-date-M09-2026":case "01NTNN-NCCNN-khbs-occurrence-D15-10-2026":case "03NTNN-khbs-add-row-M09-2026":
    case "01NTNN-khbs-occurrence-D20-09-2026":case "03NTNN-khbs-rekey-rate-M09-2026":case "03NTNN-khbs-rekey-contract-M09-2026":case "03NTNN-khbs-occurrence-D20-10-2026":
    case "01TCKT-310-khbs-add-row-hop-tac-kd-Q4-2026":case "01TCKT-310-khbs-remove-row-hop-tac-kd-Q4-2026":case "01TCKT-310-khbs-table-only-hop-tac-kd-Q4-2026":case "01TCKT-310-khbs-occurrence-D15-10-2026":case "05KK-PBT-khbs-add-row-Q3-2026":case "05KK-PBT-khbs-add-annex-Q3-2026":case "05KK-TT89-PBT-khbs-Q4-2026":case "05KK-PBT-khbs-only-Q3-2026":
+   case "01GTGT-TT89-khbs-pl018-5pct-M10-2026":case "01GTGT-TT89-khbs-pl018-xk-M10-2026":case "01GTGT-TT89-khbs-pl018-gt-M10-2026":case "01GTGT-TT89-khbs-pl018-lan2-M10-2026":case "01GTGT-TT89-khbs-pl018-add-annex-M10-2026":
+   case "01GTGT-TT89-khbs-pl012-only-M10-2026":case "01GTGT-TT89-khbs-pl012-increase-M10-2026":case "01GTGT-TT89-khbs-pl012-lan2-M10-2026":case "01GTGT-TT89-khbs-pl012-Q4-2026":case "01GTGT-TT89-khbs-pl012-add-annex-M10-2026":case "01GTGT-TT89-khbs-pl012-move-location-M10-2026":case "01GTGT-TT89-khbs-pl012-nq204-M10-2026":
    case "01GTGT-TT89-khbs-increase-Q4-2026":case "01GTGT-TT89-khbs-lan2-increase-Q4-2026":case "01GTGT-TT89-khbs-other-province-M10-2026":return KhbsPlan(caseId);
    // N8 03/TNDN TT80: KieuKy 11 = SetLayoutToKhaiNamTuNgayDenNgay (year + from/to date).
    case "03TNDN-profit20-Y2025":return new HtkkDeclarationCasePlan(caseId,"N8","2.9.4","892","Tndn03TT80Nckt294",new string[]{"101","101_2","N8"},"year","11","2025","","01/01/2025","31/12/2025",false,

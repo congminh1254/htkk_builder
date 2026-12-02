@@ -41,7 +41,12 @@ W2_CT21, W2_ONLY = '01GTGT-TT89-khbs-ct21-on-to-sale-M10-2026', '01GTGT-TT89-khb
 W2_PLACE, W2_RECOVERY = '01GTGT-TT89-khbs-other-province-change-M10-2026', '01GTGT-TT89-khbs-refund-recovery-M10-2026'
 # The PL 204 removal case was retired (run 46636834509: HTKK locks the previous version's phụ lục in a bổ sung).
 W2 = (W2_CT21, W2_ONLY, W2_PLACE, W2_RECOVERY)
-ALL = CASES + NEW + NQ204 + W2
+# W10 observation cases (htkk_web gates GTGT01_TT89_KHBS_PL018_RELEASED / GTGT01_TT89_KHBS_PL012_RELEASED, off): PL 01-8/GTGT (one adapter per
+# sheet) and PL 01-2/GTGT on both versions, added by the bổ sung, lần 2 and quý 4.
+W10_PL018 = ('01GTGT-TT89-khbs-pl018-5pct-M10-2026', '01GTGT-TT89-khbs-pl018-xk-M10-2026', '01GTGT-TT89-khbs-pl018-gt-M10-2026', '01GTGT-TT89-khbs-pl018-lan2-M10-2026', '01GTGT-TT89-khbs-pl018-add-annex-M10-2026')
+W10_PL012 = ('01GTGT-TT89-khbs-pl012-only-M10-2026', '01GTGT-TT89-khbs-pl012-increase-M10-2026', '01GTGT-TT89-khbs-pl012-lan2-M10-2026', '01GTGT-TT89-khbs-pl012-Q4-2026', '01GTGT-TT89-khbs-pl012-add-annex-M10-2026', '01GTGT-TT89-khbs-pl012-move-location-M10-2026', '01GTGT-TT89-khbs-pl012-nq204-M10-2026')
+W10 = W10_PL018 + W10_PL012
+ALL = CASES + NEW + NQ204 + W2 + W10
 Q4 = ('Q', '4/2026', '01/10/2026', '31/12/2026')
 
 
@@ -203,8 +208,10 @@ class Gtgt01Tt89KhbsNativeRetention(unittest.TestCase):
                      'Thuế giá trị gia tăng còn phải nộp trong kỳ ([40]=[40a]-[40b])',
                      'Thuế giá trị gia tăng hàng sản xuất, kinh doanh trong nước (gồm cả dịch vụ trong lĩnh vực dầu khí)'):
             self.assertIn(text, extra)
-        # The 30 main-sheet codes and [09] of PL 204/2025/QH15.
-        self.assertEqual(len([t for t in z5.CATALOGUE_TEXTS if re.fullmatch(r'\[[0-9]{2}[ab]?\]', t)]), 31)
+        # The 30 main-sheet codes, [09] of PL 204/2025/QH15 and [10] [11] [12] of 01-2/GTGT (W10).
+        self.assertEqual(len([t for t in z5.CATALOGUE_TEXTS if re.fullmatch(r'\[[0-9]{2}[ab]?\]', t)]), 34)
+        for text in ('01-2/GTGT', '002601', 'Tỷ lệ phân bổ (%)', 'Số thuế phải nộp [12]=[11]x [10]'):
+            self.assertIn(text, extra)
         for text in ('PL 142/2024/QH15-174/2024/QH15-204/2025/QH15', '(3)', '(4)', '(6)', 'Tổng cộng thuế GTGT của hàng hóa, dịch vụ bán ra được giảm'):
             self.assertIn(text, extra)
         # HTKK writes the PL 204 group's ma_HSo empty (runs 46309318229, 46309319743, 46309321316), so the Menu MaHoSo is no catalogue text.
@@ -266,6 +273,45 @@ class Gtgt01Tt89KhbsDriverWiring(unittest.TestCase):
         # [09]/[10] changed: the geography of the other-province case in every round.
         self.assertEqual({k: registry.CASES[W2_PLACE][k] for k in ('taxpayerProfile', 'periodLocation')}, {k: registry.CASES[OTHER_PROVINCE][k] for k in ('taxpayerProfile', 'periodLocation')})
         self.assertEqual(m.CASES[W2_PLACE]['original'], m.CASES[OTHER_PROVINCE]['original'])
+
+    def test_w10_observation_cases(self):
+        plans = (ROOT / 'HtkkDeclarationCasePlans.cs').read_text(encoding='utf-8')
+        body = plans[plans.index('private static HtkkDeclarationCasePlan Gtgt01Tt89KhbsPlan('):]
+        body = body[:body.index('\n }\n')]
+        sheets = {'5pct': ('01_9', 'Pluc_01_8_2_GTGT'), 'xk': ('01_8', 'Pluc_01_8_1_GTGT'), 'gt': ('01_10', 'Pluc_01_8_3_GTGT'), 'lan2': ('01_9', 'Pluc_01_8_2_GTGT'), 'add-annex': ('01_9', 'Pluc_01_8_2_GTGT')}
+        for case_id in W10:
+            c, row = m.CASES[case_id], registry.CASES[case_id]
+            self.assertEqual((m.producer(case_id), m.manifest_fields(case_id)['htkkVersion'], m.input_mode(case_id)), ('scripts/generate-htkk-web-gtgt01-tt89-khbs-reference.mjs', '5.8.4', 'khbs-web-xml-import-reexport'))
+            self.assertEqual(m.validate_manifest(manifest(case_id, m))['caseId'], case_id)
+            self.assertIs(row['releaseGate'], False)
+            self.assertEqual((registry.htkk_version(case_id), registry.driver(case_id)), ('5.8.4', 'declaration-amendment-khbs-inspect'))
+            lan2 = '-lan2-' in case_id
+            self.assertEqual((c['soLan'], row['unit']['amendmentOrder']), (2, 2) if lan2 else (1, 1))
+            if case_id in W10_PL018:
+                annex, part = sheets[case_id.split('pl018-')[1].rsplit('-M10', 1)[0]]
+                self.assertEqual(c['expected']['rows'], ['[42]', '[43]'] if 'add-annex' in case_id else ['[26]', '[34]'])
+            else:
+                annex, part = '01_2', 'PLuc_01_2_GTGT'
+                if case_id == '01GTGT-TT89-khbs-pl012-nq204-M10-2026':
+                    self.assertEqual((row['unit']['annexes'], c['annexParts'], c['expected']['annexRows']), (['01_2', '01_11'], ('PLuc_01_2_GTGT', 'PL_NQ142_GTGT'), ['(3)', '(4)', '[09]']))
+                    self.assertIn('case "01GTGT-TT89-khbs-pl012-nq204-M10-2026":', plans)
+                    continue
+                self.assertTrue(c['expected']['pl012Rows'])
+                self.assertEqual(c['expected']['ct11'], str(sum(int(a[2]) for a in c['expected']['allocation'])))
+            self.assertEqual((row['unit']['annexes'], c['annexParts']), ([annex], (part,)))
+            self.assertEqual(c.get('originalAnnexParts', c['annexParts']), () if 'add-annex' in case_id else (part,))
+            self.assertIn('case "%s":' % case_id, plans)
+            # The C# plan's leaf count is the web B leaf count + 4.
+            self.assertIn(str(m.tax_leaf_count(case_id) + 4), body)
+        self.assertEqual(m.CASES['01GTGT-TT89-khbs-pl018-lan2-M10-2026']['prior'], m.CASES['01GTGT-TT89-khbs-pl018-5pct-M10-2026']['web'])
+        self.assertEqual(m.CASES['01GTGT-TT89-khbs-pl012-lan2-M10-2026']['prior'], m.CASES['01GTGT-TT89-khbs-pl012-increase-M10-2026']['web'])
+        self.assertEqual(m.period_of(m.CASES['01GTGT-TT89-khbs-pl012-Q4-2026']), Q4)
+        for case_id in ('01GTGT-TT89-khbs-pl018-add-annex-M10-2026', '01GTGT-TT89-khbs-pl012-add-annex-M10-2026'):
+            self.assertRegex(plans, r'KhbsAnnexAddedCaseIds=new string\[\]\{[^}]*"%s"' % case_id)
+        for case_id in ('01GTGT-TT89-khbs-pl018-lan2-M10-2026', '01GTGT-TT89-khbs-pl012-lan2-M10-2026'):
+            self.assertRegex(plans, r'KhbsSoLan\(string caseId\)\{return [^;]*caseId=="%s"[^;]*\?2:' % case_id)
+        self.assertIn('w10Annex=xk?"01-8/GTGT (Xuất khẩu)":gt?"01-8/GTGT (Giải thể, phá sản)":"01-8/GTGT (5%)";', body)
+        self.assertIn('w10Annex="01-2/GTGT";w10Sheet="01_2|01-2/GTGT";', body)
 
     def test_probe_lists(self):
         formats = (ROOT / 'HtkkNativeCaseFormats.ps1').read_text(encoding='utf-8')
