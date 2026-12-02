@@ -532,6 +532,46 @@
       "profilePolicy": "synthetic-9999999997-v1"
     },
     {
+      "adapterId": "03-tndn-2.9.4-annex033c",
+      "htkkVersion": "5.8.5",
+      "menuId": "N8",
+      "xmlVersion": "2.9.4",
+      "producer": "scripts/generate-htkk-declaration-reference.mjs",
+      "driver": "declaration-web-import-inspect",
+      "privacyValidator": "declaration-v1",
+      "profilePolicy": "synthetic-9999999997-v1"
+    },
+    {
+      "adapterId": "03-tndn-2.9.4-annex033c-tick",
+      "htkkVersion": "5.8.5",
+      "menuId": "N8",
+      "xmlVersion": "2.9.4",
+      "producer": "scripts/generate-htkk-declaration-reference.mjs",
+      "driver": "declaration-web-import-inspect",
+      "privacyValidator": "declaration-v1",
+      "profilePolicy": "synthetic-9999999997-v1"
+    },
+    {
+      "adapterId": "03-tndn-2.9.4-annex033d",
+      "htkkVersion": "5.8.5",
+      "menuId": "N8",
+      "xmlVersion": "2.9.4",
+      "producer": "scripts/generate-htkk-declaration-reference.mjs",
+      "driver": "declaration-web-import-inspect",
+      "privacyValidator": "declaration-v1",
+      "profilePolicy": "synthetic-9999999997-v1"
+    },
+    {
+      "adapterId": "03-tndn-2.9.4-annex033d-tick",
+      "htkkVersion": "5.8.5",
+      "menuId": "N8",
+      "xmlVersion": "2.9.4",
+      "producer": "scripts/generate-htkk-declaration-reference.mjs",
+      "driver": "declaration-web-import-inspect",
+      "privacyValidator": "declaration-v1",
+      "profilePolicy": "synthetic-9999999997-v1"
+    },
+    {
       "adapterId": "03-tndn-2.9.4-khbs-2026",
       "htkkVersion": "5.8.5",
       "menuId": "N8",
@@ -6601,6 +6641,90 @@
         "periodValue": "2026",
         "activityCode": "00",
         "annexes": ["03-1A", "03-3A"],
+        "amendmentOrder": 0
+      }
+    },
+    {
+      "caseId": "03TNDN-annex033c-lao-dong-nu-Y2026",
+      "producerCase": "tndn03-annex033c-lao-dong-nu-y2026",
+      "adapterId": "03-tndn-2.9.4-annex033c",
+      "htkkVersion": "5.8.5",
+      "format": "htkk-web-tndn03-annex033c-lao-dong-nu-y2026-input-v1",
+      "stagingDirectory": "htkk-web-reference-tndn03-annex033c-lao-dong-nu-y2026-input",
+      "inputBranch": "declaration-web-reference-tndn03-annex033c-lao-dong-nu-y2026-input",
+      "outputBranch": "declaration-web-native-tndn03-annex033c-lao-dong-nu-y2026-output",
+      "statusContext": "htkk-native/tndn03-annex033c-lao-dong-nu-y2026",
+      "releaseGate": false,
+      "unit": {
+        "menuId": "N8",
+        "adapterVersion": "2.9.4",
+        "periodType": "year",
+        "periodValue": "2026",
+        "activityCode": "00",
+        "annexes": ["03-1A", "03-3C"],
+        "amendmentOrder": 0
+      }
+    },
+    {
+      "caseId": "03TNDN-annex033c-khac-tinh-Y2026",
+      "producerCase": "tndn03-annex033c-khac-tinh-y2026",
+      "adapterId": "03-tndn-2.9.4-annex033c-tick",
+      "htkkVersion": "5.8.5",
+      "format": "htkk-web-tndn03-annex033c-khac-tinh-y2026-input-v1",
+      "stagingDirectory": "htkk-web-reference-tndn03-annex033c-khac-tinh-y2026-input",
+      "inputBranch": "declaration-web-reference-tndn03-annex033c-khac-tinh-y2026-input",
+      "outputBranch": "declaration-web-native-tndn03-annex033c-khac-tinh-y2026-output",
+      "statusContext": "htkk-native/tndn03-annex033c-khac-tinh-y2026",
+      "releaseGate": false,
+      "unit": {
+        "menuId": "N8",
+        "adapterVersion": "2.9.4",
+        "periodType": "year",
+        "periodValue": "2026",
+        "activityCode": "00",
+        "annexes": ["03-1A", "03-3C"],
+        "amendmentOrder": 0
+      }
+    },
+    {
+      "caseId": "03TNDN-annex033d-chuyen-giao-khcn-Y2026",
+      "producerCase": "tndn03-annex033d-chuyen-giao-khcn-y2026",
+      "adapterId": "03-tndn-2.9.4-annex033d",
+      "htkkVersion": "5.8.5",
+      "format": "htkk-web-tndn03-annex033d-chuyen-giao-khcn-y2026-input-v1",
+      "stagingDirectory": "htkk-web-reference-tndn03-annex033d-chuyen-giao-khcn-y2026-input",
+      "inputBranch": "declaration-web-reference-tndn03-annex033d-chuyen-giao-khcn-y2026-input",
+      "outputBranch": "declaration-web-native-tndn03-annex033d-chuyen-giao-khcn-y2026-output",
+      "statusContext": "htkk-native/tndn03-annex033d-chuyen-giao-khcn-y2026",
+      "releaseGate": false,
+      "unit": {
+        "menuId": "N8",
+        "adapterVersion": "2.9.4",
+        "periodType": "year",
+        "periodValue": "2026",
+        "activityCode": "00",
+        "annexes": ["03-1A", "03-3D"],
+        "amendmentOrder": 0
+      }
+    },
+    {
+      "caseId": "03TNDN-annex033d-khac-tinh-Y2026",
+      "producerCase": "tndn03-annex033d-khac-tinh-y2026",
+      "adapterId": "03-tndn-2.9.4-annex033d-tick",
+      "htkkVersion": "5.8.5",
+      "format": "htkk-web-tndn03-annex033d-khac-tinh-y2026-input-v1",
+      "stagingDirectory": "htkk-web-reference-tndn03-annex033d-khac-tinh-y2026-input",
+      "inputBranch": "declaration-web-reference-tndn03-annex033d-khac-tinh-y2026-input",
+      "outputBranch": "declaration-web-native-tndn03-annex033d-khac-tinh-y2026-output",
+      "statusContext": "htkk-native/tndn03-annex033d-khac-tinh-y2026",
+      "releaseGate": false,
+      "unit": {
+        "menuId": "N8",
+        "adapterVersion": "2.9.4",
+        "periodType": "year",
+        "periodValue": "2026",
+        "activityCode": "00",
+        "annexes": ["03-1A", "03-3D"],
         "amendmentOrder": 0
       }
     },
