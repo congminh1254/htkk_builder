@@ -20,6 +20,37 @@ class CollectorTests(unittest.TestCase):
   self.assertEqual(c.raw(lambda *args:blob,'producer.mjs',SOURCE),body)
   for key,value in (('sha','f'*40),('size',1),('encoding','other')):
    with self.subTest(key=key),self.assertRaises(ValueError):c.raw(lambda *args:{**blob,key:value},'producer.mjs',SOURCE)
+ def test_input_files_read_per_case_root_and_cohort_case_directory(self):
+  # The cohort input commit (one per release) keeps each case under <caseId>/; a per-case artifact at its root.
+  case=c.cases.GATE_CASES[0];other=c.cases.GATE_CASES[1];INPUT='e'*40;TREE='f'*40
+  bodies={'manifest.json':b'{"contract":"test"}','01GTGT-web.xml':b'<CONTRACT-TEST-ONLY/>'}
+  def blob(body):return {'type':'file','encoding':'base64','content':base64.b64encode(body).decode(),'size':len(body),'sha':hashlib.sha1(b'blob '+str(len(body)).encode()+b'\0'+body).hexdigest()}
+  def source(entries,files,truncated=False):
+   calls=[]
+   def get(repo,path):
+    self.assertEqual(repo,c.SOURCE);calls.append(path)
+    if path=='git/commits/'+INPUT:return {'sha':INPUT,'tree':{'sha':TREE}}
+    if path=='git/trees/'+TREE:return {'sha':TREE,'truncated':truncated,'tree':[{'path':name,'type':kind}for name,kind in entries]}
+    name,_,ref=path.partition('?ref=');self.assertEqual(ref,INPUT)
+    if name.startswith('contents/') and name[9:] in files:return blob(files[name[9:]])
+    raise AssertionError('Unexpected path')
+   return get,calls
+  cohort=[(case,'tree'),(other,'tree')];cohort_files={case+'/'+name:body for name,body in bodies.items()}
+  get,calls=source(cohort,cohort_files)
+  self.assertEqual(c.input_files(get,INPUT,case),(bodies['manifest.json'],bodies['01GTGT-web.xml']))
+  self.assertEqual(calls[2:],['contents/'+case+'/manifest.json?ref='+INPUT,'contents/'+case+'/01GTGT-web.xml?ref='+INPUT])
+  root=[('manifest.json','blob'),('01GTGT-web.xml','blob'),('case-context.json','blob')]
+  get,calls=source(root,bodies)
+  self.assertEqual(c.input_files(get,INPUT,case),(bodies['manifest.json'],bodies['01GTGT-web.xml']))
+  for entries,truncated in (([(other,'tree')],False),(cohort,True),(root+[(case,'tree')],False),([('manifest.json','blob')],False),([(case,'blob')],False)):
+   with self.subTest(entries=entries,truncated=truncated),self.assertRaises(ValueError):c.input_files(source(entries,{**bodies,**cohort_files},truncated)[0],INPUT,case)
+  with self.assertRaises(ValueError):c.input_files(source(cohort,cohort_files)[0],INPUT,'../'+case)
+ def test_failure_names_only_stage_and_value_free_error_class(self):
+  import urllib.error
+  error=urllib.error.HTTPError('https://example.invalid/PRIVATE-PATH',404,'PRIVATE-REASON',{},None)
+  self.assertEqual(c.failure_class(error),'HTTPError 404');self.assertEqual(c.failure_class(ValueError('PRIVATE')),'ValueError')
+  with tempfile.TemporaryDirectory() as temp,self.assertRaises(ValueError):c.collect(SOURCE,BUILDER,pathlib.Path(temp)/'new',get=lambda *args:{})
+  self.assertEqual(c.STAGE['name'],'statuses')
  def test_collection_refuses_existing_workspace_and_cleans_new_partial_failure(self):
   with tempfile.TemporaryDirectory() as temp:
    root=pathlib.Path(temp);existing=root/'existing';existing.mkdir();(existing/'keep').write_text('local work')
