@@ -433,8 +433,10 @@ def recover(status,case,source,builder,input_commit,get,records,send,actions_tok
  if not actions_token or (report and not status_token):return False
  if status.get('state')not in ('failure','error')or not CONTEXT.fullmatch(case):return False
  if not re.fullmatch('[a-f0-9]{40}',source)or not re.fullmatch('[a-f0-9]{40}',builder)or not re.fullmatch('[a-f0-9]{40}',input_commit):return False
- if 'input:'+input_commit not in status.get('description',''):return False
- match=re.fullmatch(r'https://github\.com/congminh1254/htkk_builder/actions/runs/([1-9][0-9]*)',status.get('target_url',''))
+ # A null description or target URL (GitHub's JSON for an unset field) never matches.
+ if not isinstance(status.get('description'),str)or 'input:'+input_commit not in status['description']:return False
+ if not isinstance(status.get('target_url'),str):return False
+ match=re.fullmatch(r'https://github\.com/congminh1254/htkk_builder/actions/runs/([1-9][0-9]*)',status['target_url'])
  if not match:return False
  rid=match[1];run=get(BUILDER,'actions/runs/'+rid)
  if run.get('id')!=int(rid)or run.get('repository',{}).get('full_name')!=BUILDER or run.get('path')!='.github/workflows/probe-htkk-windows.yml'or run.get('event')!='workflow_dispatch'or run.get('head_branch')!='main'or run.get('head_sha')!=builder:return False

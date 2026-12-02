@@ -146,6 +146,52 @@ class NativeCohortTests(unittest.TestCase):
    error,at,printed=self.run_main(lambda now,*a,**k:None,statuses=statuses)
    self.assertIsNotNone(error);self.assertEqual(at,0);self.assertFalse(any('poll skipped' in str(p) for p in printed),make())
   error,at,_=self.run_main(lambda now,*a,**k:None,api=lambda repo,path:{'object':{'sha':'d'*40}});self.assertEqual(str(error),'NATIVE_BATCH');self.assertEqual(at,0)
+ def real_status(self,context,state,description,target_url,at):
+  # The shape GitHub's combined-status endpoint returns: unset fields are JSON null, timestamps are strings.
+  return {'url':'https://api.github.com/repos/x/statuses/'+SOURCE,'avatar_url':None,'id':1,'node_id':'SC_x','state':state,'description':description,
+   'target_url':target_url,'context':context,'created_at':at,'updated_at':at}
+ def test_real_status_shapes_with_null_fields_never_crash_the_gate(self):
+  # Release 46981116020 (builder 1d60c02): "Native cohort rejection class: TypeError" on the first poll. The pending
+  # 'queued' status posted at dispatch has target_url null, and the in-flight check passed it to re.fullmatch.
+  import os,unittest.mock as mock
+  f=fixture();registry=batch.registry
+  queued=[self.real_status(s['context'],'pending','Fixed synthetic native case queued input:'+f['publication']['cases'][i]['artifactCommit'],None,'2026-12-02T22:28:06Z')
+   for i,s in enumerate(f['statuses'])]
+  queued.append(self.real_status('htkk-native/candidates','pending','256 collected native candidate cases queued input:'+'8'*40,None,'2026-12-02T22:34:40Z'))
+  queued.append(self.real_status('htkk-builder','success',None,None,'2026-12-02T22:20:00Z'))
+  for retried_runs in (frozenset(),frozenset({'100'})):
+   retrying=set();self.assertIsNone(batch.discover(f['publication'],BUILDER,queued,f['get'],retry=lambda *a:True,retrying=retrying,retried_runs=retried_runs));self.assertEqual(retrying,set())
+  # The same shapes through the real main loop and the real discover: the gate waits, then authenticates once every
+  # gating case passed (real success statuses, timestamps as strings, other fields null).
+  passed=[self.real_status(s['context'],'success','Fixed synthetic native case passed input:'+f['publication']['cases'][i]['artifactCommit'],s['target_url'],'2026-12-02T22:40:00Z')
+   for i,s in enumerate(f['statuses'])]+queued[-2:]
+  clock=[0.0];printed=[]
+  def sleep(seconds):clock[0]+=seconds
+  def api(repo,path):
+   if path=='git/ref/heads/main':return {'object':{'sha':SOURCE,'type':'commit','url':None}}
+   return f['get'](repo,path)
+  with tempfile.TemporaryDirectory()as temp:
+   pathlib.Path(temp,'htkk-web-input-publication.json').write_bytes(b'{}')
+   with mock.patch.dict(os.environ,{'RUNNER_TEMP':temp,'COMMIT_SHA':SOURCE,'GITHUB_SHA':BUILDER,'BUILDER_ACTIONS_TOKEN':'x','SOURCE_STATUS_TOKEN':'y'}),\
+        mock.patch.object(batch.collector.cases,'publication',lambda body,commit:f['publication']),mock.patch.object(batch.collector,'api',api),\
+        mock.patch.object(batch.discover,'__defaults__',(api,)+batch.discover.__defaults__[1:]),\
+        mock.patch.object(batch.collector,'combined_statuses',lambda get,commit:queued if clock[0]<300 else passed),\
+        mock.patch.object(batch.time,'monotonic',lambda:clock[0]),mock.patch.object(batch.time,'sleep',sleep),mock.patch('builtins.print',lambda *a,**k:printed.append(a[0] if a else '')):
+    batch.main()
+  self.assertIn('Whole native cohort authenticated; qualification remains disabled.',printed);self.assertGreaterEqual(clock[0],300)
+  self.assertFalse(any('rejection class' in str(p) for p in printed))
+  # A gating failure whose description or target URL is null is not this cohort's current failure: never a crash.
+  f=fixture();f['statuses'][0].update(state='failure',description=None,target_url=None)
+  self.assertIsNone(batch.discover(f['publication'],BUILDER,f['statuses'],f['get'],retry=lambda *a:self.fail('retried'),retrying=set()))
+  # A malformed status (no context, or a non-string field) is a check failure, not a TypeError.
+  for bad in ({'state':'pending'},{'context':'htkk-native/zero','state':'pending','description':5,'target_url':None}):
+   with self.assertRaises(ValueError):batch.discover(f['publication'],BUILDER,[bad],f['get'])
+ def test_recover_refuses_null_description_or_target_url_without_crashing(self):
+  sent=[]
+  for status in ({'state':'failure','description':None,'target_url':'https://github.com/'+batch.BUILDER+'/actions/runs/7'},
+                 {'state':'failure','description':'input:'+'c'*40,'target_url':None},{'state':'failure','target_url':None}):
+   self.assertFalse(batch.preflight.recover(status,'htkk-native/zero',SOURCE,BUILDER,'c'*40,lambda *a:self.fail('read'),None,lambda *a:sent.append(a),'a','s',set()))
+  self.assertEqual(sent,[])
  def test_rejection_logs_only_a_value_free_class(self):
   import io
   self.assertEqual(batch.failure_class(ValueError('NATIVE_TIMEOUT')),'NATIVE_TIMEOUT');self.assertEqual(batch.failure_class(ValueError('NATIVE_FAILED')),'NATIVE_FAILED')

@@ -52,11 +52,21 @@ def verify_case(case,source,builder,input_commit,run_id,get=collector.api):
  check(retained.get('files',{}).get('01GTGT-initial.xml',{}).get('sha256')==gui.get('exportSha256')and retained.get('files',{}).get('01GTGT-native.xml',{}).get('sha256')==gui.get('roundtripReexportSha256')==publications[0].get('nativeOutputSha256'))
  return {'caseId':case,'runId':str(run_id),'runAttempt':run['run_attempt'],'inputCommit':input_commit,'nativeCommit':artifact}
 
+def status_fields(status):
+ check(isinstance(status,dict)and isinstance(status.get('context'),str))
+ value=dict(status)
+ for key in ('state','description','target_url'):
+  if value.get(key)is None:value[key]=''
+  check(isinstance(value[key],str))
+ return value
+
 def discover(publication,builder,statuses,get=collector.api,retry=None,retrying=None,retried_runs=frozenset()):
  # retrying (optional set): gets the context of every gating case that is pending only because its classified retry
  # is queued or running: the poll that queued it (retry() is true), and later polls while its status is the pending
  # retry status naming a run this gate re-ran itself (retried_runs).
- source=publication['sourceCommit'];latest={s['context']:s for s in reversed(statuses)};result=[];seen=set();ready=[];pending=False
+ # GitHub returns null (not an absent key) for a status without a description or target URL, for example the pending
+ # 'queued' status posted at dispatch (release 46981116020 crashed with TypeError on its first poll); null reads as ''.
+ source=publication['sourceCommit'];latest={v['context']:v for v in (status_fields(s)for s in reversed(statuses))};result=[];seen=set();ready=[];pending=False
  for item in publication['cases']:
   case=item['caseId'];check(case in registry.CASES)
   # A case's own oracle context ('@htkk582' for a 5.8.2 case; the registry context for the default).
