@@ -359,6 +359,9 @@ class PbtPlans(unittest.TestCase):
                          'CellText(sheet,row,column)!=before'):
             self.assertIn(required, body)
         self.assertEqual(body.count('SendKeys.SendWait('), 1)
+        # Run 46930831159 (03-3A F69, code 21, entry mask 0): no visible direct neighbour, so the nearest visible column is used.
+        self.assertIn('while(right<count&&!DeclarationColumnVisible(sheet,right))right++;while(left>=0&&!DeclarationColumnVisible(sheet,left))left--;', body)
+        self.assertIn('if(right<count){from=right;key="{LEFT}";entry|=1;}else if(left>=0){from=left;key="{RIGHT}";entry|=2;}', body)
         for forbidden in ('SetValue(', 'set_Value', '"Value",', '.Text=', 'BeginCellEdit', 'OnEnterCell', 'EnterCellEventArgs', 'InvokeMember', 'BindingFlags.NonPublic', 'GetMethod('):
             self.assertNotIn(forbidden, body)
         self.assertIn('private static bool DeclarationColumnVisible(object sheet,int column){', ENTRY[:ENTRY.index(' // ==== Native-case mode web-xml-import-tick-reexport')])

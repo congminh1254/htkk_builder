@@ -770,6 +770,11 @@ public sealed partial class HtkkGuiReferenceAutomation {
   int span=DeclarationCellSpan(sheet,row,column);
   if(column+span<count&&DeclarationColumnVisible(sheet,column+span)){from=column+span;key="{LEFT}";entry|=1;}
   else if(column>0&&DeclarationColumnVisible(sheet,column-1)){from=column-1;key="{RIGHT}";entry|=2;}
+  // Run 46930831159 (03TNDN-annex033a-khac-tinh-Y2026, code 21, entry mask 0 on 03-3A F69): Thuế tỉnh F:I of a 03-3A block header has
+  // hidden columns on both sides (E, J), so neither direct neighbour was visible and no key was sent. The nearest visible column of
+  // the row is used instead; the arrow key skips the hidden columns as it does for a user, and lands on the span's first cell.
+  else{int right=column+span,left=column-1;while(right<count&&!DeclarationColumnVisible(sheet,right))right++;while(left>=0&&!DeclarationColumnVisible(sheet,left))left--;
+   if(right<count){from=right;key="{LEFT}";entry|=1;}else if(left>=0){from=left;key="{RIGHT}";entry|=2;}}
   declarationTickEntryMask=entry;Record();
   if(from<0||!RowVisible(sheet,row)||!DeclarationColumnVisible(sheet,column))return 21;
   if(DeclarationCellLocked(sheet,row,column))entry|=16;if(DeclarationCellLocked(sheet,row,from))entry|=32;
