@@ -102,6 +102,12 @@ CASES = {
     '01NTNN-NCCNN-khbs-occurrence-D15-10-2026': {'producerCase': 'ntnn01-nccnn-khbs-occurrence-d15-10-2026', 'menuId': 'Y8', 'soLan': 1, 'web': (9321, '816b19a7a2238638e0c2974ac2bfab2285d1eedf8760468cce7978517ce2c10b'), 'original': (3745, 'a90c5baae629a17d7d3f6fba98bb47e324945c1fa718d8d688ca25877a636c0c'), 'prior': None, 'leafTarget': 265,
         'period': ('D', '15/10/2026', '15/10/2026', '15/10/2026'),
         'expected': {'rows': ['(5)', '(7)', '(9)', '(10)', '(13)', '(14)'], 'subitems': [['1701', '1000000'], ['1052', '1000000']], 'ct10': '2000000', 'ct3a_1': '2026-11-13', 'ct3a_2': '18', 'ct3b': '10800'}},
+    # I9 lần phát sinh 20/09/2026 (KieuKy 18, D; the day of the matched lần đầu case 01NTNN-occurrence-D20-09-2026, as HTKK 5.8.2 refuses an
+    # I9 day period after 30/09/2026), for the I9 part of KHBS_NTNN_OCCURRENCE_RELEASED: (6) AE is that day; revenue 100.000.000 ->
+    # 110.000.000. GetHanNopToKhai D = 30/09/2026, a Wednesday; 44 late days at 13/11/2026.
+    '01NTNN-khbs-occurrence-D20-09-2026': {'producerCase': 'ntnn01-khbs-occurrence-d20-09-2026', 'menuId': 'I9', 'soLan': 1, 'web': (7595, '80c693fdf7da429a8ef64776f92d65577e02e67e98d1278b68aba298138ac8ae'), 'original': (2259, '1a469a42676d381c025319826e6f852c27d325d247a93e763bc22bc43d4d984e'), 'prior': None, 'leafTarget': 216,
+        'period': ('D', '20/09/2026', '20/09/2026', '20/09/2026'),
+        'expected': {'rows': ['(5)', '(7)', '(9)', '(10)', '(13)', '(14)'], 'subitems': [['1701', '500000'], ['1052', '500000']], 'ct10': '1000000', 'ct3a_1': '2026-11-13', 'ct3a_2': '44', 'ct3b': '13200'}},
 }
 # The HTKK 5.8.5 Y8 cases: oracle 5.8.5 named in the manifest, and the public DM_MaTM names (InterfaceIni/DM_MaTM.xml, same bytes in
 # 5.8.2 and 5.8.5) of every Y8 tiểu mục of 5.8.5 accepted in the native export from the first run (catalogueTexts), so a differing

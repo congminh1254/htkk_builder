@@ -1302,7 +1302,7 @@ day + 10, then DMNgayLe D and the weekend shift. An empty tờ khai group is dro
 | `01TCKT-310-khbs-occurrence-D15-10-2026` | Y7 02/BK-KTBĐS, KieuKy 21 day | due 26/10/2026 |
 | `05KK-PBT-khbs-add-row-Q3-2026` | L7; round 0 has the head office alone (two combos) | a new 05-1/PBT row and its Muc_I.2 group |
 | `05KK-PBT-khbs-add-annex-Q3-2026` | L7; round 0 without 05-1/PBT (RoundPlan) | the table added on the bổ sung |
-| `05KK-TT89-PBT-khbs-Q4-2026` | Z8 with 05-1/PBT (new adapter) | empty xã key part; no Muc_I.2 row predicted |
+| `05KK-TT89-PBT-khbs-Q4-2026` | Z8 with 05-1/PBT (new adapter) | empty xã key part; every current row against 0; no Muc_I.2 row |
 | `05KK-PBT-khbs-only-Q3-2026` | L7 | only the 000101 group; Muc_I.2 ±1.000.000 |
 
 KhbsImportTick now takes the round, because the W4 files differ in rows from one round to the next. Removing a phụ lục declared in
@@ -1329,3 +1329,35 @@ Nine cases matched every leaf: 01TCKT-310-khbs-add-row / -remove-row / -table-on
 - 05KK-TT89-PBT-khbs-Q4-2026 (46700273357): the 05-1/PBT group had another number of rows and HTKK wrote a Muc_I.2 row; the export
   was refused by the privacy check (a text-other leaf, most likely a row key built from the case's own texts). The case now carries
   the KHBS key allowance (catalogueTexts) so its rerun is retained; htkk_web writes Muc_I.2 as for L7 with an empty xã.
+  Superseded by the decode below (that reading took the tree ordinals as plain element indexes).
+
+Release 46743322713 (collector 46749059279) reran it as 46749039821: again not matched and not retained (XML_PRIVACY, a grouped
+ct05 in the 01-1/KHBS section). HtkkDeclarationTreeComparison counts only the elements it walks, so a subtree skipped on a
+child-count difference shifts every later ordinal. Read that way, both runs agree:
+
+- Muc_I.2 is HTKK's empty template row. Run 46700273357 had one text difference and matched the web's empty Muc_I.2; run
+  46749039821 differed at exactly the 12 filled leaves of the web's Muc_I.2 row (ordinals 167, 168, 171, 172 first, native empty).
+- The 05-1/PBT group's CTietHSo had another child count (leaf count 224 = the web's 237 less that group's one ChiTiet), and the
+  remaining text difference is tongCong_7, 8 characters long in the native file of run 46700273357 (FirstTextShape 32). With the
+  case's numbers only 14000000 fits: [42] 1.000.000 plus both [14] rows 8.000.000 and 5.000.000 written against 0, with no previous
+  row. The refusals are those rows' items: a [10]..[13] ct3_ma (text-other, run 1), then a grouped ct05 such as 120.000.000 (run 2).
+
+htkk_web now writes every current Z8 05-1/PBT row against 0 and no Muc_I.2 row (ct11 0); the pin, leafTarget 354 (the C# plan 358)
+and the expected rows follow. KHBS_05KK_TT89_PBT_RELEASED stays off until a rerun matches.
+
+### W4: cases for the last two NTNN flags (htkk_web KHBS_NTNN_REKEY_RELEASED, KHBS_NTNN_OCCURRENCE_RELEASED, both off)
+
+Release 46743322713 (collector 46749059279) matched the Y8 add-row, rekey-contract and occurrence cases and the J1 add-row case, so
+htkk_web released KHBS_NTNN_ROWS_RELEASED. The two other NTNN flags also open shapes on I9 and J1 that no case covers yet; four
+non-gating cases (HTKK 5.8.2, pins of htkk_web 0cc78318, every flag off there, producer unreleasedScope) cover them:
+
+| Case | Menu, kỳ | Change | Expected |
+|---|---|---|---|
+| `03NTNN-khbs-rekey-rate-M09-2026` | J1, 09/2026 | row B rate (9) 2% → 3% (an item of J1, not in its key); round 1 types BU35 3 | (9) "2,00" → "3,00", ct06 "1"; (11) +3.000.000; 24 days, ct3b 21.600 |
+| `03NTNN-khbs-rekey-contract-M09-2026` | J1, 09/2026 | row B contract HD-GL-032 → HD-GL-034 (in the key) | (8), (9), (11) under the new key against 0 and under the old key to 0; ct10 0 |
+| `03NTNN-khbs-occurrence-D20-10-2026` | J1, D 20/10/2026 | row A (8) 800tr → 900tr; (7) BE is the day in every key | hạn 30/10/2026, 14 days, ct3b 21.000 |
+| `01NTNN-khbs-occurrence-D20-09-2026` | I9, D 20/09/2026 | revenue 100tr → 110tr; (6) AE is the day | hạn 30/09/2026, 44 days, ct3b 13.200 |
+
+The days are those of the matched lần đầu cases 03NTNN-occurrence-D20-10-2026 and 01NTNN-occurrence-D20-09-2026 (HTKK 5.8.2 refuses
+an I9 day period after 30/09/2026). The J1 rounds are imported then their rates typed again (KhbsImportTick); the I9 rounds are
+imported. Adapters `01-ntnn-tt80-2.5.1-khbs` and `03-ntnn-tt80-3.0.8-khbs` also take those days.

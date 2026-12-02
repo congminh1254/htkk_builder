@@ -31,6 +31,9 @@ CASES = ('03NTNN-khbs-increase-M09-2026', '03NTNN-khbs-lan2-M09-2026', '03NTNN-k
 INCREASE, LAN2, DECREASE = CASES
 # W4 observation case (htkk_web KHBS_NTNN_ROWS_RELEASED off): row C added.
 ADD_ROW = '03NTNN-khbs-add-row-M09-2026'
+# The cases for the J1 part of KHBS_NTNN_REKEY_RELEASED (rate (9) and contract changed) and KHBS_NTNN_OCCURRENCE_RELEASED (flags off).
+RATE, CONTRACT, OCCURRENCE = '03NTNN-khbs-rekey-rate-M09-2026', '03NTNN-khbs-rekey-contract-M09-2026', '03NTNN-khbs-occurrence-D20-10-2026'
+W4 = (ADD_ROW, RATE, CONTRACT, OCCURRENCE)
 
 
 def manifest(case_id, module):
@@ -44,8 +47,8 @@ def manifest(case_id, module):
 
 class Ntnn03KhbsWebCases(unittest.TestCase):
     def test_three_cases_merged_with_their_own_producer_menu_and_period(self):
-        self.assertEqual(m.NTNN03_CASES, CASES + (ADD_ROW,))
-        self.assertEqual(set(ntnn03.CASES), set(CASES + (ADD_ROW,)))
+        self.assertEqual(m.NTNN03_CASES, CASES + W4)
+        self.assertEqual(set(ntnn03.CASES), set(CASES + W4))
         self.assertFalse((set(m.NTNN_CASES) | set(m.KK05_CASES) | set(m.CNKD_CASES) | set(m.QTT02_CASES) | set(m.QTT05_CASES) | set(m.TNDN03_CASES)) & set(CASES))
         self.assertEqual(m.MENUS['J1'], ('840', '3.0.8'))
         self.assertEqual(m.PERIODS['J1'], ('M', '09/2026', '01/09/2026', '30/09/2026'))
@@ -108,10 +111,13 @@ class Ntnn03KhbsDriverWiring(unittest.TestCase):
         body = plans[plans.index('private static HtkkDeclarationCasePlan Ntnn03KhbsPlan('):]
         body = body[:body.index('\n }\n')]
         self.assertIn('"Validate/KHBS_03_NTNN_TT80_308.xsd","c99ad92ba68a08a8e319e52e6c617970d978882885bd746be01a67f8425d7272"', body)
-        self.assertIn('WorkbookService,caseId=="%s"?%d:%d,new string[0],new string[0]' % (ADD_ROW, m.tax_leaf_count(ADD_ROW) + 4, m.tax_leaf_count(INCREASE) + 4), body)
+        self.assertIn('WorkbookService,caseId=="%s"?%d:caseId=="%s"?%d:%d,new string[0],new string[0]' % (ADD_ROW, m.tax_leaf_count(ADD_ROW) + 4, CONTRACT, m.tax_leaf_count(CONTRACT) + 4, m.tax_leaf_count(INCREASE) + 4), body)
+        self.assertEqual({m.tax_leaf_count(c) for c in (RATE, OCCURRENCE)}, {m.tax_leaf_count(INCREASE)})
         # Its rates: rows 34-35 in round 0 (lần đầu), rows 34-36 in round 1.
         self.assertIn('if(caseId=="03NTNN-khbs-add-row-M09-2026")return new HtkkDeclarationTickPlan(round==0?new string[]{"number|BU34|5","number|BU35|2"}:new string[]{"number|BU34|5","number|BU35|2","number|BU36|5"},', plans)
-        self.assertIn('new HtkkDeclarationCasePlan(caseId,"J1","3.0.8","840","Ntnn03TT80Nckt308",new string[]{"101","101_8","J1"},"month","18","2026","09","01/09/2026","30/09/2026",false,', body)
+        # Kỳ tháng 09/2026, or the lần phát sinh day 20/10/2026 for the occurrence case (KieuKy 18 with one day).
+        self.assertIn('bool day=caseId=="%s";' % OCCURRENCE, body)
+        self.assertIn('new HtkkDeclarationCasePlan(caseId,"J1","3.0.8","840","Ntnn03TT80Nckt308",new string[]{"101","101_8","J1"},day?"day":"month","18","2026",day?"":"09",day?"20/10/2026":"01/09/2026",day?"20/10/2026":"30/09/2026",false,', body)
         # The lần đầu J1 plan (03NTNN-no-rate-M10-2026) and the KHBS plan share the workbook and layout pins.
         first = plans[plans.index('case "03NTNN-no-rate-M10-2026":'):]
         first = first[:first.index(';\n')]
@@ -165,7 +171,7 @@ class Ntnn03KhbsDriverWiring(unittest.TestCase):
         listed = re.search(r"\$HtkkNtnnKhbsCases=@\((.*?)\)\n", formats).group(1)
         self.assertTrue(set(CASES) <= set(re.findall("'([^']+)'", listed)))
         self.assertEqual(re.findall("'(03NTNN-[^']+)'", re.search(r"\$HtkkNtnnKhbsLan2Cases=@\((.*?)\)\n", formats).group(1)), [LAN2])
-        self.assertEqual(set(re.findall("'(03NTNN-[^']+)'", re.search(r"\$HtkkNtnnKhbsTickCases=@\((.*?)\)\n", formats).group(1))), set(CASES + (ADD_ROW,)))
+        self.assertEqual(set(re.findall("'(03NTNN-[^']+)'", re.search(r"\$HtkkNtnnKhbsTickCases=@\((.*?)\)\n", formats).group(1))), set(CASES + W4))
         registry_text = (ROOT / 'htkk-native-automation-registry.json').read_text(encoding='utf-8')
         reader = (ROOT / 'Get-HtkkSafeGuiReferenceResult.ps1').read_text(encoding='utf-8')
         for case_id in CASES:
@@ -175,3 +181,40 @@ class Ntnn03KhbsDriverWiring(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class Ntnn03KhbsLastFlagCases(unittest.TestCase):
+    """The J1 cases for KHBS_NTNN_REKEY_RELEASED (rate (9) and contract changed) and KHBS_NTNN_OCCURRENCE_RELEASED (flags off in htkk_web)."""
+
+    def test_contract_and_registry(self):
+        expected = {RATE: (['(9)', '(11)'], [['1052', '3000000']], '3000000', ('2026-11-13', '24', '21600')),
+                    CONTRACT: (['(8)', '(8)', '(9)', '(9)', '(11)', '(11)'], [], '0', ('', '0', '0')),
+                    OCCURRENCE: (['(8)', '(11)'], [['1052', '5000000']], '5000000', ('2026-11-13', '14', '21000'))}
+        for case_id, (rows, subitems, ct10, late) in expected.items():
+            c = m.CASES[case_id]
+            self.assertEqual((c['expected']['rows'], c['expected']['subitems'], c['expected']['ct10']), (rows, subitems, ct10))
+            self.assertEqual((c['expected']['ct3a_1'], c['expected']['ct3a_2'], c['expected']['ct3b']), late)
+            self.assertEqual(m.input_mode(case_id), 'khbs-web-xml-import-tick-reexport')
+            self.assertEqual(m.validate_manifest(manifest(case_id, m))['caseId'], case_id)
+            row = registry.CASES[case_id]
+            self.assertIs(row['releaseGate'], False)
+            self.assertEqual(registry.driver(case_id), 'declaration-amendment-khbs-inspect')
+            self.assertEqual(row['format'], m.manifest_fields(case_id)['format'])
+            day = case_id == OCCURRENCE
+            self.assertEqual((row['unit']['periodType'], row['unit']['periodValue']), ('day', '20/10/2026') if day else ('month', '09/2026'))
+            self.assertEqual(m.period_of(c), ('D', '20/10/2026', '20/10/2026', '20/10/2026') if day else m.PERIODS['J1'])
+        self.assertEqual(m.CASES[RATE]['original'], m.CASES[INCREASE]['original'])
+        self.assertEqual(m.CASES[CONTRACT]['original'], m.CASES[INCREASE]['original'])
+        self.assertNotEqual(m.CASES[OCCURRENCE]['original'], m.CASES[INCREASE]['original'])
+        self.assertTrue(set(W4) <= set(registry.NTNN_KHBS_TICK_CASES))
+
+    def test_rates_typed_per_round(self):
+        plans = (ROOT / 'HtkkDeclarationCasePlans.cs').read_text(encoding='utf-8')
+        # The rate case types row B's rate 2% in round 0 (lần đầu) and 3% in round 1 (the change of the case).
+        self.assertIn('if(caseId=="%s")return new HtkkDeclarationTickPlan(new string[]{"number|BU34|5",round==0?"number|BU35|2":"number|BU35|3"},new string[0],new string[0],new string[0],HtkkOracleBaseline.Ntnn03KhbsRateMethodPins());' % RATE, plans)
+        # The contract and occurrence cases keep the two rates of every file (5%, 2%).
+        tick = plans[plans.index('private static HtkkDeclarationTickPlan Ntnn03KhbsRateTick('):]
+        tick = tick[:tick.index('\n }\n')]
+        for case_id in (CONTRACT, OCCURRENCE):
+            self.assertIn('"%s"' % case_id, tick)
+        self.assertNotIn('"%s"' % RATE, tick)

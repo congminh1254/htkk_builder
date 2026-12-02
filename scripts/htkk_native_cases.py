@@ -158,7 +158,7 @@ TRUSTED_ADAPTERS={
  # typed into the original grid and exported with the original export instead.
  '01-ntnn-nccnn-tt89-3.0.9-entry':_declaration('Y8','3.0.9',{'month':('10/2026',),'day':('20/10/2026',)},[],ENTRY_MODE),
  # KHBS 01/NTNN: I9 imported (C0 and bổ sung), Y8 typed (the original import resets the Y8 tables); lần 2 has its own adapter.
- '01-ntnn-tt80-2.5.1-khbs':{'producer':NTNN_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':[],'driver':NTNN_KHBS_DRIVER,'menuId':'I9','xmlVersion':'2.5.1','periods':{'month':('09/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.2'},
+ '01-ntnn-tt80-2.5.1-khbs':{'producer':NTNN_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':[],'driver':NTNN_KHBS_DRIVER,'menuId':'I9','xmlVersion':'2.5.1','periods':{'month':('09/2026',),'day':('20/09/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.2'},
  '01-ntnn-tt80-2.5.1-khbs-lan2':{'producer':NTNN_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':[],'driver':NTNN_KHBS_DRIVER,'menuId':'I9','xmlVersion':'2.5.1','periods':{'month':('09/2026',)},'amendmentOrder':2,'htkkVersion':'5.8.2'},
  '01-ntnn-nccnn-tt89-3.0.9-khbs':{'producer':NTNN_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':[],'driver':NTNN_KHBS_DRIVER,'menuId':'Y8','xmlVersion':'3.0.9','periods':{'month':('10/2026',),'day':('15/10/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.2'},
  '01-ntnn-nccnn-tt89-3.0.9-khbs-lan2':{'producer':NTNN_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':[],'driver':NTNN_KHBS_DRIVER,'menuId':'Y8','xmlVersion':'3.0.9','periods':{'month':('10/2026',)},'amendmentOrder':2,'htkkVersion':'5.8.2'},
@@ -201,7 +201,7 @@ TRUSTED_ADAPTERS={
  '03-tndn-2.9.4-khbs-annex034':{'producer':TNDN03_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':['03-1A','03-4'],'driver':NTNN_KHBS_DRIVER,'menuId':'N8','xmlVersion':'2.9.4','periods':{'year':('2026',)},'amendmentOrder':1,'htkkVersion':'5.8.5'},
  # KHBS 03/NTNN: J1 3.0.8 tháng 09/2026, every round imported then its rates [9] typed again (FinishImportXML clears them;
  # HtkkDeclarationCasePlans.KhbsImportTick); lần 2 has its own adapter.
- '03-ntnn-tt80-3.0.8-khbs':{'producer':NTNN03_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':[],'driver':NTNN_KHBS_DRIVER,'menuId':'J1','xmlVersion':'3.0.8','periods':{'month':('09/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.2','tick':True},
+ '03-ntnn-tt80-3.0.8-khbs':{'producer':NTNN03_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':[],'driver':NTNN_KHBS_DRIVER,'menuId':'J1','xmlVersion':'3.0.8','periods':{'month':('09/2026',),'day':('20/10/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.2','tick':True},
  '03-ntnn-tt80-3.0.8-khbs-lan2':{'producer':NTNN03_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':[],'driver':NTNN_KHBS_DRIVER,'menuId':'J1','xmlVersion':'3.0.8','periods':{'month':('09/2026',)},'amendmentOrder':2,'htkkVersion':'5.8.2','tick':True},
  # KHBS 01/TCKT 3.1.0: Y7 with one bảng kê chosen in the period dialog (01-1 quý 4/2026, 01-2 tháng 10/2026), every round imported;
  # lần 2 has its own adapter.

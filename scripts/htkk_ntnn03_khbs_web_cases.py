@@ -39,6 +39,21 @@ CASES = {
     # an item of J1, so the new row's rate is a 01-1/KHBS row of its own. Its rate is typed after each import like the others (BU36).
     '03NTNN-khbs-add-row-M09-2026': {'producerCase': 'ntnn03-khbs-add-row-m09-2026', 'menuId': 'J1', 'soLan': 1, 'web': (6591, 'aba36672ffbef01060ebec307215e636c59d17d90ae56c35acac345999b6c722'), 'original': (2485, '54ac4624a7f5465681eff4f3ae45f0776669f4c2c0a2ad32824bbe78def5829e'), 'prior': None, 'leafTarget': 194,
         'expected': {'rows': ['(8)', '(9)', '(11)'], 'subitems': [['1052', '5000000']], 'ct10': '5000000', 'ct3a_1': '2026-11-13', 'ct3a_2': '24', 'ct3b': '36000'}},
+    # W4 cases for the J1 part of KHBS_NTNN_REKEY_RELEASED and KHBS_NTNN_OCCURRENCE_RELEASED (htkk_web gates off; producer
+    # unreleasedScope). Rate (9) of row B 2% -> 3%, an item of J1 and not part of its key: (9) "2,00" -> "3,00" (ct06 "1") and (11)
+    # under the same key; the driver types BU35 3 in round 1 (KhbsImportTick).
+    '03NTNN-khbs-rekey-rate-M09-2026': {'producerCase': 'ntnn03-khbs-rekey-rate-m09-2026', 'menuId': 'J1', 'soLan': 1, 'web': (5911, 'f9b7d29d18029cf3785f8ddb752db12d0506c3387d287e1df3328af7c5b00aa2'), 'original': _ORIGINAL, 'prior': None, 'leafTarget': 168,
+        'expected': {'rows': ['(9)', '(11)'], 'subitems': [['1052', '3000000']], 'ct10': '3000000', **_LATE, 'ct3b': '21600'}},
+    # Contract (4) of row B HD-GL-032 -> HD-GL-034 (part of the key): (8), (9), (11) under the new key against 0 and under the old key
+    # to 0; the tax is unchanged (ct10 0, no late days).
+    '03NTNN-khbs-rekey-contract-M09-2026': {'producerCase': 'ntnn03-khbs-rekey-contract-m09-2026', 'menuId': 'J1', 'soLan': 1, 'web': (7338, '466fd74d61828f1259525a17e8e5d46c7c1c87bda6c834fdfd4e19e8fd805fe8'), 'original': _ORIGINAL, 'prior': None, 'leafTarget': 220,
+        'expected': {'rows': ['(8)', '(8)', '(9)', '(9)', '(11)', '(11)'], 'subitems': [], 'ct10': '0', 'ct3a_1': '', 'ct3a_2': '0', 'ct3b': '0'}},
+    # Lần phát sinh 20/10/2026 (KieuKy 18, D; the day of the matched lần đầu case 03NTNN-occurrence-D20-10-2026): (7) BE of every row is
+    # that day (AutoBindData_0), so it ends every key. Row A (8) 800.000.000 -> 900.000.000: GetHanNopToKhai D = 30/10/2026, a Friday;
+    # 14 late days at 13/11/2026.
+    '03NTNN-khbs-occurrence-D20-10-2026': {'producerCase': 'ntnn03-khbs-occurrence-d20-10-2026', 'menuId': 'J1', 'soLan': 1, 'web': (5964, '5bfa660b148044b4815d7ad15129814135cef2ba6d8e3bfc536118e5949d70a6'), 'original': (2488, 'ae51208361e9ce57e569e9ba4fc8266ff9b28fdcfa2c1db45b33f4dd1b5071a1'), 'prior': None, 'leafTarget': 168,
+        'period': ('D', '20/10/2026', '20/10/2026', '20/10/2026'),
+        'expected': {'rows': ['(8)', '(11)'], 'subitems': [['1052', '5000000']], 'ct10': '5000000', 'ct3a_1': '2026-11-13', 'ct3a_2': '14', 'ct3b': '21000'}},
 }
 # Public HTKK catalogue texts of J1 that the native 01/KHBS / 01-1/KHBS may carry beyond the reviewed files, so that a differing export
 # is still retained (as for N8): Project/Menu.xml sheet names of J1, Project/MapMCT.xml Map J1 (MauToKhai / SheetName, every MCT code,
