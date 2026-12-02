@@ -1222,6 +1222,11 @@ sách, đã chọn và TTPeriodInfo giữ đúng mã và nhãn); lần chạy sa
 Run 46781045525 (release 46776522677): `declarationPeriodGeographyMask` 4373 = 0x1115: cboTinh hiện, có nhãn "Thành phố Hải Phòng"
 nhưng bị khóa và chưa chọn; cboXa, cboCQTCuc, cboCQTChiCuc chỉ hiện. IL `frmHTKKPeriod.axfpsPhuLuc_ButtonClicked` (5.8.5): với Y7, tích
 02/BK-KTBĐS mới bật `pnTinhCQT` (khung chứa cboTinh, cboXa), rồi đặt hai hộp CQT theo xã. Driver chọn địa bàn trước khi tích phụ lục,
-nên lúc đó chưa chọn được. Sửa: địa bàn chưa khớp thì chọn lại sau khi tích phụ lục (mask ghi lần thứ hai). `01CNKD-PL03-khbs-Q3-2026` (46510016105): tệp B HTKK kết xuất sau nhập và gõ L291 không có PLuc (PL 03) và
+nên lúc đó chưa chọn được. Sửa: địa bàn chưa khớp thì chọn lại sau khi tích phụ lục (mask ghi lần thứ hai).
+Run 46813760037 (release 46809069175, builder 99368f2 có sửa trên): dừng sớm hơn, ở `waiting-profile-close`: hồ sơ đã ghi
+(`success-0002`, 7 lần nhập, header khớp, `profileSaveCloseMatched` true) nhưng cửa sổ hồ sơ không đóng (`profileClosed` false,
+`mainMenuObserved` false); hộp chọn kỳ chưa mở (`declarationPeriodObserved` false, mask 0). Bước này chạy trước mọi bước riêng của ca
+(hồ sơ dùng địa bàn mặc định 10100/10129), cùng loại lỗi đóng hồ sơ đã gặp ở ca khác (BCTC99-LT-capital-Y2026, run 46509981090), nên
+không có gì để sửa ở ca này; chạy lại để kiểm chứng sửa địa bàn. `01CNKD-PL03-khbs-Q3-2026` (46510016105): tệp B HTKK kết xuất sau nhập và gõ L291 không có PLuc (PL 03) và
 ct17 nhóm 04 thiếu 300.000 của PL 03 (3.750.000 so với 4.050.000 của web); nguyên nhân chưa xác định, cờ PL 03 giữ false.
 
