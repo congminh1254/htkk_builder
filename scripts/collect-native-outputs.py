@@ -59,7 +59,7 @@ def check(value,code='COLLECT'):
 def sha(value,code='COLLECT'):check(isinstance(value,str) and re.fullmatch('[0-9a-f]{40}',value),code);return value
 # Value-free diagnostics: where a failure happened, by fixed names only (never a path, body, value or token).
 STAGES=('request','release','input-anchor','resume','poll','read','round','final-round','final-check','status')
-REQUESTS=('run-list','run','run-jobs','job-log','rerun','status','repository','blob','tree','commit','main-check','input-anchor','tag-read','tag-create','branch-read','branch-update','branch-create','index-read','index-commit','index-file','other')
+REQUESTS=('run-list','run','run-jobs','job-log','rerun','status','repository','blob','tree','commit','main-check','input-anchor','tag-read','tag-create','branch-read','branch-update','branch-create','index-read','commit-read','tree-read','index-file','other')
 class Where:
  """The stage, round and request kind in progress; the collector is sequential, so the last one named is the failing one."""
  def __init__(self):self.stage='request';self.round=None;self.request=None
@@ -82,6 +82,7 @@ def safe_failure(error,where=None):
  failure={'format':'htkk-native-output-collection-status-v1','status':'superseded' if code=='STALE_SOURCE' else 'rejected','code':code}
  if http_status(error) is not None:failure['httpStatus']=http_status(error)
  if where is not None:failure.update(where.fields())
+ if getattr(error,'htkk_request',None) in REQUESTS:failure['request']=error.htkk_request
  return failure
 
 def builder_kind(path):
@@ -94,7 +95,8 @@ def web_kind(path,payload=None,method=None):
  verb=method or ('GET' if payload is None else 'POST')
  if path=='':return 'repository'
  if path in ('/git/blobs','/git/trees','/git/commits'):return path[len('/git/'):-1]
- if path.startswith('/git/commits/'):return 'index-commit'
+ if path.startswith('/git/commits/'):return 'commit-read'
+ if path.startswith('/git/trees/'):return 'tree-read'
  if path.startswith('/contents/'):return 'index-file'
  if path=='/git/ref/heads/main':return 'main-check'
  if path=='/git/ref/heads/'+INDEX_BRANCH and verb=='GET':return 'index-read'
@@ -112,7 +114,7 @@ RETRY_DELAYS=(5,15,40)
 TRANSIENT_HTTP=frozenset((500,502,503,504))
 # A web request is repeated only if it converges: a read, a content-addressed object, a forced ref update to one exact
 # sha, or a ref create, whose repetition can only meet a ref that must then point at exactly the intended sha.
-WEB_RETRY=frozenset(('repository','blob','tree','commit','main-check','input-anchor','tag-read','tag-create','branch-read','branch-update','branch-create','index-read','index-commit','index-file'))
+WEB_RETRY=frozenset(('repository','blob','tree','commit','main-check','input-anchor','tag-read','tag-create','branch-read','branch-update','branch-create','index-read','commit-read','tree-read','index-file'))
 def transient(error,kind):
  if isinstance(error,urllib.error.HTTPError):
   # A job's log can briefly read 404 right after the job completed; any other 4xx is final.
@@ -311,6 +313,24 @@ def resume(fetch,token,cohort,cases):
  check(isinstance(tag,dict) and tag.get('ref')=='refs/tags/htkk-case-output/'+cohort['sourceCommit']+'/'+COHORT+'/'+anchor and isinstance(tag.get('object'),dict) and tag['object'].get('type')=='commit' and tag['object'].get('sha')==anchor,'API_SHAPE')
  return anchor,int(round_text),entries,listed
 
+class MissingOutputs(CollectError):
+ """Output commits of a round that the web repository does not serve as the job recorded them; no ref was written."""
+ def __init__(self,entries):self.entries=entries;super().__init__('API_SHAPE')
+def output_readable(fetch,token,entry):
+ """True when the output commit is the parentless commit of the recorded tree and that tree itself can be read.
+
+ Release 46798391310: 14 output commits existed, but their trees (the record's treeSha) read 404 or 422, so every
+ index commit with one of them as a parent failed with 404. Only 404 and 422 count as unreadable; any other error
+ stops the collector as before."""
+ try:
+  commit=fetch('/git/commits/'+entry['outputCommit'],token)
+  if not isinstance(commit,dict) or commit.get('sha')!=entry['outputCommit'] or not isinstance(commit.get('tree'),dict) or commit['tree'].get('sha')!=entry['outputTree'] or commit.get('parents')!=[]:return False
+  tree=fetch('/git/trees/'+entry['outputTree'],token)
+  return isinstance(tree,dict) and tree.get('sha')==entry['outputTree'] and isinstance(tree.get('tree'),list) and bool(tree['tree'])
+ except urllib.error.HTTPError as error:
+  if error.code not in (404,422):raise
+  error.close();return False
+
 def write_round(fetch,token,cohort,round_no,entries,previous,index_cases):
  """One round of web writes: the private check, the index commit (parents: the previous index commit and this round's
  output commits), main == source, the append-only tag, the case branches and the index branch."""
@@ -321,7 +341,16 @@ def write_round(fetch,token,cohort,round_no,entries,previous,index_cases):
  files={INDEX:(json.dumps(index,sort_keys=True,separators=(',',':'))+'\n').encode('ascii')}
  tree=transport.create_tree(fetch,token,files,transport.flat_tree_sha(files))
  parents=([previous] if previous else [])+[e['outputCommit'] for e in entries]
- commit=fetch('/git/commits',token,{'message':round_message(cohort,round_no),'tree':tree,'parents':parents})
+ try:commit=fetch('/git/commits',token,{'message':round_message(cohort,round_no),'tree':tree,'parents':parents})
+ except urllib.error.HTTPError as error:
+  # GitHub refuses a commit whose parent it cannot fully read (404). Before any ref is written, find the round's
+  # output commits that are not readable as written; the caller records those cases as not collected.
+  if error.code not in (404,422):raise
+  unreadable=[e for e in entries if not output_readable(fetch,token,e)]
+  if not unreadable:
+   error.htkk_request='commit' # The refused request, not the last probe, names the failure.
+   raise
+  error.close();raise MissingOutputs(unreadable) from None
  check(isinstance(commit,dict) and isinstance(commit.get('tree'),dict) and commit['tree'].get('sha')==tree and isinstance(commit.get('parents'),list) and [p.get('sha') if isinstance(p,dict) else None for p in commit['parents']]==parents,'API_SHAPE')
  anchor=sha(commit.get('sha'),'API_SHAPE')
  # Outputs are retained only while their source commit is web main: checked before the first ref write.
@@ -384,7 +413,17 @@ def collect(cohort,dispatched_at,token,status_token,actions_token,collector_url,
   done=all(state[c] is not None for c in cases);expired=clock()>=deadline
   while unwritten and (len(unwritten)>=ROUND_CASES or done or expired or clock()-waiting_since>=ROUND_SECONDS):
    batch=unwritten[:ROUND_CASES];del unwritten[:ROUND_CASES];round_no+=1;written.update(e['caseId'] for e in batch)
-   where.at('round',round_no);listed=index_cases();previous=write_round(fetch,token,cohort,round_no,batch,previous,listed);recorded=listed;waiting_since=clock() if unwritten else None
+   where.at('round',round_no)
+   try:listed=index_cases();previous=write_round(fetch,token,cohort,round_no,batch,previous,listed)
+   except MissingOutputs as missing:
+    # Recorded as not collected (no branch is written for them); the round is written once more without them.
+    # A second refusal stops the collector as before.
+    for entry in missing.entries:
+     state[entry['caseId']]={'caseId':entry['caseId'],'conclusion':'not-collected','retained':False};written.discard(entry['caseId'])
+    batch=[e for e in batch if e not in missing.entries]
+    log(json.dumps({'format':'htkk-native-output-collection-status-v1','status':'outputs-unreadable','round':round_no,'cases':len(missing.entries)},separators=(',',':')),flush=True)
+    listed=index_cases();previous=write_round(fetch,token,cohort,round_no,batch,previous,listed)
+   recorded=listed;waiting_since=clock() if unwritten else None
    description,_=summary(state,cases,previous)
    if not (done or expired) or unwritten:report('pending',description)
    log(json.dumps({'format':'htkk-native-output-collection-status-v1','status':'round','round':round_no,'written':len(batch)},separators=(',',':')),flush=True)

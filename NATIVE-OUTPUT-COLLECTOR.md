@@ -143,6 +143,17 @@ read right after it.
   points at exactly the same commit. A tag is never moved. `STALE_SOURCE`, the private check and the main check before
   any ref write are unchanged.
 
+- **Unreadable output commits (collector run 46803584084, release 46798391310).** Both attempts failed with
+  `httpStatus 404` at round 1, request `commit`. All 131 `committed` records of the release named output commits
+  that existed, with the recorded tree. But 14 of those trees (13 KHBS amendment cases and `05KK-PBT-two-provinces-Q3-2026`)
+  could not be read: `GET /git/trees/<sha>` returned 404 every time, and `?recursive=1` switched between 200 and 422.
+  GitHub refused every index commit with one of them as a parent. Now, when the index commit is refused with 404/422, the collector
+  checks each output of the round before writing any ref. The output must be the parentless commit of the recorded
+  tree, and that tree must be readable. An output that fails is recorded in the index as `not-collected`, and its branch
+  is not moved. The round is written once more without it, and the aggregate status reports a failure. If every output is
+  readable, or the second write is refused, the collector stops as before. Any error other than 404/422 while checking
+  also stops it.
+
 ## Rollback
 
 Set the builder repository variable `NATIVE_CANDIDATE_RETENTION` to `direct`. Candidates are then dispatched exactly as

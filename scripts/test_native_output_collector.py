@@ -24,7 +24,7 @@ def out(index):return '%040x'%(0x1000+index)
 class Web:
  """The private web repository: fixed paths only, every request recorded."""
  def __init__(self,main=SOURCE,private=True,branches=None,full_name=None):
-  self.main=main;self.private=private;self.full_name=full_name or c.SOURCE;self.calls=[];self.git=gits.Git();self.commits={};self.tags={};self.statuses=[]
+  self.main=main;self.private=private;self.full_name=full_name or c.SOURCE;self.calls=[];self.git=gits.Git();self.commits={};self.tags={};self.statuses=[];self.missing_commits=set();self.missing_trees=set()
   self.branches=dict(branches) if branches is not None else {c.branch(case):'0'*40 for case in registry.CASES}|{c.INDEX_BRANCH:'0'*40}
  def __call__(self,path,token,payload=None,method=None):
   self.calls.append((path,payload,method))
@@ -35,8 +35,17 @@ class Web:
    sha='%040x'%(0xabc000+len(self.commits));self.commits[sha]=payload
    return {'sha':sha,'tree':{'sha':payload['tree']},'parents':[{'sha':p} for p in payload['parents']]}
   if path.startswith('/git/commits/'):
-   sha=path[len('/git/commits/'):];commit=self.commits[sha]
+   sha=path[len('/git/commits/'):]
+   if sha not in self.commits:
+    # A job's output commit: parentless, of the recorded tree, unless the test made it unreadable.
+    if sha in self.missing_commits:raise http_error(404)
+    return {'sha':sha,'tree':{'sha':'f'*40},'parents':[]}
+   commit=self.commits[sha]
    return {'sha':sha,'message':commit['message'],'tree':{'sha':commit['tree']},'parents':[{'sha':p} for p in commit['parents']]}
+  if path.startswith('/git/trees/'):
+   sha=path[len('/git/trees/'):]
+   if sha in self.missing_trees or (sha!='f'*40 and sha not in self.git.trees):raise http_error(404)
+   return {'sha':sha,'tree':[{'path':'manifest.json','mode':'100644','type':'blob','sha':'0'*40}],'truncated':False}
   if path.startswith('/contents/index.json?ref='):
    body=self.git.trees[self.commits[path.split('=',1)[1]]['tree']]['index.json']
    return {'type':'file','encoding':'base64','content':base64.b64encode(body).decode('ascii'),'sha':gits.blob_id(body),'size':len(body)}
@@ -433,6 +442,58 @@ class CollectorReliability(unittest.TestCase):
   self.assertEqual(c.safe_failure(http_error(502),where),{'format':'htkk-native-output-collection-status-v1','status':'rejected','code':'HTTP','httpStatus':502})
   for kind in ('run-list','run','run-jobs','job-log'):self.assertIn(kind,c.REQUESTS)
   self.assertEqual(c.builder_kind('actions/workflows/probe-htkk-windows.yml/runs?page=1'),'run-list');self.assertEqual(c.builder_kind('contents/x'),'other')
+
+class Poisoned(Web):
+ """GitHub refuses (404) an index commit with a parent it cannot fully read, as for release 46798391310."""
+ def __init__(self,poisoned,**k):super().__init__(**k);self.poisoned=set(poisoned)
+ def __call__(self,path,token,payload=None,method=None):
+  if path=='/git/commits' and self.poisoned & set(payload['parents']):self.calls.append((path,payload,method));raise http_error(404)
+  return super().__call__(path,token,payload,method)
+
+class CollectorUnreadableOutputs(unittest.TestCase):
+ """Collector run 46803584084 failed twice with HTTP 404 at round 1 'commit': 14 of the release's output commits
+ existed but their trees read 404/422 in the web repository. Those cases are recorded as not collected."""
+ def test_an_unreadable_output_is_recorded_as_not_collected_and_the_round_is_written_without_it(self):
+  for missing in ('tree','commit'):
+   # The unreadable output's record names tree 'e'*40, which the web repository cannot serve (or its commit is gone).
+   builder,cases=finished(3,2300);bad=out(1)
+   class Reads(Poisoned):
+    def __call__(self,path,token,payload=None,method=None,missing=missing):
+     if missing=='tree' and path=='/git/commits/'+bad:self.calls.append((path,payload,method));return {'sha':bad,'tree':{'sha':'e'*40},'parents':[]}
+     return super().__call__(path,token,payload,method)
+   web=Reads({bad});web.missing_trees.add('e'*40)
+   if missing=='commit':web.missing_commits.add(bad)
+   builder.add(cases[1],2301,[dict(record(cases[1],bad),treeSha='e'*40)])
+   logs=[]
+   with self.subTest(missing=missing):
+    result,statuses,_=run_collect(web,builder,cases=cases,logs=logs)
+    self.assertEqual((result['retained'],result['rounds']),(2,1))
+    index=json.loads(web.git.trees[web.commits[result['anchor']]['tree']]['index.json'])
+    self.assertEqual([(e['caseId'],e['conclusion'],e['retained']) for e in index['cases']],[(cases[0],'success',True),(cases[1],'not-collected',False),(cases[2],'success',True)])
+    self.assertEqual(web.commits[result['anchor']]['parents'],[out(0),out(2)])
+    # Nothing of the refused attempt was written; the unreadable case's branch never moves.
+    self.assertEqual(web.branches[c.branch(cases[1])],'0'*40);self.assertEqual(len(web.tags),1)
+    self.assertEqual(sum(1 for p,_,m in web.calls if p=='/git/commits' and m is None),2)
+    self.assertIn(json.dumps({'format':'htkk-native-output-collection-status-v1','status':'outputs-unreadable','round':1,'cases':1},separators=(',',':')),logs)
+    self.assertEqual(statuses[-1]['state'],'failure');self.assertTrue(statuses[-1]['description'].startswith('2/3 kept, 1 failed'))
+ def test_a_refused_commit_with_every_output_readable_still_stops_with_its_diagnostics(self):
+  builder,cases=finished(2,2400);where=c.Where()
+  with self.assertRaises(urllib.error.HTTPError) as raised:run_collect(Poisoned({out(0)}),builder,cases=cases,where=where)
+  self.assertEqual(c.safe_failure(raised.exception,where),{'format':'htkk-native-output-collection-status-v1','status':'rejected','code':'HTTP','httpStatus':404,'stage':'round','round':1,'request':'commit'})
+ def test_readability_requires_the_recorded_parentless_commit_and_tree(self):
+  entry={'outputCommit':out(1),'outputTree':'f'*40}
+  web=Web();self.assertTrue(c.output_readable(web,'publish-token',entry))
+  for change in ({'tree':{'sha':'e'*40}},{'parents':[{'sha':out(2)}]},{'sha':out(3)}):
+   class Changed(Web):
+    def __call__(self,path,token,payload=None,method=None,change=change):
+     value=super().__call__(path,token,payload,method)
+     return dict(value,**change) if path.startswith('/git/commits/') else value
+   with self.subTest(change=change):self.assertFalse(c.output_readable(Changed(),'publish-token',entry))
+  web=Web();web.missing_trees.add('f'*40);self.assertFalse(c.output_readable(web,'publish-token',entry))
+  for code in (401,403,500):
+   class Failing(Web):
+    def __call__(self,path,token,payload=None,method=None,code=code):raise http_error(code)
+   with self.subTest(code=code),self.assertRaises(urllib.error.HTTPError):c.output_readable(Failing(),'publish-token',entry)
 
 class CollectorRerun(unittest.TestCase):
  """A rerun of a collector run after a partial write keeps the written rounds and accepts refs already in place."""
