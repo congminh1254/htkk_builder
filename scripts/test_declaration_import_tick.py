@@ -62,13 +62,14 @@ class Registration(unittest.TestCase):
         # U5 3.1.0 (ticks) and the 05-1/PBT cases of L7/Z8 (combo edits of Thuế tỉnh/CCT and CQT quản lý); the 01/TTS periods not in
         # whole months (number edits of the giá on the bảng kê sheet); W9b: 03/TNDN with 03-8/TNDN on the 5.8.5 oracle (combo edits of
         # Thuế tỉnh and the CQT, and of loại / xã on the head-office row).
-        self.assertEqual(registry.DECLARATION_TICK_CASES, (CASE, PL03, '05KK-PBT-two-provinces-Q3-2026', '05KK-TT89-PBT-two-provinces-Q4-2026', '01TTS-partial-months-Y2025', '01TTS-organization-partial-month-M10-2026', '01TTS-organization-partial-months-Q4-2026', Z3, '03TNDN-annex038-two-sites-Y2026', '03TNDN-annex038-head-office-Y2026', '03TNDN-annex038-rounding-Y2026', '03TNDN-annex033a-khac-tinh-Y2026', '03TNDN-annex033c-khac-tinh-Y2026', '03TNDN-annex033d-khac-tinh-Y2026'))
+        self.assertEqual(registry.DECLARATION_TICK_CASES, (CASE, PL03, '05KK-PBT-two-provinces-Q3-2026', '05KK-TT89-PBT-two-provinces-Q4-2026', '01TTS-partial-months-Y2025', '01TTS-organization-partial-month-M10-2026', '01TTS-organization-partial-months-Q4-2026', Z3, '03TNDN-annex038-two-sites-Y2026', '03TNDN-annex038-head-office-Y2026', '03TNDN-annex038-rounding-Y2026', '03TNDN-annex033a-khac-tinh-Y2026', '03TNDN-annex033c-khac-tinh-Y2026', '03TNDN-annex033d-khac-tinh-Y2026', '03TNDN-annex033b-khac-tinh-Y2026'))
         # W9c: 03/TNDN with 03-3A/TNDN, only the khác tỉnh case (Thuế tỉnh of its block has no XML leaf); the cùng tỉnh one imports whole.
         self.assertEqual((registry.input_mode('03TNDN-annex033a-khac-tinh-Y2026'), registry.htkk_version('03TNDN-annex033a-khac-tinh-Y2026'), registry.CASES['03TNDN-annex033a-khac-tinh-Y2026']['adapterId']), (registry.IMPORT_TICK_MODE, '5.8.5', '03-tndn-2.9.4-annex033a-tick'))
         self.assertEqual((registry.input_mode('03TNDN-annex033a-cung-tinh-Y2026'), registry.CASES['03TNDN-annex033a-cung-tinh-Y2026']['adapterId']), (registry.IMPORT_MODE, '03-tndn-2.9.4-annex033a'))
         self.assertIs(registry.CASES['03TNDN-annex033a-khac-tinh-Y2026']['releaseGate'], False); self.assertIs(registry.CASES['03TNDN-annex033a-cung-tinh-Y2026']['releaseGate'], False)
         # W12: 03/TNDN with 03-3C or 03-3D/TNDN: only the khác tỉnh cases are completed in HTKK's grid (Thuế tỉnh has no XML leaf).
-        for sheet, tick, whole in (('033c', '03TNDN-annex033c-khac-tinh-Y2026', '03TNDN-annex033c-lao-dong-nu-Y2026'), ('033d', '03TNDN-annex033d-khac-tinh-Y2026', '03TNDN-annex033d-chuyen-giao-khcn-Y2026')):
+        # W12b: 03-3B/TNDN likewise (khác tỉnh in HTKK's grid, cùng tỉnh imported whole).
+        for sheet, tick, whole in (('033b', '03TNDN-annex033b-khac-tinh-Y2026', '03TNDN-annex033b-cung-tinh-Y2026'), ('033c', '03TNDN-annex033c-khac-tinh-Y2026', '03TNDN-annex033c-lao-dong-nu-Y2026'), ('033d', '03TNDN-annex033d-khac-tinh-Y2026', '03TNDN-annex033d-chuyen-giao-khcn-Y2026')):
             self.assertEqual((registry.input_mode(tick), registry.htkk_version(tick), registry.CASES[tick]['adapterId']), (registry.IMPORT_TICK_MODE, '5.8.5', '03-tndn-2.9.4-annex%s-tick' % sheet))
             self.assertEqual((registry.input_mode(whole), registry.CASES[whole]['adapterId']), (registry.IMPORT_MODE, '03-tndn-2.9.4-annex%s' % sheet))
             self.assertIs(registry.CASES[tick]['releaseGate'], False); self.assertIs(registry.CASES[whole]['releaseGate'], False)
@@ -84,7 +85,7 @@ class Registration(unittest.TestCase):
         self.assertIs(registry.CASES[CASE]['releaseGate'], False)
         self.assertNotIn(CASE, registry.DECLARATION_ENTRY_CASES)
         formats = (ROOT / 'HtkkNativeCaseFormats.ps1').read_text()
-        self.assertIn("$HtkkDeclarationTickCases=@('" + CASE + "','" + PL03 + "','05KK-PBT-two-provinces-Q3-2026','05KK-TT89-PBT-two-provinces-Q4-2026','01TTS-partial-months-Y2025','01TTS-organization-partial-month-M10-2026','01TTS-organization-partial-months-Q4-2026','" + Z3 + "','03TNDN-annex038-two-sites-Y2026','03TNDN-annex038-head-office-Y2026','03TNDN-annex038-rounding-Y2026','03TNDN-annex033a-khac-tinh-Y2026','03TNDN-annex033c-khac-tinh-Y2026','03TNDN-annex033d-khac-tinh-Y2026')", formats)
+        self.assertIn("$HtkkDeclarationTickCases=@('" + CASE + "','" + PL03 + "','05KK-PBT-two-provinces-Q3-2026','05KK-TT89-PBT-two-provinces-Q4-2026','01TTS-partial-months-Y2025','01TTS-organization-partial-month-M10-2026','01TTS-organization-partial-months-Q4-2026','" + Z3 + "','03TNDN-annex038-two-sites-Y2026','03TNDN-annex038-head-office-Y2026','03TNDN-annex038-rounding-Y2026','03TNDN-annex033a-khac-tinh-Y2026','03TNDN-annex033c-khac-tinh-Y2026','03TNDN-annex033d-khac-tinh-Y2026','03TNDN-annex033b-khac-tinh-Y2026')", formats)
         # Same adapter, producer case and branches as before: the web input does not change.
         self.assertEqual(registry.CASES[CASE]['adapterId'], '01-cnkd-hkd-3.1.0-pl01')
         self.assertEqual(registry.CASES[CASE]['producerCase'], 'cnkd01-310-pl01-three-groups-q3-2026')

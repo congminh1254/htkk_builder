@@ -114,6 +114,10 @@ TRUSTED_ADAPTERS={
  '03-tndn-2.9.4-annex033c-tick':{**_declaration('N8','2.9.4',{'year':('2026',)},['03-1A','03-3C'],IMPORT_TICK_MODE),'htkkVersion':'5.8.5'},
  '03-tndn-2.9.4-annex033d':{**_declaration('N8','2.9.4',{'year':('2026',)},['03-1A','03-3D']),'htkkVersion':'5.8.5'},
  '03-tndn-2.9.4-annex033d-tick':{**_declaration('N8','2.9.4',{'year':('2026',)},['03-1A','03-3D'],IMPORT_TICK_MODE),'htkkVersion':'5.8.5'},
+ # W12b: 03/TNDN năm 2026 with the ưu đãi annex 03-3B/TNDN (dự án đầu tư mở rộng) ticked in the period dialog; HTKK 5.8.5. As for 03-3A:
+ # cùng tỉnh blocks import whole, a khác tỉnh block's Thuế tỉnh is chosen again in HTKK's grid (ImportTick).
+ '03-tndn-2.9.4-annex033b':{**_declaration('N8','2.9.4',{'year':('2026',)},['03-1A','03-3B']),'htkkVersion':'5.8.5'},
+ '03-tndn-2.9.4-annex033b-tick':{**_declaration('N8','2.9.4',{'year':('2026',)},['03-1A','03-3B'],IMPORT_TICK_MODE),'htkkVersion':'5.8.5'},
  # A2 requires BCKQHĐKD and BCĐTK (HTKK CheckChonPlBctc/Validate_0 0485): 01-1 + 01-4.
  '133-b01a-dnn-2.3.2':_declaration('A2','2.3.2',{'year':('2025','2026')},['01-1','01-4']),
  # 78 requires exactly one LCTT at export (HTKK cmdExport_Click 0478): KQHĐSXKD + LCTTGT.
