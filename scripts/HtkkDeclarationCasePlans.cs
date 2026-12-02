@@ -212,16 +212,29 @@ internal static class HtkkDeclarationCasePlans {
  // đầu (round 0) is opened and imported WITHOUT the plan's annexes, every bổ sung round with them, so the saved lần trước has no
  // data file for the annex sheet (WinFnProcess.ReadSheet_LanTruoc returns null): what these cases observe.
  internal static readonly string[] KhbsAnnexAddedCaseIds=new string[]{"01GTGT-TT89-khbs-nq204-add-annex-M10-2026","01GTGT-khbs-add-annex10-M10-2026","05KK-PBT-khbs-add-annex-Q3-2026"};
- // The plan of a round (round -1: not a KHBS run): the case plan itself, except round 0 of a case above, whose copy has no annex
- // (period dialog and sheet count of that round only; every other field is the case plan's).
+ // The plan of a round (round -1: not a KHBS run): the case plan itself, except round 0 of a case above, whose copy has no annex,
+ // and the bổ sung rounds of the D1 01-2 cases below, whose copy has 01-2/GTGT (period dialog and sheet count of that round only;
+ // every other field is the case plan's).
  // D1 W2 cases with phụ lục 01-2/GTGT in an imported file: the round(s) whose file carries it get the 01-2 CQT cấp Cục restoration
  // (HtkkDeclarationKhbs.cs DeclarationAnnex12RestoreRound), and the plant 1 percentages that file holds.
  internal static readonly string[] KhbsAnnex12RestoreCaseIds=new string[]{"01GTGT-khbs-annex12-remove-M10-2026","01GTGT-khbs-annex12-only-M10-2026"};
  internal static bool KhbsAnnex12RestoreRound(string caseId,int round){return round==0&&Array.IndexOf(KhbsAnnex12RestoreCaseIds,caseId)>=0||round==1&&caseId=="01GTGT-khbs-annex12-only-M10-2026";}
  internal static decimal[] KhbsAnnex12FirstPlantPercentages(string caseId,int round){return round==1&&caseId=="01GTGT-khbs-annex12-only-M10-2026"?new decimal[]{40m,60m}:new decimal[]{33.33m,66.67m};}
+ // Every bổ sung round of those D1 cases opens with 01-2/GTGT ticked and locked: the saved lần đầu declared it (its imported file
+ // carries PLuc_01_2_GTGT), and frmHTKKPeriod.LoadPhuLucSpread → WinFnProcess.GetPhuLucDaKeKhai → WinSpreadProcess.BindDataToPhuLucSpread
+ // sets Value true and Locked true on every row whose SheetName is in DicSheet (HTKK 5.8.2). Release 46824387088 (runs 46828701407,
+ // 46828703966): round 0 saved, round 1 stopped at declaration-period-inputs-not-matched with declarationAnnexSelectedCount 1 against a
+ // plan without annexes. The lần đầu is unchanged: D1 01_2 is Period_DefaultValue/Period_DefaultLock 1 there, not a ticked row.
+ internal static bool KhbsAnnex12CarriedRound(string caseId,int round){return round>=1&&Array.IndexOf(KhbsAnnex12RestoreCaseIds,caseId)>=0;}
  internal static HtkkDeclarationCasePlan RoundPlan(HtkkDeclarationCasePlan p,int round){
+  if(p!=null&&KhbsAnnex12CarriedRound(p.CaseId,round))return WithCarriedAnnex12(p);
   if(p==null||round!=0||Array.IndexOf(KhbsAnnexAddedCaseIds,p.CaseId)<0)return p;
   return WithoutAnnexes(p);
+ }
+ private static HtkkDeclarationCasePlan WithCarriedAnnex12(HtkkDeclarationCasePlan p){
+  if(p.Annexes.Length!=0||p.SheetNames.Length!=1)throw new InvalidOperationException();
+  return new HtkkDeclarationCasePlan(p.CaseId,p.MenuId,p.VersionXml,p.MaTKhai,p.BusinessClass,p.MenuChain,p.PeriodKind,p.KieuKy,p.Year,p.PeriodNumber,p.FromDate,p.ToDate,p.ContinuousOperation,
+   new string[]{"01-2/GTGT"},new string[]{p.SheetNames[0],"01_2|01-2/GTGT"},p.WorkbookFile,p.WorkbookSha256,p.LayoutFile,p.LayoutSha256,p.SchemaFile,p.SchemaSha256,p.BaseSchemaFile,p.BaseSchemaSha256,p.WebServiceName,p.LeafCount,p.CellChecks,p.XmlChecks);
  }
  private static HtkkDeclarationCasePlan WithoutAnnexes(HtkkDeclarationCasePlan p){
   return new HtkkDeclarationCasePlan(p.CaseId,p.MenuId,p.VersionXml,p.MaTKhai,p.BusinessClass,p.MenuChain,p.PeriodKind,p.KieuKy,p.Year,p.PeriodNumber,p.FromDate,p.ToDate,p.ContinuousOperation,

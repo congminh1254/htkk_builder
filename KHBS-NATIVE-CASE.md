@@ -1389,3 +1389,17 @@ them (round 0: `declaration-import-sheet-checking`; for the annex-only case the 
 finished). The registry now lists `declaration-amendment-khbs-inspect` in those nine fields' `activeModes` (regenerated reader;
 `test_gtgt01_khbs_w2_web_cases` checks the restore's fields against the reader). Whether the restoration itself then lets Ghi pass is
 still to be seen in the next run.
+
+### D1 01-2 W2 cases in release 46824387088 (builder 97db13f, the registry fix above; collector 46828772296: both not retained)
+
+Both runs got further: no refused records (`invalidAfterValid` 0), the lần đầu import, the 01-2 restoration (`annex12WebHeadAuthorityComboMask`
+2027, `ListMask` 2, `FailureMask` 0, the import shape 2 groups / 5 rows) and Ghi passed (`declarationKhbsStepMask` 519), then round 1 stopped at
+`declaration-period-inputs-not-matched` after 32 / 38 s: `declarationPeriodMatched` true (period, Bổ sung, geography), `declarationAnnexMatched`
+false with `declarationAnnexSelectedCount` 1 against a plan without annexes. HTKK 5.8.2 `frmHTKKPeriod.LoadPhuLucSpread` calls
+`WinFnProcess.GetPhuLucDaKeKhai` then `WinSpreadProcess.BindDataToPhuLucSpread`, which sets Value true and Locked true on each phụ lục row whose
+SheetName is in `DicSheet`, i.e. each annex the saved previous version declared: the lần đầu of both cases carries PLuc_01_2_GTGT, so every
+bổ sung opens with 01-2/GTGT ticked and locked (the same rule as the retired PL 204 removal). On the lần đầu D1's 01_2 is
+Period_DefaultValue/Period_DefaultLock 1 and the plan with no annex matched. The bổ sung rounds of the two cases now expect 01-2/GTGT
+(`HtkkDeclarationCasePlans.RoundPlan` → `WithCarriedAnnex12`); the row is locked, so it is matched, never clicked. For
+`01GTGT-khbs-annex12-remove-M10-2026` this means HTKK keeps 01-2 open in the bổ sung: what its import of a file without PLuc_01_2_GTGT
+then does to the carried 01-2 rows is what the next run shows.

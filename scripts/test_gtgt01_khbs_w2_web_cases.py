@@ -63,6 +63,22 @@ class Gtgt01KhbsW2WebCases(unittest.TestCase):
         self.assertIn('RestoreImportedAnnex12HeadAuthorities();', khbs)
         self.assertNotIn(CT21, plans.split('KhbsAnnex12RestoreCaseIds=')[1].split(';')[0])
 
+    def test_the_bo_sung_rounds_of_the_annex12_cases_expect_the_carried_01_2_tick(self):
+        # Release 46824387088 (runs 46828701407 / 46828703966): round 0 saved, round 1 stopped at declaration-period-inputs-not-matched
+        # with declarationAnnexSelectedCount 1: BindDataToPhuLucSpread ticks and locks 01-2/GTGT, which the saved lần đầu declared.
+        plans = (ROOT / 'HtkkDeclarationCasePlans.cs').read_text(encoding='utf-8')
+        driver = (ROOT / 'HtkkDeclarationWebImport.cs').read_text(encoding='utf-8')
+        self.assertIn('internal static bool KhbsAnnex12CarriedRound(string caseId,int round){return round>=1&&Array.IndexOf(KhbsAnnex12RestoreCaseIds,caseId)>=0;}', plans)
+        self.assertIn('if(p!=null&&KhbsAnnex12CarriedRound(p.CaseId,round))return WithCarriedAnnex12(p);', plans)
+        carried = plans.split('private static HtkkDeclarationCasePlan WithCarriedAnnex12(')[1].split('\n }')[0]
+        self.assertIn('new string[]{"01-2/GTGT"},new string[]{p.SheetNames[0],"01_2|01-2/GTGT"}', carried)
+        # The case plans themselves (round 0, the lần đầu with 01_2 always open) keep no annex; the CT21 case is not carried.
+        w2 = plans.split('private static HtkkDeclarationCasePlan Gtgt01KhbsW2Plan(')[1].split('\n }')[0]
+        self.assertIn('new string[0],new string[]{"01|Tờ khai"}', w2)
+        self.assertNotIn(CT21, plans.split('KhbsAnnex12RestoreCaseIds=')[1].split(';')[0])
+        # The period dialog takes the round's plan, so a locked ticked 01-2 row is matched rather than clicked.
+        self.assertIn('HtkkDeclarationCasePlan plan=HtkkDeclarationCasePlans.RoundPlan(declarationPlan,DeclarationKhbsMode()?declarationKhbsRound:-1);bool[] found=new bool[plan.Annexes.Length];', driver)
+
 
     def test_the_annex12_restore_writes_only_fields_the_declaration_khbs_reader_accepts(self):
         # Releases 46787791745 and 46809069175: the restore set annex12Web* fields that the strict reader allowed only in the gtgt
