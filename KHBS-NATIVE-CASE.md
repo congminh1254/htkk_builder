@@ -1239,7 +1239,7 @@ harness records for it.
 
 ## W10: Z5 kê khai bổ sung with PL 01-8/GTGT or PL 01-2/GTGT (observation cases, work/w10)
 
-Eleven non-gating cases on the declaration KHBS driver, HTKK 5.8.4, every round the original import; htkk_web gates
+Twelve non-gating cases on the declaration KHBS driver, HTKK 5.8.4, every round the original import; htkk_web gates
 `GTGT01_TT89_KHBS_PL018_RELEASED` and `GTGT01_TT89_KHBS_PL012_RELEASED`, both off. The lần đầu inputs are those of the native-matched
 lần đầu cases `01GTGT-TT89-pl018-{5pct,xk,gt}-M10-2026` and `01GTGT-TT89-pl012-M10-2026`; `Gtgt01Tt89KhbsPlan` ticks the case's annex
 (`WithAnnex`) in every round, round 0 of the two add cases excepted (`KhbsAnnexAddedCaseIds`). Adapters: one per 01-8 sheet
@@ -1253,6 +1253,7 @@ lần đầu cases `01GTGT-TT89-pl018-{5pct,xk,gt}-M10-2026` and `01GTGT-TT89-pl
 | `01GTGT-TT89-khbs-pl012-only-M10-2026`, `-move-location-` | 326, 326 | Group 002601 (exact Menu name "01-2/GTGT") from `CollectionDynamic01_1_KHBS` (two passes, key path_20 - xã - tỉnh - CQT), no tờ khai group; Muc_I.2 ± per plant/xã/tỉnh/CQT with tiểu mục 1701 (AM = TRIM(01!P24)), ct11 0. |
 | `01GTGT-TT89-khbs-pl012-increase-M10-2026`, `-lan2-`, `-Q4-2026` | 419 | Tờ khai rows and [12] × 2; Muc_I.2 +20.000.000 with ct10 0, so ct3a_1 is the ngày lập and ct3b 0 (AA38 = 0.03% × P71 × O49). |
 | `01GTGT-TT89-khbs-pl012-add-annex-M10-2026` | 404 | 01-2 added: every current row against 0, four Muc_I.2 rows. |
+| `01GTGT-TT89-khbs-pl012-nq204-M10-2026` (adapter `-khbs-pl012-nq204`, 01_2 and 01_11 ticked) | 380 | 01-2 and PL 204 on both versions, tờ khai equal: group 002601 then the PL 204 group (ma_HSo empty), GetDMToKhaiPhuLucKHBS order. |
 
 The registry bound in `htkk_native_cases.py` moves from 256 to 320 cases for these (a parse bound like `PUBLICATION_MAX_BYTES`; each
 case is dispatched on its own). Not dispatched from this branch.

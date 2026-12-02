@@ -210,7 +210,7 @@ internal static class HtkkDeclarationCasePlans {
   "01TCKT-310-khbs-add-row-hop-tac-kd-Q4-2026","01TCKT-310-khbs-remove-row-hop-tac-kd-Q4-2026","01TCKT-310-khbs-table-only-hop-tac-kd-Q4-2026","01TCKT-310-khbs-occurrence-D15-10-2026","05KK-PBT-khbs-add-row-Q3-2026","05KK-PBT-khbs-add-annex-Q3-2026","05KK-TT89-PBT-khbs-Q4-2026","05KK-PBT-khbs-only-Q3-2026",
   // W10 observation cases (htkk_web gates GTGT01_TT89_KHBS_PL018_RELEASED, GTGT01_TT89_KHBS_PL012_RELEASED, both off): Z5 bổ sung with
   // PL 01-8/GTGT (one of the three sheets) or PL 01-2/GTGT; Gtgt01Tt89KhbsPlan ticks the annex of the case.
-  "01GTGT-TT89-khbs-pl018-5pct-M10-2026","01GTGT-TT89-khbs-pl018-xk-M10-2026","01GTGT-TT89-khbs-pl018-gt-M10-2026","01GTGT-TT89-khbs-pl018-lan2-M10-2026","01GTGT-TT89-khbs-pl018-add-annex-M10-2026","01GTGT-TT89-khbs-pl012-only-M10-2026","01GTGT-TT89-khbs-pl012-increase-M10-2026","01GTGT-TT89-khbs-pl012-lan2-M10-2026","01GTGT-TT89-khbs-pl012-Q4-2026","01GTGT-TT89-khbs-pl012-add-annex-M10-2026","01GTGT-TT89-khbs-pl012-move-location-M10-2026"};
+  "01GTGT-TT89-khbs-pl018-5pct-M10-2026","01GTGT-TT89-khbs-pl018-xk-M10-2026","01GTGT-TT89-khbs-pl018-gt-M10-2026","01GTGT-TT89-khbs-pl018-lan2-M10-2026","01GTGT-TT89-khbs-pl018-add-annex-M10-2026","01GTGT-TT89-khbs-pl012-only-M10-2026","01GTGT-TT89-khbs-pl012-increase-M10-2026","01GTGT-TT89-khbs-pl012-lan2-M10-2026","01GTGT-TT89-khbs-pl012-Q4-2026","01GTGT-TT89-khbs-pl012-add-annex-M10-2026","01GTGT-TT89-khbs-pl012-move-location-M10-2026","01GTGT-TT89-khbs-pl012-nq204-M10-2026"};
  // A kê khai bổ sung that ADDS its phụ lục (htkk_web gates GTGT01_TT89_KHBS_NQ204_ADD_RELEASED, KHBS_01GTGT_ANNEX10_ADD_RELEASED): the lần
  // đầu (round 0) is opened and imported WITHOUT the plan's annexes, every bổ sung round with them, so the saved lần trước has no
  // data file for the annex sheet (WinFnProcess.ReadSheet_LanTruoc returns null): what these cases observe.
@@ -240,9 +240,10 @@ internal static class HtkkDeclarationCasePlans {
    new string[]{"01-2/GTGT"},new string[]{p.SheetNames[0],"01_2|01-2/GTGT"},p.WorkbookFile,p.WorkbookSha256,p.LayoutFile,p.LayoutSha256,p.SchemaFile,p.SchemaSha256,p.BaseSchemaFile,p.BaseSchemaSha256,p.WebServiceName,p.LeafCount,p.CellChecks,p.XmlChecks);
  }
  // The plan with one ticked annex and its sheet (W10 Z5 cases with 01-8/GTGT or 01-2/GTGT, Gtgt01Tt89KhbsPlan).
- private static HtkkDeclarationCasePlan WithAnnex(HtkkDeclarationCasePlan p,string annex,string sheet){
+ private static HtkkDeclarationCasePlan WithAnnex(HtkkDeclarationCasePlan p,string annex,string sheet){return WithAnnexes(p,new string[]{annex},new string[]{p.SheetNames[0],sheet});}
+ private static HtkkDeclarationCasePlan WithAnnexes(HtkkDeclarationCasePlan p,string[] annexes,string[] sheets){
   return new HtkkDeclarationCasePlan(p.CaseId,p.MenuId,p.VersionXml,p.MaTKhai,p.BusinessClass,p.MenuChain,p.PeriodKind,p.KieuKy,p.Year,p.PeriodNumber,p.FromDate,p.ToDate,p.ContinuousOperation,
-   new string[]{annex},new string[]{p.SheetNames[0],sheet},p.WorkbookFile,p.WorkbookSha256,p.LayoutFile,p.LayoutSha256,p.SchemaFile,p.SchemaSha256,p.BaseSchemaFile,p.BaseSchemaSha256,p.WebServiceName,p.LeafCount,p.CellChecks,p.XmlChecks);
+   annexes,sheets,p.WorkbookFile,p.WorkbookSha256,p.LayoutFile,p.LayoutSha256,p.SchemaFile,p.SchemaSha256,p.BaseSchemaFile,p.BaseSchemaSha256,p.WebServiceName,p.LeafCount,p.CellChecks,p.XmlChecks);
  }
  private static HtkkDeclarationCasePlan WithoutAnnexes(HtkkDeclarationCasePlan p){
   return new HtkkDeclarationCasePlan(p.CaseId,p.MenuId,p.VersionXml,p.MaTKhai,p.BusinessClass,p.MenuChain,p.PeriodKind,p.KieuKy,p.Year,p.PeriodNumber,p.FromDate,p.ToDate,p.ContinuousOperation,
@@ -445,7 +446,7 @@ internal static class HtkkDeclarationCasePlans {
    leaves=xk?510:gt?361:450;
   }else if(caseId.StartsWith("01GTGT-TT89-khbs-pl012-",StringComparison.Ordinal)){
    w10Annex="01-2/GTGT";w10Sheet="01_2|01-2/GTGT";
-   leaves=caseId=="01GTGT-TT89-khbs-pl012-only-M10-2026"||caseId=="01GTGT-TT89-khbs-pl012-move-location-M10-2026"?326:caseId=="01GTGT-TT89-khbs-pl012-add-annex-M10-2026"?404:419;
+   leaves=caseId=="01GTGT-TT89-khbs-pl012-only-M10-2026"||caseId=="01GTGT-TT89-khbs-pl012-move-location-M10-2026"?326:caseId=="01GTGT-TT89-khbs-pl012-add-annex-M10-2026"?404:caseId=="01GTGT-TT89-khbs-pl012-nq204-M10-2026"?380:419;
   }
   // Quý 4/2026: the period of the lần đầu case 01GTGT-TT89-quarter-Q4-2026 (KieuKy 19, quarter 4).
   bool quarter=caseId.EndsWith("-Q4-2026",StringComparison.Ordinal);
@@ -453,6 +454,8 @@ internal static class HtkkDeclarationCasePlans {
    nq204?new string[]{"PL 204/2025/QH15"}:new string[0],nq204?new string[]{"01|Tờ khai","01_10|PL 204/2025/QH15"}:new string[]{"01|Tờ khai"},
    "InterfaceTemplates/excel/01_GTGT_TT89_309.xls","5370eb12c05cc2770e85ccc1bee7e6a7dc6138065f4c0fc4e0a418d3d9ee4585","InterfaceTemplates/xml/01_GTGT_TT89_309.xml","ba96834481a4b5b8a1c803572d10fafb669538402ed06f80a504c3212488638a",
    "Validate/KHBS_01_GTGT_TT89_309.xsd","8481f7c98ca9e008742552bda4f7ecc814cb91d453584b179fdf2d7767d9da19",TKhaiThueDbhc,TKhaiThueDbhcSha256,WorkbookService,leaves,new string[0],new string[0]);
+  // 01-2/GTGT with PL 204/2025/QH15: both ticked, in Menu order.
+  if(caseId=="01GTGT-TT89-khbs-pl012-nq204-M10-2026")return WithAnnexes(plan,new string[]{"01-2/GTGT","PL 204/2025/QH15"},new string[]{plan.SheetNames[0],"01_2|01-2/GTGT","01_10|PL 204/2025/QH15"});
   return w10Annex==null?plan:WithAnnex(plan,w10Annex,w10Sheet);
  }
  // 04/GTGT KHBS (D4 2.7.4, Z3 3.0.9, HTKK 5.8.5; htkk_web lib/htkk-gtgt04-khbs.ts, KHBS-NATIVE-CASE.md "04/GTGT"): the plans of the
@@ -632,7 +635,7 @@ internal static class HtkkDeclarationCasePlans {
    case "01NTNN-khbs-occurrence-D20-09-2026":case "03NTNN-khbs-rekey-rate-M09-2026":case "03NTNN-khbs-rekey-contract-M09-2026":case "03NTNN-khbs-occurrence-D20-10-2026":
    case "01TCKT-310-khbs-add-row-hop-tac-kd-Q4-2026":case "01TCKT-310-khbs-remove-row-hop-tac-kd-Q4-2026":case "01TCKT-310-khbs-table-only-hop-tac-kd-Q4-2026":case "01TCKT-310-khbs-occurrence-D15-10-2026":case "05KK-PBT-khbs-add-row-Q3-2026":case "05KK-PBT-khbs-add-annex-Q3-2026":case "05KK-TT89-PBT-khbs-Q4-2026":case "05KK-PBT-khbs-only-Q3-2026":
    case "01GTGT-TT89-khbs-pl018-5pct-M10-2026":case "01GTGT-TT89-khbs-pl018-xk-M10-2026":case "01GTGT-TT89-khbs-pl018-gt-M10-2026":case "01GTGT-TT89-khbs-pl018-lan2-M10-2026":case "01GTGT-TT89-khbs-pl018-add-annex-M10-2026":
-   case "01GTGT-TT89-khbs-pl012-only-M10-2026":case "01GTGT-TT89-khbs-pl012-increase-M10-2026":case "01GTGT-TT89-khbs-pl012-lan2-M10-2026":case "01GTGT-TT89-khbs-pl012-Q4-2026":case "01GTGT-TT89-khbs-pl012-add-annex-M10-2026":case "01GTGT-TT89-khbs-pl012-move-location-M10-2026":
+   case "01GTGT-TT89-khbs-pl012-only-M10-2026":case "01GTGT-TT89-khbs-pl012-increase-M10-2026":case "01GTGT-TT89-khbs-pl012-lan2-M10-2026":case "01GTGT-TT89-khbs-pl012-Q4-2026":case "01GTGT-TT89-khbs-pl012-add-annex-M10-2026":case "01GTGT-TT89-khbs-pl012-move-location-M10-2026":case "01GTGT-TT89-khbs-pl012-nq204-M10-2026":
    case "01GTGT-TT89-khbs-increase-Q4-2026":case "01GTGT-TT89-khbs-lan2-increase-Q4-2026":case "01GTGT-TT89-khbs-other-province-M10-2026":return KhbsPlan(caseId);
    // N8 03/TNDN TT80: KieuKy 11 = SetLayoutToKhaiNamTuNgayDenNgay (year + from/to date).
    case "03TNDN-profit20-Y2025":return new HtkkDeclarationCasePlan(caseId,"N8","2.9.4","892","Tndn03TT80Nckt294",new string[]{"101","101_2","N8"},"year","11","2025","","01/01/2025","31/12/2025",false,

@@ -44,7 +44,7 @@ W2 = (W2_CT21, W2_ONLY, W2_PLACE, W2_RECOVERY)
 # W10 observation cases (htkk_web gates GTGT01_TT89_KHBS_PL018_RELEASED / GTGT01_TT89_KHBS_PL012_RELEASED, off): PL 01-8/GTGT (one adapter per
 # sheet) and PL 01-2/GTGT on both versions, added by the bổ sung, lần 2 and quý 4.
 W10_PL018 = ('01GTGT-TT89-khbs-pl018-5pct-M10-2026', '01GTGT-TT89-khbs-pl018-xk-M10-2026', '01GTGT-TT89-khbs-pl018-gt-M10-2026', '01GTGT-TT89-khbs-pl018-lan2-M10-2026', '01GTGT-TT89-khbs-pl018-add-annex-M10-2026')
-W10_PL012 = ('01GTGT-TT89-khbs-pl012-only-M10-2026', '01GTGT-TT89-khbs-pl012-increase-M10-2026', '01GTGT-TT89-khbs-pl012-lan2-M10-2026', '01GTGT-TT89-khbs-pl012-Q4-2026', '01GTGT-TT89-khbs-pl012-add-annex-M10-2026', '01GTGT-TT89-khbs-pl012-move-location-M10-2026')
+W10_PL012 = ('01GTGT-TT89-khbs-pl012-only-M10-2026', '01GTGT-TT89-khbs-pl012-increase-M10-2026', '01GTGT-TT89-khbs-pl012-lan2-M10-2026', '01GTGT-TT89-khbs-pl012-Q4-2026', '01GTGT-TT89-khbs-pl012-add-annex-M10-2026', '01GTGT-TT89-khbs-pl012-move-location-M10-2026', '01GTGT-TT89-khbs-pl012-nq204-M10-2026')
 W10 = W10_PL018 + W10_PL012
 ALL = CASES + NEW + NQ204 + W2 + W10
 Q4 = ('Q', '4/2026', '01/10/2026', '31/12/2026')
@@ -292,6 +292,10 @@ class Gtgt01Tt89KhbsDriverWiring(unittest.TestCase):
                 self.assertEqual(c['expected']['rows'], ['[42]', '[43]'] if 'add-annex' in case_id else ['[26]', '[34]'])
             else:
                 annex, part = '01_2', 'PLuc_01_2_GTGT'
+                if case_id == '01GTGT-TT89-khbs-pl012-nq204-M10-2026':
+                    self.assertEqual((row['unit']['annexes'], c['annexParts'], c['expected']['annexRows']), (['01_2', '01_11'], ('PLuc_01_2_GTGT', 'PL_NQ142_GTGT'), ['(3)', '(4)', '[09]']))
+                    self.assertIn('case "01GTGT-TT89-khbs-pl012-nq204-M10-2026":', plans)
+                    continue
                 self.assertTrue(c['expected']['pl012Rows'])
                 self.assertEqual(c['expected']['ct11'], str(sum(int(a[2]) for a in c['expected']['allocation'])))
             self.assertEqual((row['unit']['annexes'], c['annexParts']), ([annex], (part,)))

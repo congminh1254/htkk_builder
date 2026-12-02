@@ -164,6 +164,10 @@ CASES = {
     # Muc_I.2 +/-50.000.001, ct11 0.
     '01GTGT-TT89-khbs-pl012-move-location-M10-2026': {'producerCase': 'gtgt01-tt89-khbs-pl012-move-location-m10-2026', 'menuId': 'Z5', 'soLan': 1, 'web': (10544, '8c5fcdf67e7051b30159916176b8e10f258dddb50dc66e23b851e13a1fd7aab9'), 'original': (5646, '1402ee5c0879be3c93cfb76f65818f5ea03c968e7f2e3419fc98ff3b7bf950ba'), 'prior': None, 'leafTarget': 322,
         'annexParts': ('PLuc_01_2_GTGT',), 'expected': {"rows": [], "pl012Rows": ["[11]", "[11]", "[12]", "[12]"], "allocation": [["9999999997-001", "21501001", "50000001"], ["9999999997-001", "10309019", "-50000001"]], "ct11": "0", "subitems": [], "tongCong7": "0", "tongCong8": "0", "ct10": "0", "ct3a_1": "", "ct3a_2": "0", "ct3b": "0"}},
+    # 01-2/GTGT and PL 204/2025/QH15 on both versions (gates GTGT01_TT89_KHBS_PL012_RELEASED and the open NQ 204 gates): the 002601 group
+    # (SheetIndex 1) before the PL 204 group (SheetIndex 9, ma_HSo empty), GetDMToKhaiPhuLucKHBS order; the tờ khai is equal (no group).
+    '01GTGT-TT89-khbs-pl012-nq204-M10-2026': {'producerCase': 'gtgt01-tt89-khbs-pl012-nq204-m10-2026', 'menuId': 'Z5', 'soLan': 1, 'web': (12489, 'fa826a1ef2a63b7b611a2c9c2ee096e37439501d2b7486ce14b1e7d641d36908'), 'original': (6467, 'dcf95d7ae7e394fbd7bc90e46a7f4b64d35a9759b0050a846f3f065b8ec046ae'), 'prior': None, 'leafTarget': 376,
+        'annexParts': ('PLuc_01_2_GTGT', 'PL_NQ142_GTGT'), 'expected': {"rows": [], "annexRows": ["(3)", "(4)", "[09]"], "pl012Rows": ["[11]", "[11]", "[12]", "[12]"], "allocation": [["9999999997-002", "21501001", "2001000"], ["9999999997-002", "10309019", "-2001000"]], "ct11": "0", "subitems": [], "tongCong7": "0", "tongCong8": "0", "ct10": "0", "ct3a_1": "", "ct3a_2": "0", "ct3b": "0"}},
 }
 # Public HTKK catalogue texts of Z5: Menu.xml sheet name and MaHoSo of the tờ khai, the MapMCT Z5 MauToKhai, the MCT codes and
 # captions of its 30 main-sheet items (as written there), and the DM_MaTM names of tiểu mục 1701 and 7551.
