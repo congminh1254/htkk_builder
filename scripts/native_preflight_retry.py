@@ -199,6 +199,53 @@ def _gui_pre_export_timeout(gui,mode):
   if (flags[0]or money)and(gui.get('gtgtCaseMoneyMatched')is not True or not money):return False
   if gui.get('periodNoAnnexMatched')is True and any(k.startswith(('annex12','annexSelected'))and gui[k]!=FIELDS[k]['default']for k in gui if k in FIELDS):return False
  return True
+# ---- gtgt-reexport-dialog-timeout: the re-export Save dialog timed out after a fully matched first export and import ----
+# Run 46956889663 (release 46948893744, gating 01GTGT-noactivity-uncheck-sale10-M10-2026): timed-out at
+# gtgt-export-filename-keyboard-selected in the RE-export dialog (the re-export reuses the export dialog stages). The first
+# original export file existed and matched (XML root, synthetic identity, pinned schema, original path, one scoped XML, the
+# 27 case money values with mismatch mask 0); the original import of it matched (path, sheet, 27 money values, ct42, and
+# ct21 when the case checks it) and the re-export command was invoked, which the driver only does after that check passed.
+# The re-export dialog was never submitted and no re-export file, comparison or private evidence exists. Every recorded
+# mismatch, rejection, failure mask or later comparison refuses the retry. One retry; attempt 2 must pass in full.
+REEXPORT_DIALOG_STAGES=EXPORT_DIALOG_STAGES+('gtgt-export-file-dialog-waiting',)
+REEXPORT_REQUIRED={'status':'timed-out','failureCategory':'none','format':'htkk-gui-reference-automation-v1','mode':'gtgt-web-import-inspect','runtime':'clr2-x86-custom-reference',
+ 'sourcePinsVerified':True,'mstBoxesMatched':True,'initialRequiredTextBlank':True,'editingApiAvailable':True,'spreadCount':1,'performedInputCount':7,
+ 'originalSaveInvoked':True,'savedHeaderExists':True,'savedHeaderChecksMatched':True,'savedHeaderCheckedFieldCount':8,'saveDialogKind':'success-0002',
+ 'savedHeaderMismatchMask':0,'profileClosed':True,'mainMenuObserved':True,'webInputVerified':True,'realTaxpayerDataUsed':False,'runtimeRoundTrip':False,
+ # First export: written to the expected path, original success acknowledged, and matched.
+ 'exportCommandInvoked':True,'exportSchemaPinnedVerified':True,'exportDestinationFresh':True,'exportFilenameKeyboardCommitted':True,'exportFileExists':True,
+ 'exportXmlRootMatched':True,'exportSyntheticIdentityMatched':True,'exportSuccessAcknowledged':True,'exportOriginalPathMatched':True,'exportOriginalPathKind':'expected-path',
+ 'exportScopedFileCount':1,'exportScopedXmlCount':1,'exportRejectedMessageId':0,'importRejectedMessageId':0,
+ 'gtgtCaseMoneyMatched':True,'gtgtCaseMoneyCount':27,'gtgtCaseMismatchMask':0,
+ # Original import round trip matched, then the re-export command (only issued after that check passed).
+ 'roundtripImportCommandInvoked':True,'roundtripImportDialogMatched':True,'roundtripImportKeyboardCommitted':True,'roundtripImportDialogSubmitted':True,
+ 'roundtripImportPathMatched':True,'roundtripImportSheetMatched':True,'roundtripImportSucceeded':True,'roundtripImportCheckedMoneyCount':27,
+ 'gtgtCt42AfterImportObserved':True,'roundtripReexportCommandInvoked':True,
+ # Re-export dialog reached (button invoked) but never submitted; nothing re-exported or compared.
+ 'exportButtonInvoked':True,'exportSelectorMatched':True,'exportDialogSubmitted':False,'roundtripReexportSucceeded':False,'roundtripReexportBytes':0,'roundtripReexportSha256':'',
+ 'roundtripXmlExactMatched':False,'webTaxValuesMatched':False,'webCreationDateMatchedNativeBaseline':False,'webServiceIdentityMatched':False,'webTaxLeafCount':0}
+REEXPORT_FIRST_EXPORT_HASHES={'exportSha256':64}
+def _reexport_dialog_timeout(gui):
+ if type(gui)is not dict or not _exact(gui,REEXPORT_REQUIRED):return False
+ if gui.get('stage')not in REEXPORT_DIALOG_STAGES or type(gui.get('stage'))is not str:return False
+ if type(gui.get('waitSeconds'))is not int or gui['waitSeconds']<PROFILE_CLOSE_LIMIT or type(gui.get('webCaseId'))is not str:return False
+ if type(gui.get('exportBytes'))is not int or gui['exportBytes']<1:return False
+ if any(type(gui.get(k,''))is not str or not re.fullmatch('[0-9a-f]{%d}'%n,gui.get(k,''))for k,n in dict(WEB_INPUT_HASHES,**REEXPORT_FIRST_EXPORT_HASHES).items()):return False
+ # The dialog-matched flag needs its editor class; a waiting stage has neither.
+ if gui.get('exportDialogMatched')is True:
+  if gui.get('exportFilenameParentKind')not in EXPORT_DIALOG_EDITOR_KINDS:return False
+ elif gui.get('exportDialogMatched')is not False or gui['stage']!='gtgt-export-file-dialog-waiting':return False
+ # ct21 cases: the imported ct21 must match too.
+ if gui.get('gtgtCt21CaseMatched')is True and gui.get('gtgtCt21AfterImportMatched')is not True:return False
+ for k,v in gui.items():
+  if k in ('status','waitSeconds'):continue
+  if not _field_ok(k,v):return False # Unknown keys or out-of-contract values never qualify.
+  if k in REEXPORT_REQUIRED or k in WEB_INPUT_HASHES or k in REEXPORT_FIRST_EXPORT_HASHES or k in ('exportBytes','exportDialogMatched','exportFilenameParentKind'):continue
+  default=FIELDS[k]['default'];active=FIELDS[k].get('activeModes');low=k.lower()
+  later=k.startswith(('roundtripReexport','declaration','amendment','khbs','annex12Web','annex12Export','annex12Nonzero'))or 'Reexport'in k
+  flagged='mismatch'in low or 'FailureMask'in k or 'RejectedMessageId'in k or 'Cue'in k
+  if (later or flagged or(active is not None and 'gtgt-web-import-inspect'not in active))and not(type(v)is type(default)and v==default):return False
+ return True
 # Pre-GUI equivalent: one bounded original-DLL oracle helper (compile or run) timed out before
 # login, permit, web input or GUI; no oracle case ran, and every other oracle matched or also
 # only timed out (a mismatch is never retried).
@@ -376,6 +423,7 @@ def classify(jobs,records,version=None,collected=False):
   if any(k not in r or r[k]is not None for k in ('privateGtgtExportEvidence','privateWebNativeOutputEvidence'))or r.get('nativeDialogCueCounts')!={}:return None
   if _export_selector_not_observed(gui):return 'gtgt-export-selector-not-observed'
   if _no_retained_evidence(steps,RETAIN,'failure')and not _declaration_status(records)and _gui_pre_export_branch(r,'gtgt-web-import-inspect',permit,login):return 'gui-pre-export-timeout'
+  if _no_retained_evidence(steps,RETAIN,'failure')and not _declaration_status(records)and _pre_export_report(r,'gtgt-web-import-inspect')and _reexport_dialog_timeout(r.get('guiReferenceAutomation')):return 'gtgt-reexport-dialog-timeout'
   return None
  return None
 

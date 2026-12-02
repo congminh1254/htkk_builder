@@ -140,5 +140,17 @@ hash, one scoped XML), the original import round trip had succeeded and the re-e
 Tax output therefore existed, so the run is not a pre-tax failure. The classifier refuses this shape with or without
 `report_failure`, and it refused it before `failure_reported` too. The skip only changed when the gate saw the refusal:
 about two minutes after the failure instead of after `report_failure` had waited for a runner. Regression tests
-cover both cases: a real pre-export timeout with a skipped callback still gets its one retry, and this
-post-export shape stays refused.
+cover a real pre-export timeout with a skipped callback: it still gets its one retry.
+
+Decision after that release: this shape gets its own narrow category, `gtgt-reexport-dialog-timeout`
+(`gtgt-web-import-inspect` only). All of the following are required:
+- a GUI `timed-out` with failure category `none`, at a re-export filename stage or `gtgt-export-file-dialog-waiting`;
+- the first export matched: file at the expected path, original success, pinned schema, XML root, synthetic identity, one
+  scoped XML, bytes and hash, 27 case money values with mismatch mask 0;
+- the original import round trip matched: path, sheet, 27 money values, ct42, and ct21 when the case checks it;
+- the re-export command was invoked, which the driver only does after the imported-sheet check passed;
+- the re-export dialog was never submitted, and no re-export, comparison, private evidence or dialog cue exists;
+- the retention step reports only the `FILES` rejection.
+
+Any mismatch mask, rejected message, failure mask, unknown field or later stage refuses the retry. Annex web cases, whose
+import sets `annex12Web*` fields, are not covered. There is one retry, and attempt 2 must pass in full.

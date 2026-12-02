@@ -299,31 +299,73 @@ class NativePreflightRetry(unittest.TestCase):
    f=self.skipped_callback(self.fixture(kind));got=retry.classify(f['jobs'],f['records'])
    # Before the probe ran there is no case-status step and no failure_reported: report_failure must run, so a skip never qualifies.
    self.assertEqual(got,expected if any(s['name']==retry.PROBE and s['conclusion']=='failure' for s in f['steps']) else None,kind)
- def test_gating_reexport_dialog_timeout_after_an_export_file_is_refused_with_or_without_callback(self):
-  # Run 46956889663 (release 46948893744, 01GTGT-noactivity-uncheck-sale10-M10-2026): timed-out at
-  # gtgt-export-filename-keyboard-selected, but that was the RE-export dialog: the first export file existed (bytes, hash,
-  # scoped XML), the original import round trip had succeeded and the re-export command was invoked. Tax output existed,
-  # so it is not a pre-tax failure; the classifier refused it before the failure_reported change as well.
-  post={'stage':'gtgt-export-filename-keyboard-selected','exportSelectorMatched':True,'exportButtonInvoked':True,'exportDialogMatched':True,
-   'exportFilenameParentKind':'combobox','exportFileExists':True,'exportBytes':3681,'exportSha256':'4'*64,'exportScopedFileCount':1,'exportScopedXmlCount':1,
-   'exportXmlRootMatched':True,'exportSyntheticIdentityMatched':True,'exportSuccessAcknowledged':True,'exportFilenameKeyboardCommitted':True,
-   'exportOriginalPathMatched':True,'exportOriginalPathKind':'expected-path','roundtripImportCommandInvoked':True,'roundtripImportSucceeded':True,
-   'roundtripImportCheckedMoneyCount':27,'roundtripReexportCommandInvoked':True,'gtgtCt42AfterImportObserved':True}
+ # Shape of run 46956889663 (release 46948893744, gating 01GTGT-noactivity-uncheck-sale10-M10-2026): timed-out at
+ # gtgt-export-filename-keyboard-selected in the RE-export Save dialog, after the first export matched and its original
+ # import round trip matched; the re-export command was invoked, the dialog never submitted. Synthetic values only.
+ REEXPORT={'stage':'gtgt-export-filename-keyboard-selected','editorKind':'other-control','exportSelectorMatched':True,'exportButtonInvoked':True,'exportDialogMatched':True,
+  'exportFilenameParentKind':'combobox','exportFileExists':True,'exportBytes':3681,'exportSha256':'4'*64,'exportScopedFileCount':1,'exportScopedXmlCount':1,
+  'exportXmlRootMatched':True,'exportSyntheticIdentityMatched':True,'exportSuccessAcknowledged':True,'exportFilenameKeyboardCommitted':True,
+  'exportOriginalPathMatched':True,'exportOriginalPathKind':'expected-path','roundtripImportCommandInvoked':True,'roundtripImportDialogMatched':True,
+  'roundtripImportKeyboardCommitted':True,'roundtripImportDialogSubmitted':True,'roundtripImportPathMatched':True,'roundtripImportSheetMatched':True,
+  'roundtripImportSucceeded':True,'roundtripImportCheckedMoneyCount':27,'roundtripReexportCommandInvoked':True,'gtgtCt42AfterImportObserved':True,
+  'gtgtCt21CaseMatched':True,'gtgtCt21AfterImportMatched':True,'gtgtCt21UncheckMatched':True,'gtgtAutoCalculationReady':True,'gtgtBusinessInstanceMatched':True,'webCaseEditCount':3}
+ def reexport_fixture(self,skipped=True):
+  f=self.fixture('export')
+  if skipped:self.skipped_callback(f)
+  f['records'][1]['guiReferenceAutomation'].update(self.REEXPORT);return f
+ def test_gating_reexport_dialog_timeout_after_matched_export_and_import_retries_once(self):
   for skipped in (False,True):
-   f=self.fixture('export')
-   if skipped:self.skipped_callback(f)
-   f['records'][1]['guiReferenceAutomation'].update(post)
-   self.assertIsNone(retry.classify(f['jobs'],f['records']),skipped);self.assertFalse(f['recover'](),skipped);self.assertEqual(f['calls'],[],skipped)
-   # Each single marker of existing tax output alone turns the retryable pre-export dialog shape into a refusal.
-   dialog={k:post[k] for k in ('stage','exportSelectorMatched','exportButtonInvoked','exportDialogMatched','exportFilenameParentKind')}
-   f=self.fixture('export')
-   if skipped:self.skipped_callback(f)
-   f['records'][1]['guiReferenceAutomation'].update(dialog);self.assertEqual(retry.classify(f['jobs'],f['records']),'gui-pre-export-timeout',skipped)
-   for key in ('exportFileExists','exportSha256','exportScopedXmlCount','roundtripImportSucceeded','roundtripReexportCommandInvoked','gtgtCt42AfterImportObserved'):
-    f=self.fixture('export')
-    if skipped:self.skipped_callback(f)
-    f['records'][1]['guiReferenceAutomation'].update(dialog,**{key:post[key]})
-    self.assertIsNone(retry.classify(f['jobs'],f['records']),(skipped,key))
+   f=self.reexport_fixture(skipped);self.assertEqual(retry.classify(f['jobs'],f['records']),'gtgt-reexport-dialog-timeout',skipped)
+   self.assertTrue(f['recover']());self.assertEqual(len(f['calls']),2);self.assertIn('/rerun-failed-jobs',f['calls'][0][0]);self.assertEqual(f['calls'][1][2]['state'],'pending')
+   self.assertTrue(f['recover']());self.assertEqual(len(f['calls']),2)
+   f['run'].update(run_attempt=2,status='completed',conclusion='failure');self.assertFalse(f['recover']());self.assertEqual(len(f['calls']),2)
+  for stage in retry.REEXPORT_DIALOG_STAGES:
+   f=self.reexport_fixture();gui=f['records'][1]['guiReferenceAutomation'];gui['stage']=stage
+   if stage=='gtgt-export-file-dialog-waiting':gui.update(exportDialogMatched=False,exportFilenameParentKind='not-observed')
+   self.assertEqual(retry.classify(f['jobs'],f['records']),'gtgt-reexport-dialog-timeout',stage)
+ def test_reexport_dialog_timeout_with_any_mismatch_unmatched_import_or_later_progress_is_refused(self):
+  mutations={
+   # Any recorded mismatch.
+   'money-mask':('gtgtCaseMismatchMask',1),'money-mask-high':('gtgtCaseMismatchMask',1<<20),'money-unmatched':('gtgtCaseMoneyMatched',False),'money-count':('gtgtCaseMoneyCount',26),
+   'header-mask':('savedHeaderMismatchMask',2),'decl-cells':('declarationCellMismatchMask',1),'tree':('declarationTreeMismatchMask',1),'annex-head':('annex12WebHeadAuthorityFailureMask',1),
+   'export-rejected':('exportRejectedMessageId',37),'import-rejected':('importRejectedMessageId',437),
+   # First export not matched.
+   'xml-root':('exportXmlRootMatched',False),'identity':('exportSyntheticIdentityMatched',False),'schema':('exportSchemaPinnedVerified',False),'path':('exportOriginalPathMatched',False),
+   'no-file':('exportFileExists',False),'bytes':('exportBytes',0),'hash':('exportSha256',''),'xml-count':('exportScopedXmlCount',2),'ack':('exportSuccessAcknowledged',False),
+   # Import round trip not matched.
+   'import':('roundtripImportSucceeded',False),'import-sheet':('roundtripImportSheetMatched',False),'import-path':('roundtripImportPathMatched',False),
+   'import-money':('roundtripImportCheckedMoneyCount',26),'import-ct42':('gtgtCt42AfterImportObserved',False),'import-ct21':('gtgtCt21AfterImportMatched',False),
+   'no-reexport':('roundtripReexportCommandInvoked',False),
+   # Re-export dialog submitted, re-export written or compared.
+   'submitted':('exportDialogSubmitted',True),'reexported':('roundtripReexportSucceeded',True),'reexport-bytes':('roundtripReexportBytes',10),'reexport-hash':('roundtripReexportSha256','5'*64),
+   'xml-exact':('roundtripXmlExactMatched',True),'web-values':('webTaxValuesMatched',True),'leaves':('webTaxLeafCount',70),
+   # Only a GUI timeout at the re-export filename/Save dialog stages.
+   'status-failed':('status','failed'),'status-exited':('status','root-exited'),'category':('failureCategory','operation-not-established'),
+   'stage-checking':('stage','gtgt-export-success-file-checking'),'stage-writing':('stage','gtgt-export-original-writing'),'stage-command':('stage','gtgt-reexport-command-invoking'),
+   'stage-import':('stage','gtgt-import-filename-keyboard-selected'),'stage-terminal':('stage','gtgt-export-original-message-rejected'),
+   'editor':('exportFilenameParentKind','not-observed'),'budget':('waitSeconds',30),'mode':('mode','gtgt-roundtrip-inspect'),'unknown':('futureProgressFlag',True),
+  }
+  for name,(key,value) in mutations.items():
+   f=self.reexport_fixture();f['records'][1]['guiReferenceAutomation'][key]=value
+   self.assertIsNone(retry.classify(f['jobs'],f['records']),name);self.assertFalse(f['recover'](),name);self.assertEqual(f['calls'],[],name)
+  for name in ['evidence','cue','tax','retention','cleanup','permit','callback-failed']:
+   f=self.reexport_fixture();r=f['records'][1]
+   if name=='evidence':r['privateWebNativeOutputEvidence']={'status':'retained'}
+   if name=='cue':r['nativeDialogCueCounts']={'message':1}
+   if name=='tax':r['taxDataUsed']=True
+   if name=='retention':f['records'][2]['code']='COMPARE'
+   if name=='cleanup':r['supplierProcessBoundary']['jobEmpty']=False
+   if name=='permit':r['guiAutomationPermitBoundary']['absentAfterCleanup']=True
+   if name=='callback-failed':f['jobs']['jobs'][1]['conclusion']='failure'
+   self.assertIsNone(retry.classify(f['jobs'],f['records']),name);self.assertFalse(f['recover'](),name);self.assertEqual(f['calls'],[],name)
+ def test_reexport_dialog_stages_match_the_roundtrip_driver(self):
+  root=pathlib.Path(__file__).parent;body=(root/'HtkkGtgtRoundtripInspection.cs').read_text(encoding='utf-8')
+  # The re-export command is issued only after the imported sheet check passed, and it reuses the export dialog flow.
+  self.assertIn('if(!roundtripImportSucceeded||!InspectOriginalImportedSheet()||roundtripReexportCommandInvoked)throw new InvalidOperationException();',body)
+  self.assertLess(body.index('InspectOriginalImportedSheet()||roundtripReexportCommandInvoked'),body.index('exportButtonInvoked=false;exportDialogSubmitted=false;roundtripReexportCommandInvoked=true;'))
+  self.assertIn('return gtgtCaseMoneyMatched&&roundtripImportCheckedMoneyCount==27&&ct21Matched&&annexMatched;',body)
+  self.assertEqual(set(retry.REEXPORT_DIALOG_STAGES)-set(retry.STAGE_CATEGORIES),set())
+  self.assertTrue(all(retry.STAGE_CATEGORIES[s]=='export-roundtrip' for s in retry.REEXPORT_DIALOG_STAGES))
  def test_profile_close_classification_matches_declaration_driver(self):
   # The declaration driver checks its web input before the close and requests the same original close as the GTGT driver.
   decl=(pathlib.Path(__file__).parent/'HtkkDeclarationWebImport.cs').read_text(encoding='utf-8')
