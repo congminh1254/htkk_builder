@@ -31,6 +31,12 @@ PLAN_W9_FILE = ROOT / 'htkk-workbook-native-cases-w9.json'
 # codes of the reviewed places, AF/AN/AO whole amounts; AI/AM absent = HTKK's copies). The profile is the fixed synthetic one (Thuế tỉnh
 # 10100, CQT quản lý 10129), so a head-office row has R from it and no CQT (SetLockUnlockBang_P_03_8 locks R and AA).
 PLAN_W9B_FILE = ROOT / 'htkk-workbook-native-cases-w9b.json'
+# Pinned copy of htkk_web data/htkk-workbook-native-cases-w9c.json (W9c): 03/TNDN năm 2026 with the ưu đãi annex 03-3A/TNDN (thuế TNDN
+# được ưu đãi của dự án đầu tư mới), non-gating on the HTKK 5.8.5 oracle. Each case carries `blocks`, the ưu đãi blocks (template cell →
+# value: K23 uuDai 01/02, F31 tỉnh, U31 xã, F25 Thuế tỉnh, O25 CQT, O55/O56 amounts), and `rows`, each block's table A (key 03-3A,
+# 03-3A#2; D/O/P giả lập texts, F the synthetic MST or a branch, L a DC_13 code, Q a DM_NganhCoDoanhThuCao code, U/W years, X..AA whole
+# amounts, AF a rate ≤ 20, AK a DC_12 code). The profile is the fixed synthetic one (Thuế tỉnh 10100, CQT quản lý 10129).
+PLAN_W9C_FILE = ROOT / 'htkk-workbook-native-cases-w9c.json'
 TT99_SHEETS = {'01_1': '01-1', '01_2': '01-2', '01_3': '01-3'}
 # Reviewed Menu.xml HTKK 5.8.1 identities (MaToKhai / VersionXML / KieuKy) for each menu.
 UNITS = {
@@ -61,6 +67,11 @@ W9 = {'header': dict(SYNTHETIC, signDate='01/12/2026'), 'createdDate': '2026-12-
 W9B = {'header': W9['header'], 'createdDate': W9['createdDate'], 'caseIds': ('03TNDN-annex038-two-sites-Y2026', '03TNDN-annex038-head-office-Y2026', '03TNDN-annex038-rounding-Y2026'),
        'required': {'E', 'F', 'P', 'R', 'T', 'V', 'AF'}, 'optional': {'AA', 'AI', 'AM', 'AN', 'AO'},
        'places': {'101': '10129087', '103': '10309019', '215': '21501001'}}
+W9C = {'header': W9['header'], 'createdDate': W9['createdDate'], 'caseIds': ('03TNDN-annex033a-cung-tinh-Y2026', '03TNDN-annex033a-khac-tinh-Y2026'),
+       'header_cells': {'K23', 'C27', 'F31', 'U31', 'F25', 'O25', 'O55', 'O56'}, 'required': {'D', 'F', 'L', 'Q'},
+       'optional': {'O', 'P', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', 'AA', 'AE', 'AF', 'AK'},
+       # The reviewed khác tỉnh place: tỉnh 103 / xã 10309019 (Phường Đồ Sơn), Thuế tỉnh 10300, CQT 10309.
+       'places': {('103', '10309019', '10300', '10309')}, 'dieuKien': {'0224', '0273'}, 'linhVuc': {'C10', 'C26'}, 'tyLeGiam': {'50', '100'}}
 SYNTHETIC_TT99 = {**SYNTHETIC, 'signDate': '25/11/2026'}
 
 def check(value, reason='WORKBOOK_CASE_POLICY'):
@@ -77,8 +88,8 @@ def validate(raw: bytes, version='5.8.1', kind=None):
     # carry a C7 rate case too.
     # Without a kind the 5.8.5 plan is the TT99 one.
     kind = 'tt99' if kind is None and version == '5.8.5' else kind
-    check(kind in (None, 'tt99', 'y2026', 'w9', 'w9b') and (kind is None) == (version != '5.8.5'))
-    tt99 = kind == 'tt99'; w9b = kind == 'w9b'; w9 = kind == 'w9'; y2026 = kind == 'y2026' or w9 or w9b
+    check(kind in (None, 'tt99', 'y2026', 'w9', 'w9b', 'w9c') and (kind is None) == (version != '5.8.5'))
+    tt99 = kind == 'tt99'; w9c = kind == 'w9c'; w9b = kind == 'w9b' or w9c; w9 = kind == 'w9'; y2026 = kind == 'y2026' or w9 or w9b
     units = UNITS_TT99 if tt99 else UNITS
     plan = json.loads(raw.decode('utf-8'), object_pairs_hook=no_duplicate_keys)
     check(set(plan) == {'format', 'htkkVersion', 'nativeQualified', 'filingEnabled', 'driverImplemented', 'scope', 'header', 'createdDate', 'cases'})
@@ -89,14 +100,32 @@ def validate(raw: bytes, version='5.8.1', kind=None):
     cases = plan['cases']; check(type(cases) is list and 0 < len(cases) <= 32)
     seen = set()
     for case in cases:
-        check(set(case) == {'caseId', 'menuId', 'xmlVersion', 'period', 'selected', 'overrides', 'expected'} | ({'rows'} if w9 else {'rows'} if w9b else set()))
+        check(set(case) == {'caseId', 'menuId', 'xmlVersion', 'period', 'selected', 'overrides', 'expected'} | ({'rows'} if w9 else {'rows', 'blocks'} if w9c else {'rows'} if w9b else set()))
         check(re.fullmatch(r'[A-Za-z0-9-]{1,80}', case['caseId']) and case['caseId'] not in seen); seen.add(case['caseId'])
         unit = units.get(case['menuId']); check(unit, 'WORKBOOK_CASE_MENU')
         check(case['xmlVersion'] == unit['xmlVersion'])
         period = case['period']
         check(period == ({'year': 2026, 'fromDate': '01/01/2026', 'toDate': '31/12/2026'} if tt99 else Y2026['period'] if y2026 else {'year': 2025, 'fromDate': '01/01/2025', 'toDate': '31/12/2025'}), 'WORKBOOK_CASE_PERIOD')
-        check(type(case['selected']) is list and len(set(case['selected'])) == len(case['selected']) and set(case['selected']) <= unit['appendices'] | ({'03-4'} if w9 else {'03-8'} if w9b else set()))
-        if w9b:
+        check(type(case['selected']) is list and len(set(case['selected'])) == len(case['selected']) and set(case['selected']) <= unit['appendices'] | ({'03-4'} if w9 else {'03-3A'} if w9c else {'03-8'} if w9b else set()))
+        if w9c:
+            # The 03-3A blocks and their rows: only the input cells, bounded, synthetic texts and MSTs, reviewed codes and places.
+            blocks = case['blocks']
+            check(case['selected'] == ['03-1A', '03-3A'] and set(blocks) == {'03-3A'} and type(blocks['03-3A']) is list and 0 < len(blocks['03-3A']) <= 3, 'WORKBOOK_CASE_ROWS')
+            keys = ['03-3A' if b == 0 else '03-3A#%d' % (b + 1) for b in range(len(blocks['03-3A']))]
+            check(type(case['rows']) is dict and set(case['rows']) == set(keys) and all(type(case['rows'][k]) is list and 0 < len(case['rows'][k]) <= 4 for k in keys), 'WORKBOOK_CASE_ROWS')
+            for header, key in zip(blocks['03-3A'], keys):
+                check(type(header) is dict and set(header) <= W9C['header_cells'] and header.get('K23') in ('01', '02') and all(type(v) is str for v in header.values()), 'WORKBOOK_CASE_ROWS')
+                place = tuple(header.get(c) for c in ('F31', 'U31', 'F25', 'O25'))
+                check(place in W9C['places'] if header['K23'] == '02' else place == (None, None, None, None) and 'O55' not in header and 'O56' not in header, 'WORKBOOK_CASE_ROWS')
+                check('C27' not in header and all(re.fullmatch(r'(0|[1-9][0-9]{0,14})', header[c]) for c in ('O55', 'O56') if c in header), 'WORKBOOK_CASE_ROWS')
+                for row in case['rows'][key]:
+                    check(type(row) is dict and W9C['required'] <= set(row) <= W9C['required'] | W9C['optional'] and all(type(v) is str and len(v) <= 64 for v in row.values()), 'WORKBOOK_CASE_ROWS')
+                    check('giả lập' in row['D'] and ('O' not in row or 'giả lập' in row['O']) and ('P' not in row or re.fullmatch(r'DA-GL-[0-9]{2}', row['P'])), 'WORKBOOK_CASE_PRIVACY')
+                    check(row['F'] == '9999999997' if header['K23'] == '01' else row['F'] in ('9999999997001', '9999999997002'), 'WORKBOOK_CASE_PRIVACY')
+                    check(row['L'] in W9C['dieuKien'] and row['Q'] in W9C['linhVuc'] and row.get('AK', '50') in W9C['tyLeGiam'], 'WORKBOOK_CASE_ROWS')
+                    check(all(re.fullmatch(r'20(2[0-6])', row[c]) for c in ('U', 'W') if c in row) and all(re.fullmatch(r'(0|[1-9][0-9]{0,2})', row[c]) for c in ('T', 'V') if c in row), 'WORKBOOK_CASE_ROWS')
+                    check(all(re.fullmatch(r'(0|[1-9][0-9]{0,14})', row[c]) for c in ('X', 'Y', 'Z', 'AA', 'AE') if c in row) and ('AF' not in row or re.fullmatch(r'(0|[1-9]|1[0-9]|20)(\.[0-9]{1,2})?', row['AF'])), 'WORKBOOK_CASE_ROWS')
+        elif w9b:
             # The 03-8 rows: only its input columns, bounded, synthetic MST / mã địa điểm, reviewed places; one head-office row at most.
             check(case['selected'] == ['03-1A', '03-8'] and set(case['rows']) == {'03-8'} and type(case['rows']['03-8']) is list and 0 < len(case['rows']['03-8']) <= 4, 'WORKBOOK_CASE_ROWS')
             check(sum(1 for row in case['rows']['03-8'] if row.get('E') == '01') <= 1, 'WORKBOOK_CASE_ROWS')
@@ -138,6 +167,7 @@ def validate(raw: bytes, version='5.8.1', kind=None):
             check(case['expected'].get(RATE_PATH + 'thueSuat') == code and case['expected'].get(RATE_PATH + 'tenThueSuat') == RATE_NAMES[code], 'WORKBOOK_CASE_RATE')
     if tt99: check({c['menuId'] for c in cases} == {'U9'} and {s for c in cases for s in c['selected']} == set(TT99_SHEETS), 'WORKBOOK_CASE_COVERAGE')
     elif w9: check(tuple(c['caseId'] for c in cases) == W9['caseIds'], 'WORKBOOK_CASE_COVERAGE')
+    elif w9c: check(tuple(c['caseId'] for c in cases) == W9C['caseIds'], 'WORKBOOK_CASE_COVERAGE')
     elif w9b: check(tuple(c['caseId'] for c in cases) == W9B['caseIds'], 'WORKBOOK_CASE_COVERAGE')
     elif y2026:
         check(tuple(c['caseId'] for c in cases) == Y2026['caseIds'] and {c['menuId'] for c in cases} == set(UNITS), 'WORKBOOK_CASE_COVERAGE')
@@ -155,3 +185,4 @@ PLAN_Y2026 = validate(PLAN_Y2026_FILE.read_bytes(), '5.8.5', 'y2026')
 PLAN_TT99 = validate(PLAN_TT99_FILE.read_bytes(), '5.8.5', 'tt99')
 PLAN_W9 = validate(PLAN_W9_FILE.read_bytes(), '5.8.5', 'w9')
 PLAN_W9B = validate(PLAN_W9B_FILE.read_bytes(), '5.8.5', 'w9b')
+PLAN_W9C = validate(PLAN_W9C_FILE.read_bytes(), '5.8.5', 'w9c')

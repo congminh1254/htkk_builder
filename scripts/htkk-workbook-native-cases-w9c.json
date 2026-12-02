@@ -1,0 +1,210 @@
+{
+ "format": "htkk-workbook-native-case-plan-v1",
+ "htkkVersion": "5.8.5",
+ "nativeQualified": false,
+ "filingEnabled": false,
+ "driverImplemented": false,
+ "scope": "Synthetic web→HTKK cases of the 03/TNDN ưu đãi annex 03-3A/TNDN (thuế TNDN được ưu đãi của dự án đầu tư mới; W9c, behind TNDN03_ANNEX_03_3A_RELEASED, non-gating) on the HTKK 5.8.5 oracle, năm 2026 (01/01/2026–31/12/2026), with the harness's fixed taxpayer profile (Thuế tỉnh 10100, CQT quản lý 10129). The tờ khai and 03-1A are those of 03TNDN-profit20-Y2026: ctC11, ctC12, ctC13 and ctE1 then follow the 03-3A blocks (TinhCtC11/C12/C13/E1_TK). `blocks` are the ưu đãi blocks of 03-3A (template cell → value: K23 uuDai DC_16 code, F31 tỉnh, U31 xã, F25 Thuế tỉnh, O25 CQT by catalogue code, O55/O56 [17]/[18]); `rows` the table A rows of each block (key 03-3A, 03-3A#2; column → value: L DC_13 code, Q lĩnh vực code, AK DC_12 code; AE absent = the HTKK copy of X − Y − Z − AA, AF absent = 20). A cùng tỉnh block takes the CQT of its rows from the profile (TinhLaiCQTTheoUuDai_PL03_3A). Thuế tỉnh of a khác tỉnh block has no XML leaf: HTKK imports it empty and the builder chooses it again, then the CQT that choice clears, in HTKK's grid. Expected values are the web engine result. Only synthetic MST 9999999997 (branch 9999999997001).",
+ "header": {
+  "taxId": "9999999997",
+  "taxpayerName": "DỮ LIỆU GIẢ LẬP — KHÔNG NỘP THUẾ",
+  "signer": "Người thử nghiệm",
+  "signDate": "01/12/2026"
+ },
+ "createdDate": "2026-12-01",
+ "cases": [
+  {
+   "caseId": "03TNDN-annex033a-cung-tinh-Y2026",
+   "menuId": "N8",
+   "xmlVersion": "2.9.4",
+   "period": {
+    "year": 2026,
+    "fromDate": "01/01/2026",
+    "toDate": "31/12/2026"
+   },
+   "selected": [
+    "03-1A",
+    "03-3A"
+   ],
+   "overrides": {
+    "03-1A": {
+     "E23": "5000000000",
+     "E26": "100000000",
+     "E29": "10000000",
+     "E32": "3000000000",
+     "E33": "400000000",
+     "E34": "300000000",
+     "E35": "50000000",
+     "E38": "20000000",
+     "E39": "5000000"
+    },
+    "03": {
+     "O38": "25000000",
+     "O50": "1200000000",
+     "O66": "1200000000",
+     "G14": "C10",
+     "G16": "100"
+    }
+   },
+   "blocks": {
+    "03-3A": [
+     {
+      "K23": "01"
+     }
+    ]
+   },
+   "rows": {
+    "03-3A": [
+     {
+      "D": "Trụ sở chính giả lập",
+      "F": "9999999997",
+      "L": "0224",
+      "O": "Dự án giả lập A",
+      "P": "DA-GL-01",
+      "Q": "C26",
+      "T": "10",
+      "U": "2024",
+      "V": "4",
+      "W": "2024",
+      "X": "800000000",
+      "Y": "300000000",
+      "AF": "10",
+      "AK": "50"
+     },
+     {
+      "D": "Nhà máy giả lập B",
+      "F": "9999999997",
+      "L": "0273",
+      "O": "Dự án giả lập B",
+      "Q": "C10",
+      "T": "15",
+      "U": "2025",
+      "V": "4",
+      "W": "2025",
+      "X": "200000000",
+      "Y": "100000000",
+      "AF": "15",
+      "AK": "100"
+     }
+    ]
+   },
+   "expected": {
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/ctC10": "95000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/ctC11": "55000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/ctC12": "15000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/ctC13": "25000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/ctC17": "145000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/ctE1": "145000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/ctI1": "145000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PLuc_03_3A_TNDN/NoiDungPL03_3A/uuDai_ma": "01",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PLuc_03_3A_TNDN/NoiDungPL03_3A/uuDai_ten": "Ưu đãi cùng tỉnh",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PLuc_03_3A_TNDN/NoiDungPL03_3A/thueTNDN_uuDai/tong10": "600000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PLuc_03_3A_TNDN/NoiDungPL03_3A/thueTNDN_uuDai/tong11": "120000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PLuc_03_3A_TNDN/NoiDungPL03_3A/thueTNDN_uuDai/tong12": "55000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PLuc_03_3A_TNDN/NoiDungPL03_3A/thueTNDN_uuDai/tong13": "15000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PLuc_03_3A_TNDN/NoiDungPL03_3A/thueTNDN_uuDai/tong14": "25000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PLuc_03_3A_TNDN/NoiDungPL03_3A/thueTNDN_uuDai/tong15": "95000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PLuc_03_3A_TNDN/NoiDungPL03_3A/thueTNDN_phaiNop/ct16": "0",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PLuc_03_3A_TNDN/NoiDungPL03_3A/thueTNDN_phaiNop/ct17": "0",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PLuc_03_3A_TNDN/NoiDungPL03_3A/thueTNDN_phaiNop/ct18": "0",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PLuc_03_3A_TNDN/NoiDungPL03_3A/thueTNDN_phaiNop/ct19": "0",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PLuc_03_3A_TNDN/NoiDungPL03_3A/thueTNDN_phaiNop/ct20": "0"
+   }
+  },
+  {
+   "caseId": "03TNDN-annex033a-khac-tinh-Y2026",
+   "menuId": "N8",
+   "xmlVersion": "2.9.4",
+   "period": {
+    "year": 2026,
+    "fromDate": "01/01/2026",
+    "toDate": "31/12/2026"
+   },
+   "selected": [
+    "03-1A",
+    "03-3A"
+   ],
+   "overrides": {
+    "03-1A": {
+     "E23": "5000000000",
+     "E26": "100000000",
+     "E29": "10000000",
+     "E32": "3000000000",
+     "E33": "400000000",
+     "E34": "300000000",
+     "E35": "50000000",
+     "E38": "20000000",
+     "E39": "5000000"
+    },
+    "03": {
+     "O38": "25000000",
+     "O50": "1200000000",
+     "O66": "1200000000",
+     "G14": "C10",
+     "G16": "100"
+    }
+   },
+   "blocks": {
+    "03-3A": [
+     {
+      "K23": "01"
+     },
+     {
+      "K23": "02",
+      "F31": "103",
+      "U31": "10309019",
+      "F25": "10300",
+      "O25": "10309",
+      "O55": "2000000",
+      "O56": "5000000"
+     }
+    ]
+   },
+   "rows": {
+    "03-3A": [
+     {
+      "D": "Trụ sở chính giả lập",
+      "F": "9999999997",
+      "L": "0224",
+      "O": "Dự án giả lập A",
+      "Q": "C26",
+      "T": "10",
+      "U": "2024",
+      "V": "4",
+      "W": "2024",
+      "X": "500000000",
+      "Y": "200000000",
+      "AF": "10"
+     }
+    ],
+    "03-3A#2": [
+     {
+      "D": "Chi nhánh giả lập Hải Phòng",
+      "F": "9999999997001",
+      "L": "0273",
+      "O": "Dự án giả lập C",
+      "Q": "C10",
+      "T": "4",
+      "U": "2023",
+      "V": "2",
+      "W": "2023",
+      "X": "300000000",
+      "Y": "100000000",
+      "AF": "17"
+     }
+    ]
+   },
+   "expected": {
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/ctC10": "36000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/ctC11": "36000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/ctC12": "0",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/ctC13": "0",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/ctC17": "204000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/ctE1": "170000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/ctI1": "170000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PLuc_03_1A_TNDN/ct18": "1160000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PLuc_03_1A_TNDN/ct22": "1175000000"
+   }
+  }
+ ]
+}
