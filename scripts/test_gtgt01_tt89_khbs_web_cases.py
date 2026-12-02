@@ -46,7 +46,9 @@ W2 = (W2_CT21, W2_ONLY, W2_PLACE, W2_RECOVERY)
 W10_PL018 = ('01GTGT-TT89-khbs-pl018-5pct-M10-2026', '01GTGT-TT89-khbs-pl018-xk-M10-2026', '01GTGT-TT89-khbs-pl018-gt-M10-2026', '01GTGT-TT89-khbs-pl018-lan2-M10-2026', '01GTGT-TT89-khbs-pl018-add-annex-M10-2026')
 W10_PL012 = ('01GTGT-TT89-khbs-pl012-only-M10-2026', '01GTGT-TT89-khbs-pl012-increase-M10-2026', '01GTGT-TT89-khbs-pl012-lan2-M10-2026', '01GTGT-TT89-khbs-pl012-Q4-2026', '01GTGT-TT89-khbs-pl012-add-annex-M10-2026', '01GTGT-TT89-khbs-pl012-move-location-M10-2026', '01GTGT-TT89-khbs-pl012-nq204-M10-2026')
 W10 = W10_PL018 + W10_PL012
-ALL = CASES + NEW + NQ204 + W2 + W10
+# W11 observation cases (htkk_web gate GTGT01_TT89_KHBS_PL016_RELEASED, off): PL 01-6/GTGT CSSX / ĐTVT on both versions or added.
+W11 = ('01GTGT-TT89-khbs-pl016-cssx-M10-2026', '01GTGT-TT89-khbs-pl016-cssx-row-M10-2026', '01GTGT-TT89-khbs-pl016-cssx-ratio-M10-2026', '01GTGT-TT89-khbs-pl016-dtvt-M10-2026', '01GTGT-TT89-khbs-pl016-add-annex-M10-2026')
+ALL = CASES + NEW + NQ204 + W2 + W10 + W11
 Q4 = ('Q', '4/2026', '01/10/2026', '31/12/2026')
 
 
@@ -209,7 +211,10 @@ class Gtgt01Tt89KhbsNativeRetention(unittest.TestCase):
                      'Thuế giá trị gia tăng hàng sản xuất, kinh doanh trong nước (gồm cả dịch vụ trong lĩnh vực dầu khí)'):
             self.assertIn(text, extra)
         # The 30 main-sheet codes, [09] of PL 204/2025/QH15 and [10] [11] [12] of 01-2/GTGT (W10).
-        self.assertEqual(len([t for t in z5.CATALOGUE_TEXTS if re.fullmatch(r'\[[0-9]{2}[ab]?\]', t)]), 34)
+        # W11 adds [06] [07] [14] [15] [16] [17] [20] of PL 01-6/GTGT ([21] and [24] are main-sheet codes too).
+        self.assertEqual(len([t for t in z5.CATALOGUE_TEXTS if re.fullmatch(r'\[[0-9]{2}[ab]?\]', t)]), 41)
+        for text in ('01-6/GTGT (CSSX)', '002603', '01-6/GTGT (ĐTVT)', '002605', 'Số thuế phải nộp cho nơi NNT đóng trụ sở chính ([20]=[06]-[19]'):
+            self.assertIn(text, extra)
         for text in ('01-2/GTGT', '002601', 'Tỷ lệ phân bổ (%)', 'Số thuế phải nộp [12]=[11]x [10]'):
             self.assertIn(text, extra)
         for text in ('PL 142/2024/QH15-174/2024/QH15-204/2025/QH15', '(3)', '(4)', '(6)', 'Tổng cộng thuế GTGT của hàng hóa, dịch vụ bán ra được giảm'):
@@ -312,6 +317,28 @@ class Gtgt01Tt89KhbsDriverWiring(unittest.TestCase):
             self.assertRegex(plans, r'KhbsSoLan\(string caseId\)\{return [^;]*caseId=="%s"[^;]*\?2:' % case_id)
         self.assertIn('w10Annex=xk?"01-8/GTGT (Xuất khẩu)":gt?"01-8/GTGT (Giải thể, phá sản)":"01-8/GTGT (5%)";', body)
         self.assertIn('w10Annex="01-2/GTGT";w10Sheet="01_2|01-2/GTGT";', body)
+
+    def test_w11_observation_cases(self):
+        plans = (ROOT / 'HtkkDeclarationCasePlans.cs').read_text(encoding='utf-8')
+        body = plans[plans.index('private static HtkkDeclarationCasePlan Gtgt01Tt89KhbsPlan('):]
+        body = body[:body.index('\n }\n')]
+        for case_id in W11:
+            c, row = m.CASES[case_id], registry.CASES[case_id]
+            self.assertEqual((m.producer(case_id), m.manifest_fields(case_id)['htkkVersion'], m.input_mode(case_id)), ('scripts/generate-htkk-web-gtgt01-tt89-khbs-reference.mjs', '5.8.4', 'khbs-web-xml-import-reexport'))
+            self.assertEqual(m.validate_manifest(manifest(case_id, m))['caseId'], case_id)
+            self.assertIs(row['releaseGate'], False)
+            self.assertEqual((registry.htkk_version(case_id), registry.driver(case_id), c['soLan'], row['unit']['amendmentOrder']), ('5.8.4', 'declaration-amendment-khbs-inspect', 1, 1))
+            dtvt = '-dtvt-' in case_id
+            annex, part = ('01_6_2', 'Pluc_01_6_GTGT_DVVT') if dtvt else ('01_6', 'Pluc_01_6_GTGT_CSSX')
+            self.assertEqual((row['unit']['annexes'], c['annexParts']), ([annex], (part,)))
+            self.assertEqual(c.get('originalAnnexParts', c['annexParts']), () if 'add-annex' in case_id else (part,))
+            groups = c['expected']['pl016Groups']
+            self.assertEqual([g[0] for g in groups], ['002605' if dtvt else '002603'])
+            self.assertEqual(c['expected']['ct11'], str(sum(int(a[2]) for g in groups for a in g[2])))
+            self.assertIn('case "%s":' % case_id, plans)
+            self.assertIn(str(m.tax_leaf_count(case_id) + 4), body)
+        self.assertRegex(plans, r'KhbsAnnexAddedCaseIds=new string\[\]\{[^}]*"01GTGT-TT89-khbs-pl016-add-annex-M10-2026"')
+        self.assertIn('w10Annex=dtvt?"01-6/GTGT (ĐTVT)":"01-6/GTGT (CSSX)";w10Sheet=(dtvt?"01_6_GTGT_DVVT|":"01_6_GTGT_CSSX|")+w10Annex;', body)
 
     def test_probe_lists(self):
         formats = (ROOT / 'HtkkNativeCaseFormats.ps1').read_text(encoding='utf-8')

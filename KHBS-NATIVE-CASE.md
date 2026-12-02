@@ -1237,6 +1237,27 @@ htkk_gtgt04_khbs_web_cases.py declared `khbs-web-xml-import-reexport` for all se
 exactly. The case now declares the tick mode; test_gtgt04_khbs_web_cases.py checks that every KHBS case's contract mode is the one the
 harness records for it.
 
+## W11: Z5 kê khai bổ sung with PL 01-6/GTGT, and the W10 01-2 result (observation cases, work/w11)
+
+Release run 46906118817 (web f445ef64a, builder 55d9f97, collector 46914600657): the five W10 01-8 cases matched; the seven 01-2 cases
+(runs 46914432475, 46914437258, 46914442050, 46914448011, 46914453644, 46914459118, 46914464586) all differed only in 01/KHBS Muc_I.2:
+HTKK 5.8.4 exports the BKePLuc table as its template default (ma_PLuc / ten_PLuc empty, one row with ct7 0) while tongCong_ct11 and
+Muc_3 follow the rows it computed. htkk_web now writes that default row; the seven web pins and leaf counts are new (`allocation` in
+the expected values stays what htkk_web computes, shown on its tab and summed into ct11).
+
+Five new non-gating cases on the same driver, htkk_web gate `GTGT01_TT89_KHBS_PL016_RELEASED` (off), lần đầu inputs of the native-matched
+`01GTGT-TT89-pl016-cssx-M10-2026`, `-cssx-ratio-M10-2026`, `-dtvt-M10-2026`; adapters `-khbs-pl016-cssx` (Menu 01_6) and `-khbs-pl016-dtvt`
+(01_6_2), the annex ticked in every round but round 0 of the add case (`KhbsAnnexAddedCaseIds`).
+
+| Cases | Leaves (web B + 4) | Reading (htkk_web, static, HTKK 5.8.4 / 5.8.5) |
+|---|---|---|
+| `01GTGT-TT89-khbs-pl016-cssx-M10-2026`, `-dtvt-M10-2026` | 278, 278 | Only [06] raised: group 002603 / 002605 with [06], [20]; no tờ khai group; ct11 10.000.000 from the static [20] row (CollectionDetailSoThuePhaiNopTungTinh_Static_01_KHBS, taxpayer header). |
+| `01GTGT-TT89-khbs-pl016-cssx-row-M10-2026` | 304 | Row 2 [15] raised: [20] then [15], [16], [17] in MapMCT order; ct11 0. |
+| `01GTGT-TT89-khbs-pl016-cssx-ratio-M10-2026` | 369 | Ratio branch to formula branch: the static [24] meets the [20] row and adds its current value 0, so ct11 41.666.667. |
+| `01GTGT-TT89-khbs-pl016-add-annex-M10-2026` | 434 | CSSX added: every static item (ct04 "0"), dynamic rows against 0; ct11 50.000.000. |
+
+Not dispatched from this branch.
+
 ## W10: Z5 kê khai bổ sung with PL 01-8/GTGT or PL 01-2/GTGT (observation cases, work/w10)
 
 Twelve non-gating cases on the declaration KHBS driver, HTKK 5.8.4, every round the original import; htkk_web gates
