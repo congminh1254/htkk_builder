@@ -1375,6 +1375,17 @@ from `DeclarationKhbsInputDone`) was never reached:
   but `roundtripImportSucceeded` and `roundtripImportPathMatched` false: the same stall one step earlier, inside the original import.
 Same period dialog as before (`periodGeographyMatched` true, `declarationPeriodGeographyMask` 65535: the first pass matched, so 934fd21's
 second pass did not run). The D1 case without 01-2 (`01GTGT-khbs-ct21-on-to-sale-M10-2026`, 46792301356) passed on the same builder, and
-in release 46631906629 both 01-2 cases passed this import in seconds and stopped later at Ghi (0015). Nothing in the records tells which
-original call held the UI thread (no visible form count, foreground kind 0), so the cause is not settled and no driver change is made.
-What would settle it: a record of the original forms and the UI-thread heartbeat while `import-inspect` / the import waits.
+in release 46631906629 both 01-2 cases passed this import in seconds and stopped later at Ghi (0015).
+
+Correction (release 46809069175, builder 99368f2: runs 46814075250 and 46814077749 stopped the same way): this was not a UI stall. The
+probe report's `guiReferenceResultReads` gives `invalidAfterValid` 804 / 792 (and 795 / 803 in 46792303839 / 46792306619), `missingAfterValid`
+0 and `lastWriteAgeSeconds` 383 to 389: the helper kept writing its result file until the deadline, but `Get-HtkkSafeGuiReferenceResult`
+refused every record after the last valid one. The 01-2 restoration (`InspectOriginalImportedAnnex12`, `RestoreImportedAnnex12HeadAuthorities`,
+`SelectImportedAnnex12Head`) sets nine `annex12Web*` result fields (`ImportSheetMatched`, `ImportGroupCount`, `ImportRowCount`,
+`ImportDisplayEmptyMask`, `HeadAuthorityRestored`, `HeadAuthorityRepairCount`, `HeadAuthorityFailureMask`, `HeadAuthorityComboMask`,
+`HeadAuthorityListMask`) whose `activeModes` were only `gtgt-web-import-inspect` and `gtgt-amendment-khbs-inspect`; a non-default value in
+`declaration-amendment-khbs-inspect` makes the record invalid, so the reader kept showing the record written just before the first of
+them (round 0: `declaration-import-sheet-checking`; for the annex-only case the earlier record shown was the one before its import
+finished). The registry now lists `declaration-amendment-khbs-inspect` in those nine fields' `activeModes` (regenerated reader;
+`test_gtgt01_khbs_w2_web_cases` checks the restore's fields against the reader). Whether the restoration itself then lets Ghi pass is
+still to be seen in the next run.

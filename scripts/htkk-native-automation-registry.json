@@ -2321,7 +2321,8 @@
       "default": false,
       "activeModes": [
         "gtgt-web-import-inspect",
-        "gtgt-amendment-khbs-inspect"
+        "gtgt-amendment-khbs-inspect",
+        "declaration-amendment-khbs-inspect"
       ]
     },
     "annex12WebBaselineSchemaVerified": {
@@ -2345,7 +2346,8 @@
       "maximum": 3,
       "activeModes": [
         "gtgt-web-import-inspect",
-        "gtgt-amendment-khbs-inspect"
+        "gtgt-amendment-khbs-inspect",
+        "declaration-amendment-khbs-inspect"
       ]
     },
     "annex12WebImportRowCount": {
@@ -2355,7 +2357,8 @@
       "maximum": 10,
       "activeModes": [
         "gtgt-web-import-inspect",
-        "gtgt-amendment-khbs-inspect"
+        "gtgt-amendment-khbs-inspect",
+        "declaration-amendment-khbs-inspect"
       ]
     },
     "annex12WebImportDisplayEmptyMask": {
@@ -2365,7 +2368,8 @@
       "maximum": 33554431,
       "activeModes": [
         "gtgt-web-import-inspect",
-        "gtgt-amendment-khbs-inspect"
+        "gtgt-amendment-khbs-inspect",
+        "declaration-amendment-khbs-inspect"
       ]
     },
     "annex12WebHeadAuthorityRestored": {
@@ -2373,7 +2377,8 @@
       "default": false,
       "activeModes": [
         "gtgt-web-import-inspect",
-        "gtgt-amendment-khbs-inspect"
+        "gtgt-amendment-khbs-inspect",
+        "declaration-amendment-khbs-inspect"
       ]
     },
     "annex12WebHeadAuthorityRepairCount": {
@@ -2383,7 +2388,8 @@
       "maximum": 28,
       "activeModes": [
         "gtgt-web-import-inspect",
-        "gtgt-amendment-khbs-inspect"
+        "gtgt-amendment-khbs-inspect",
+        "declaration-amendment-khbs-inspect"
       ]
     },
     "annex12WebHeadAuthorityFailureMask": {
@@ -2393,7 +2399,8 @@
       "maximum": 4095,
       "activeModes": [
         "gtgt-web-import-inspect",
-        "gtgt-amendment-khbs-inspect"
+        "gtgt-amendment-khbs-inspect",
+        "declaration-amendment-khbs-inspect"
       ]
     },
     "annex12WebHeadAuthorityComboMask": {
@@ -2403,7 +2410,8 @@
       "maximum": 2047,
       "activeModes": [
         "gtgt-web-import-inspect",
-        "gtgt-amendment-khbs-inspect"
+        "gtgt-amendment-khbs-inspect",
+        "declaration-amendment-khbs-inspect"
       ]
     },
     "annex12WebHeadAuthorityListMask": {
@@ -2413,7 +2421,8 @@
       "maximum": 511,
       "activeModes": [
         "gtgt-web-import-inspect",
-        "gtgt-amendment-khbs-inspect"
+        "gtgt-amendment-khbs-inspect",
+        "declaration-amendment-khbs-inspect"
       ]
     },
     "annex10ImportSheetObserved": {

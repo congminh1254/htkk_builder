@@ -67,27 +67,27 @@ function Get-HtkkSafeGuiReferenceResult {
   if($value['annex12NonzeroSecondExportSha256'] -isnot [string] -or ($value['annex12NonzeroSecondExportSha256'] -cne '' -and $value['annex12NonzeroSecondExportSha256'] -cnotmatch '\A[0-9a-f]{64}\z')){throw 'invalid'}
   if(($ExpectedMode -cnotin @('gtgt-annex12-export-nonzero')) -and $value['annex12NonzeroSecondExportSha256'] -cne ''){throw 'invalid'}
   if($value['annex12WebImportSheetMatched'] -isnot [bool]){throw 'invalid'}
-  if(($ExpectedMode -cnotin @('gtgt-web-import-inspect','gtgt-amendment-khbs-inspect')) -and $value['annex12WebImportSheetMatched'] -cne $false){throw 'invalid'}
+  if(($ExpectedMode -cnotin @('gtgt-web-import-inspect','gtgt-amendment-khbs-inspect','declaration-amendment-khbs-inspect')) -and $value['annex12WebImportSheetMatched'] -cne $false){throw 'invalid'}
   if($value['annex12WebBaselineSchemaVerified'] -isnot [bool]){throw 'invalid'}
   if(($ExpectedMode -cnotin @('gtgt-web-import-inspect')) -and $value['annex12WebBaselineSchemaVerified'] -cne $false){throw 'invalid'}
   if($value['annex12WebReexportSchemaVerified'] -isnot [bool]){throw 'invalid'}
   if(($ExpectedMode -cnotin @('gtgt-web-import-inspect')) -and $value['annex12WebReexportSchemaVerified'] -cne $false){throw 'invalid'}
   if(($value['annex12WebImportGroupCount'] -isnot [int] -and $value['annex12WebImportGroupCount'] -isnot [long]) -or $value['annex12WebImportGroupCount'] -lt 0 -or $value['annex12WebImportGroupCount'] -gt 3){throw 'invalid'}
-  if(($ExpectedMode -cnotin @('gtgt-web-import-inspect','gtgt-amendment-khbs-inspect')) -and $value['annex12WebImportGroupCount'] -cne 0){throw 'invalid'}
+  if(($ExpectedMode -cnotin @('gtgt-web-import-inspect','gtgt-amendment-khbs-inspect','declaration-amendment-khbs-inspect')) -and $value['annex12WebImportGroupCount'] -cne 0){throw 'invalid'}
   if(($value['annex12WebImportRowCount'] -isnot [int] -and $value['annex12WebImportRowCount'] -isnot [long]) -or $value['annex12WebImportRowCount'] -lt 0 -or $value['annex12WebImportRowCount'] -gt 10){throw 'invalid'}
-  if(($ExpectedMode -cnotin @('gtgt-web-import-inspect','gtgt-amendment-khbs-inspect')) -and $value['annex12WebImportRowCount'] -cne 0){throw 'invalid'}
+  if(($ExpectedMode -cnotin @('gtgt-web-import-inspect','gtgt-amendment-khbs-inspect','declaration-amendment-khbs-inspect')) -and $value['annex12WebImportRowCount'] -cne 0){throw 'invalid'}
   if(($value['annex12WebImportDisplayEmptyMask'] -isnot [int] -and $value['annex12WebImportDisplayEmptyMask'] -isnot [long]) -or $value['annex12WebImportDisplayEmptyMask'] -lt 0 -or $value['annex12WebImportDisplayEmptyMask'] -gt 33554431){throw 'invalid'}
-  if(($ExpectedMode -cnotin @('gtgt-web-import-inspect','gtgt-amendment-khbs-inspect')) -and $value['annex12WebImportDisplayEmptyMask'] -cne 0){throw 'invalid'}
+  if(($ExpectedMode -cnotin @('gtgt-web-import-inspect','gtgt-amendment-khbs-inspect','declaration-amendment-khbs-inspect')) -and $value['annex12WebImportDisplayEmptyMask'] -cne 0){throw 'invalid'}
   if($value['annex12WebHeadAuthorityRestored'] -isnot [bool]){throw 'invalid'}
-  if(($ExpectedMode -cnotin @('gtgt-web-import-inspect','gtgt-amendment-khbs-inspect')) -and $value['annex12WebHeadAuthorityRestored'] -cne $false){throw 'invalid'}
+  if(($ExpectedMode -cnotin @('gtgt-web-import-inspect','gtgt-amendment-khbs-inspect','declaration-amendment-khbs-inspect')) -and $value['annex12WebHeadAuthorityRestored'] -cne $false){throw 'invalid'}
   if(($value['annex12WebHeadAuthorityRepairCount'] -isnot [int] -and $value['annex12WebHeadAuthorityRepairCount'] -isnot [long]) -or $value['annex12WebHeadAuthorityRepairCount'] -lt 0 -or $value['annex12WebHeadAuthorityRepairCount'] -gt 28){throw 'invalid'}
-  if(($ExpectedMode -cnotin @('gtgt-web-import-inspect','gtgt-amendment-khbs-inspect')) -and $value['annex12WebHeadAuthorityRepairCount'] -cne 0){throw 'invalid'}
+  if(($ExpectedMode -cnotin @('gtgt-web-import-inspect','gtgt-amendment-khbs-inspect','declaration-amendment-khbs-inspect')) -and $value['annex12WebHeadAuthorityRepairCount'] -cne 0){throw 'invalid'}
   if(($value['annex12WebHeadAuthorityFailureMask'] -isnot [int] -and $value['annex12WebHeadAuthorityFailureMask'] -isnot [long]) -or $value['annex12WebHeadAuthorityFailureMask'] -lt 0 -or $value['annex12WebHeadAuthorityFailureMask'] -gt 4095){throw 'invalid'}
-  if(($ExpectedMode -cnotin @('gtgt-web-import-inspect','gtgt-amendment-khbs-inspect')) -and $value['annex12WebHeadAuthorityFailureMask'] -cne 0){throw 'invalid'}
+  if(($ExpectedMode -cnotin @('gtgt-web-import-inspect','gtgt-amendment-khbs-inspect','declaration-amendment-khbs-inspect')) -and $value['annex12WebHeadAuthorityFailureMask'] -cne 0){throw 'invalid'}
   if(($value['annex12WebHeadAuthorityComboMask'] -isnot [int] -and $value['annex12WebHeadAuthorityComboMask'] -isnot [long]) -or $value['annex12WebHeadAuthorityComboMask'] -lt 0 -or $value['annex12WebHeadAuthorityComboMask'] -gt 2047){throw 'invalid'}
-  if(($ExpectedMode -cnotin @('gtgt-web-import-inspect','gtgt-amendment-khbs-inspect')) -and $value['annex12WebHeadAuthorityComboMask'] -cne 0){throw 'invalid'}
+  if(($ExpectedMode -cnotin @('gtgt-web-import-inspect','gtgt-amendment-khbs-inspect','declaration-amendment-khbs-inspect')) -and $value['annex12WebHeadAuthorityComboMask'] -cne 0){throw 'invalid'}
   if(($value['annex12WebHeadAuthorityListMask'] -isnot [int] -and $value['annex12WebHeadAuthorityListMask'] -isnot [long]) -or $value['annex12WebHeadAuthorityListMask'] -lt 0 -or $value['annex12WebHeadAuthorityListMask'] -gt 511){throw 'invalid'}
-  if(($ExpectedMode -cnotin @('gtgt-web-import-inspect','gtgt-amendment-khbs-inspect')) -and $value['annex12WebHeadAuthorityListMask'] -cne 0){throw 'invalid'}
+  if(($ExpectedMode -cnotin @('gtgt-web-import-inspect','gtgt-amendment-khbs-inspect','declaration-amendment-khbs-inspect')) -and $value['annex12WebHeadAuthorityListMask'] -cne 0){throw 'invalid'}
   if($value['annex10ImportSheetObserved'] -isnot [bool]){throw 'invalid'}
   if(($ExpectedMode -cnotin @('gtgt-web-import-inspect')) -and $value['annex10ImportSheetObserved'] -cne $false){throw 'invalid'}
   if($value['annex10ImportSheetActive'] -isnot [bool]){throw 'invalid'}

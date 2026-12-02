@@ -2,7 +2,9 @@
 merged through htkk_gtgt01_khbs_annex10_web_cases.py into htkk_ntnn_khbs_web_cases.py). Synthetic checks only; the producer files stay
 private (only their sizes and SHA-256 are pinned)."""
 import importlib.util
+import json
 import pathlib
+import re
 import unittest
 
 ROOT = pathlib.Path(__file__).parent
@@ -60,6 +62,35 @@ class Gtgt01KhbsW2WebCases(unittest.TestCase):
         self.assertIn('declarationPhase=="khbs-annex12-restore"', khbs)
         self.assertIn('RestoreImportedAnnex12HeadAuthorities();', khbs)
         self.assertNotIn(CT21, plans.split('KhbsAnnex12RestoreCaseIds=')[1].split(';')[0])
+
+
+    def test_the_annex12_restore_writes_only_fields_the_declaration_khbs_reader_accepts(self):
+        # Releases 46787791745 and 46809069175: the restore set annex12Web* fields that the strict reader allowed only in the gtgt
+        # modes, so every later record of declaration-amendment-khbs-inspect was refused (invalidAfterValid about 800) and the probe
+        # waited to its deadline on the last valid record.
+        source = (ROOT / 'HtkkGtgtAnnex12ExportInspection.cs').read_text(encoding='utf-8')
+        fields = set()
+        for name in ('InspectOriginalImportedAnnex12', 'RestoreImportedAnnex12HeadAuthorities', 'SelectImportedAnnex12Head'):
+            start = source.index('{', re.search(r'\n (?:private|internal) [^\n(]*\b%s\(' % name, source).end())
+            depth, end = 0, start
+            while True:
+                depth += {'{': 1, '}': -1}.get(source[end], 0)
+                if depth == 0:
+                    break
+                end += 1
+            fields.update(re.findall(r'\b(annex12Web\w+)\s*(?:\|=|\+\+|\+=|=(?!=))', source[start:end]))
+        self.assertEqual(fields, {'annex12WebImportSheetMatched', 'annex12WebImportGroupCount', 'annex12WebImportRowCount',
+                                  'annex12WebImportDisplayEmptyMask', 'annex12WebHeadAuthorityRestored', 'annex12WebHeadAuthorityRepairCount',
+                                  'annex12WebHeadAuthorityFailureMask', 'annex12WebHeadAuthorityComboMask', 'annex12WebHeadAuthorityListMask'})
+        result_fields = json.loads((ROOT / 'htkk-native-automation-registry.json').read_text(encoding='utf-8'))['resultFields']
+        reader = (ROOT / 'Get-HtkkSafeGuiReferenceResult.ps1').read_text(encoding='utf-8')
+        for field in sorted(fields):
+            self.assertIn('declaration-amendment-khbs-inspect', result_fields[field]['activeModes'], field)
+            guard = [line for line in reader.splitlines() if "$value['%s'] -cne" % field in line and '-cnotin' in line]
+            self.assertEqual(len(guard), 1, field)
+            self.assertIn("'declaration-amendment-khbs-inspect'", guard[0], field)
+        # The modes that never run the restore keep refusing these fields.
+        self.assertNotIn('declaration-web-import-inspect', result_fields['annex12WebHeadAuthorityRestored']['activeModes'])
 
 
 if __name__ == '__main__':
