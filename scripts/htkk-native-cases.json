@@ -502,6 +502,16 @@
       "profilePolicy": "synthetic-9999999997-v1"
     },
     {
+      "adapterId": "03-tndn-2.9.4-annex038",
+      "htkkVersion": "5.8.5",
+      "menuId": "N8",
+      "xmlVersion": "2.9.4",
+      "producer": "scripts/generate-htkk-declaration-reference.mjs",
+      "driver": "declaration-web-import-inspect",
+      "privacyValidator": "declaration-v1",
+      "profilePolicy": "synthetic-9999999997-v1"
+    },
+    {
       "adapterId": "03-tndn-2.9.4-khbs-2026",
       "htkkVersion": "5.8.5",
       "menuId": "N8",
@@ -6060,6 +6070,69 @@
         "periodValue": "2026",
         "activityCode": "00",
         "annexes": ["03-1A", "03-4"],
+        "amendmentOrder": 0
+      }
+    },
+    {
+      "caseId": "03TNDN-annex038-two-sites-Y2026",
+      "producerCase": "tndn03-annex038-two-sites-y2026",
+      "adapterId": "03-tndn-2.9.4-annex038",
+      "htkkVersion": "5.8.5",
+      "format": "htkk-web-tndn03-annex038-two-sites-y2026-input-v1",
+      "stagingDirectory": "htkk-web-reference-tndn03-annex038-two-sites-y2026-input",
+      "inputBranch": "declaration-web-reference-tndn03-annex038-two-sites-y2026-input",
+      "outputBranch": "declaration-web-native-tndn03-annex038-two-sites-y2026-output",
+      "statusContext": "htkk-native/tndn03-annex038-two-sites-y2026",
+      "releaseGate": false,
+      "unit": {
+        "menuId": "N8",
+        "adapterVersion": "2.9.4",
+        "periodType": "year",
+        "periodValue": "2026",
+        "activityCode": "00",
+        "annexes": ["03-1A", "03-8"],
+        "amendmentOrder": 0
+      }
+    },
+    {
+      "caseId": "03TNDN-annex038-head-office-Y2026",
+      "producerCase": "tndn03-annex038-head-office-y2026",
+      "adapterId": "03-tndn-2.9.4-annex038",
+      "htkkVersion": "5.8.5",
+      "format": "htkk-web-tndn03-annex038-head-office-y2026-input-v1",
+      "stagingDirectory": "htkk-web-reference-tndn03-annex038-head-office-y2026-input",
+      "inputBranch": "declaration-web-reference-tndn03-annex038-head-office-y2026-input",
+      "outputBranch": "declaration-web-native-tndn03-annex038-head-office-y2026-output",
+      "statusContext": "htkk-native/tndn03-annex038-head-office-y2026",
+      "releaseGate": false,
+      "unit": {
+        "menuId": "N8",
+        "adapterVersion": "2.9.4",
+        "periodType": "year",
+        "periodValue": "2026",
+        "activityCode": "00",
+        "annexes": ["03-1A", "03-8"],
+        "amendmentOrder": 0
+      }
+    },
+    {
+      "caseId": "03TNDN-annex038-rounding-Y2026",
+      "producerCase": "tndn03-annex038-rounding-y2026",
+      "adapterId": "03-tndn-2.9.4-annex038",
+      "htkkVersion": "5.8.5",
+      "format": "htkk-web-tndn03-annex038-rounding-y2026-input-v1",
+      "stagingDirectory": "htkk-web-reference-tndn03-annex038-rounding-y2026-input",
+      "inputBranch": "declaration-web-reference-tndn03-annex038-rounding-y2026-input",
+      "outputBranch": "declaration-web-native-tndn03-annex038-rounding-y2026-output",
+      "statusContext": "htkk-native/tndn03-annex038-rounding-y2026",
+      "releaseGate": false,
+      "unit": {
+        "menuId": "N8",
+        "adapterVersion": "2.9.4",
+        "periodType": "year",
+        "periodValue": "2026",
+        "activityCode": "00",
+        "annexes": ["03-1A", "03-8"],
         "amendmentOrder": 0
       }
     },

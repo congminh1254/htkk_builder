@@ -60,8 +60,12 @@ def plan_block(case_id):
 class Registration(unittest.TestCase):
     def test_u5_310_is_the_only_tick_case_non_gating_on_the_5_8_2_oracle(self):
         # U5 3.1.0 (ticks) and the 05-1/PBT cases of L7/Z8 (combo edits of Thuế tỉnh/CCT and CQT quản lý); the 01/TTS periods not in
-        # whole months (number edits of the giá on the bảng kê sheet).
-        self.assertEqual(registry.DECLARATION_TICK_CASES, (CASE, PL03, '05KK-PBT-two-provinces-Q3-2026', '05KK-TT89-PBT-two-provinces-Q4-2026', '01TTS-partial-months-Y2025', '01TTS-organization-partial-month-M10-2026', '01TTS-organization-partial-months-Q4-2026', Z3))
+        # whole months (number edits of the giá on the bảng kê sheet); W9b: 03/TNDN with 03-8/TNDN on the 5.8.5 oracle (combo edits of
+        # Thuế tỉnh and the CQT, and of loại / xã on the head-office row).
+        self.assertEqual(registry.DECLARATION_TICK_CASES, (CASE, PL03, '05KK-PBT-two-provinces-Q3-2026', '05KK-TT89-PBT-two-provinces-Q4-2026', '01TTS-partial-months-Y2025', '01TTS-organization-partial-month-M10-2026', '01TTS-organization-partial-months-Q4-2026', Z3, '03TNDN-annex038-two-sites-Y2026', '03TNDN-annex038-head-office-Y2026', '03TNDN-annex038-rounding-Y2026'))
+        for case in ('03TNDN-annex038-two-sites-Y2026', '03TNDN-annex038-head-office-Y2026', '03TNDN-annex038-rounding-Y2026'):
+            self.assertEqual((registry.input_mode(case), registry.htkk_version(case), registry.CASES[case]['adapterId']), (registry.IMPORT_TICK_MODE, '5.8.5', '03-tndn-2.9.4-annex038'))
+            self.assertIs(registry.CASES[case]['releaseGate'], False)
         self.assertEqual(registry.input_mode(PL03), registry.IMPORT_TICK_MODE); self.assertEqual(registry.htkk_version(PL03), '5.8.2')
         self.assertIs(registry.CASES[PL03]['releaseGate'], False); self.assertEqual(registry.CASES[PL03]['adapterId'], '01-cnkd-hkd-3.1.0-pl03')
         self.assertEqual(registry.input_mode(CASE), registry.IMPORT_TICK_MODE)
@@ -71,7 +75,7 @@ class Registration(unittest.TestCase):
         self.assertIs(registry.CASES[CASE]['releaseGate'], False)
         self.assertNotIn(CASE, registry.DECLARATION_ENTRY_CASES)
         formats = (ROOT / 'HtkkNativeCaseFormats.ps1').read_text()
-        self.assertIn("$HtkkDeclarationTickCases=@('" + CASE + "','" + PL03 + "','05KK-PBT-two-provinces-Q3-2026','05KK-TT89-PBT-two-provinces-Q4-2026','01TTS-partial-months-Y2025','01TTS-organization-partial-month-M10-2026','01TTS-organization-partial-months-Q4-2026','" + Z3 + "')", formats)
+        self.assertIn("$HtkkDeclarationTickCases=@('" + CASE + "','" + PL03 + "','05KK-PBT-two-provinces-Q3-2026','05KK-TT89-PBT-two-provinces-Q4-2026','01TTS-partial-months-Y2025','01TTS-organization-partial-month-M10-2026','01TTS-organization-partial-months-Q4-2026','" + Z3 + "','03TNDN-annex038-two-sites-Y2026','03TNDN-annex038-head-office-Y2026','03TNDN-annex038-rounding-Y2026')", formats)
         # Same adapter, producer case and branches as before: the web input does not change.
         self.assertEqual(registry.CASES[CASE]['adapterId'], '01-cnkd-hkd-3.1.0-pl01')
         self.assertEqual(registry.CASES[CASE]['producerCase'], 'cnkd01-310-pl01-three-groups-q3-2026')

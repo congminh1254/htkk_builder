@@ -1,0 +1,240 @@
+{
+ "format": "htkk-workbook-native-case-plan-v1",
+ "htkkVersion": "5.8.5",
+ "nativeQualified": false,
+ "filingEnabled": false,
+ "driverImplemented": false,
+ "scope": "Synthetic web→HTKK cases of the 03/TNDN dynamic annex 03-8/TNDN (phân bổ số thuế TNDN cho cơ sở sản xuất; W9b, behind TNDN03_ANNEX_03_8_RELEASED, non-gating) on the HTKK 5.8.5 oracle, năm 2026 (01/01/2026–31/12/2026), with the harness's fixed taxpayer profile (Thuế tỉnh 10100, CQT quản lý 10129). The tờ khai and 03-1A are those of 03TNDN-profit20-Y2026 without the typed ctG1 (G1/G2 then follow the 03-8 totals [06]/[07], TinhCtG1_TK/TinhCtG2_TK). `rows` are the 03-8 table rows (column → value: E loại DC_09 code, R tỉnh, T xã, V Thuế tỉnh, AA CQT by catalogue code; AI/AM absent = the HTKK copies of AY/AZ). The head-office row has R from the profile's Thuế tỉnh and no CQT: SetLockUnlockBang_P_03_8 locks R and AA. Thuế tỉnh has no XML leaf: HTKK imports the rows without it and the builder completes the import in HTKK's grid. Expected values are the web engine result. Only synthetic MST 9999999997 (branches 9999999997001/002, mã địa điểm 00001).",
+ "header": {
+  "taxId": "9999999997",
+  "taxpayerName": "DỮ LIỆU GIẢ LẬP — KHÔNG NỘP THUẾ",
+  "signer": "Người thử nghiệm",
+  "signDate": "01/12/2026"
+ },
+ "createdDate": "2026-12-01",
+ "cases": [
+  {
+   "caseId": "03TNDN-annex038-two-sites-Y2026",
+   "menuId": "N8",
+   "xmlVersion": "2.9.4",
+   "period": {
+    "year": 2026,
+    "fromDate": "01/01/2026",
+    "toDate": "31/12/2026"
+   },
+   "selected": [
+    "03-1A",
+    "03-8"
+   ],
+   "overrides": {
+    "03-1A": {
+     "E23": "5000000000",
+     "E26": "100000000",
+     "E29": "10000000",
+     "E32": "3000000000",
+     "E33": "400000000",
+     "E34": "300000000",
+     "E35": "50000000",
+     "E38": "20000000",
+     "E39": "5000000"
+    },
+    "03": {
+     "O38": "25000000",
+     "O50": "1200000000",
+     "O66": "1200000000",
+     "G14": "C10",
+     "G16": "100"
+    },
+    "03-8": {
+     "I21": "240000000",
+     "I23": "1000000000",
+     "I25": "1052"
+    }
+   },
+   "rows": {
+    "03-8": [
+     {
+      "E": "02",
+      "F": "Chi nhánh giả lập Hải Phòng",
+      "P": "9999999997001",
+      "R": "103",
+      "T": "10309019",
+      "V": "10300",
+      "AA": "10309",
+      "AF": "600000000",
+      "AN": "0",
+      "AO": "100000000"
+     },
+     {
+      "E": "02",
+      "F": "Chi nhánh giả lập Thái Nguyên",
+      "P": "9999999997002",
+      "R": "215",
+      "T": "21501001",
+      "V": "21500",
+      "AA": "21501",
+      "AF": "400000000",
+      "AN": "10000000",
+      "AO": "60000000"
+     }
+    ]
+   },
+   "expected": {
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/ctG1": "10000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/ctG2": "160000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/ctI1": "70000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PLuc_03_8_TNDN/ct04": "240000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PLuc_03_8_TNDN/ct05": "1000000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PLuc_03_8_TNDN/PhanBoThueTNDN/tong06": "10000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PLuc_03_8_TNDN/PhanBoThueTNDN/tong07": "160000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PLuc_03_8_TNDN/ct05a_ma": "1052"
+   }
+  },
+  {
+   "caseId": "03TNDN-annex038-head-office-Y2026",
+   "menuId": "N8",
+   "xmlVersion": "2.9.4",
+   "period": {
+    "year": 2026,
+    "fromDate": "01/01/2026",
+    "toDate": "31/12/2026"
+   },
+   "selected": [
+    "03-1A",
+    "03-8"
+   ],
+   "overrides": {
+    "03-1A": {
+     "E23": "5000000000",
+     "E26": "100000000",
+     "E29": "10000000",
+     "E32": "3000000000",
+     "E33": "400000000",
+     "E34": "300000000",
+     "E35": "50000000",
+     "E38": "20000000",
+     "E39": "5000000"
+    },
+    "03": {
+     "O38": "25000000",
+     "O50": "1200000000",
+     "O66": "1200000000",
+     "G14": "C10",
+     "G16": "100"
+    },
+    "03-8": {
+     "I21": "240000000",
+     "I23": "500000000",
+     "I25": "1052"
+    }
+   },
+   "rows": {
+    "03-8": [
+     {
+      "E": "01",
+      "F": "Trụ sở chính giả lập",
+      "P": "9999999997",
+      "R": "101",
+      "T": "10129087",
+      "V": "10100",
+      "AF": "500000000",
+      "AN": "20000000",
+      "AO": "200000000"
+     }
+    ]
+   },
+   "expected": {
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/ctG1": "20000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/ctG2": "200000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/ctI1": "20000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PLuc_03_8_TNDN/ct04": "240000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PLuc_03_8_TNDN/ct05": "500000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PLuc_03_8_TNDN/PhanBoThueTNDN/tong06": "20000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PLuc_03_8_TNDN/PhanBoThueTNDN/tong07": "200000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PLuc_03_8_TNDN/ct05a_ma": "1052",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PLuc_03_8_TNDN/PhanBoThueTNDN/NoiDungBangPhanBo/loai": "01",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PLuc_03_8_TNDN/PhanBoThueTNDN/NoiDungBangPhanBo/ct3": "9999999997",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PLuc_03_8_TNDN/PhanBoThueTNDN/NoiDungBangPhanBo/ct5_ma": "101",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PLuc_03_8_TNDN/PhanBoThueTNDN/NoiDungBangPhanBo/ct8": "100.00",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PLuc_03_8_TNDN/PhanBoThueTNDN/NoiDungBangPhanBo/ct9": "240000000"
+   }
+  },
+  {
+   "caseId": "03TNDN-annex038-rounding-Y2026",
+   "menuId": "N8",
+   "xmlVersion": "2.9.4",
+   "period": {
+    "year": 2026,
+    "fromDate": "01/01/2026",
+    "toDate": "31/12/2026"
+   },
+   "selected": [
+    "03-1A",
+    "03-8"
+   ],
+   "overrides": {
+    "03-1A": {
+     "E23": "5000000000",
+     "E26": "100000000",
+     "E29": "10000000",
+     "E32": "3000000000",
+     "E33": "400000000",
+     "E34": "300000000",
+     "E35": "50000000",
+     "E38": "20000000",
+     "E39": "5000000"
+    },
+    "03": {
+     "O38": "25000000",
+     "O50": "1200000000",
+     "O66": "1200000000",
+     "G14": "C10",
+     "G16": "100"
+    },
+    "03-8": {
+     "I21": "100000001",
+     "I23": "3000000000",
+     "I25": "1099"
+    }
+   },
+   "rows": {
+    "03-8": [
+     {
+      "E": "02",
+      "F": "Địa điểm giả lập Hải Phòng",
+      "P": "00001",
+      "R": "103",
+      "T": "10309019",
+      "V": "10300",
+      "AA": "10309",
+      "AF": "1000000000",
+      "AN": "0",
+      "AO": "30000000"
+     },
+     {
+      "E": "03",
+      "F": "Nhà máy thủy điện giả lập Thái Nguyên",
+      "P": "9999999997002",
+      "R": "215",
+      "T": "21501001",
+      "V": "21500",
+      "AA": "21501",
+      "AF": "2000000000",
+      "AN": "0",
+      "AO": "50000000"
+     }
+    ]
+   },
+   "expected": {
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/ctG1": "0",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/ctG2": "80000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/ctI1": "160000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PLuc_03_8_TNDN/ct04": "100000001",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PLuc_03_8_TNDN/ct05": "3000000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PLuc_03_8_TNDN/PhanBoThueTNDN/tong06": "0",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PLuc_03_8_TNDN/PhanBoThueTNDN/tong07": "80000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PLuc_03_8_TNDN/ct05a_ma": "1099"
+   }
+  }
+ ]
+}
