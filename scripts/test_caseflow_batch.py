@@ -56,33 +56,103 @@ class NativeCohortTests(unittest.TestCase):
   candidate=next(c for c in f['publication']['cases'] if not registry.CASES[c['caseId']]['releaseGate'])
   f['statuses'].append({'context':registry.status_context(candidate['caseId']),'state':'failure','description':'failed input:'+candidate['artifactCommit'],'target_url':'https://github.com/'+batch.BUILDER+'/actions/runs/9'})
   retrying=set();self.assertEqual(len(batch.discover(f['publication'],BUILDER,f['statuses'],f['get'],retry=lambda *a:True,retrying=retrying)['cases']),len(registry.GATE_CASES));self.assertEqual(retrying,set())
-  # The cohort deadline holds unless a gating retry is in flight; then RETRY_DEADLINE, and never beyond it.
-  self.assertFalse(batch.expired(batch.DEADLINE-1,0,set()));self.assertTrue(batch.expired(batch.DEADLINE,0,set()))
-  self.assertFalse(batch.expired(batch.DEADLINE,0,{context}));self.assertFalse(batch.expired(batch.RETRY_DEADLINE-1,0,{context}));self.assertTrue(batch.expired(batch.RETRY_DEADLINE,0,{context}))
-  self.assertGreater(batch.RETRY_DEADLINE,batch.DEADLINE)
-  # Release 46906118817: the retried gating run passed 2655 s after the gate started (16:10:43 - 15:26:28).
-  self.assertGreater(batch.RETRY_DEADLINE,2655+5*batch.POLL)
+  # A later poll that sees the pending retry status of a run this gate re-ran keeps the retry in flight; any other pending does not.
+  f=fixture();f['statuses'][0].update(state='pending',description='One classified pre-tax retry input:'+artifact,target_url='https://github.com/'+batch.BUILDER+'/actions/runs/77')
+  for runs,expected in ((frozenset({'77'}),{context}),(frozenset({'78'}),set()),(frozenset(),set())):
+   retrying=set();self.assertIsNone(batch.discover(f['publication'],BUILDER,f['statuses'],f['get'],retrying=retrying,retried_runs=runs));self.assertEqual(retrying,expected,runs)
+  f['statuses'][0]['description']='One classified pre-tax retry input:'+'d'*40;retrying=set()
+  self.assertIsNone(batch.discover(f['publication'],BUILDER,f['statuses'],f['get'],retrying=retrying,retried_runs=frozenset({'77'})));self.assertEqual(retrying,set())
+  # The cohort deadline holds unless a gating retry is in flight; then RETRY_WINDOW from the latest retry's queue time,
+  # never less than DEADLINE and never beyond RETRY_CEILING from the gate's start.
+  self.assertFalse(batch.expired(batch.DEADLINE-1,0,{}));self.assertTrue(batch.expired(batch.DEADLINE,0,{}))
+  self.assertFalse(batch.expired(batch.DEADLINE,0,{context:0}));self.assertTrue(batch.expired(batch.RETRY_WINDOW,0,{context:0}))
+  self.assertFalse(batch.expired(300+batch.RETRY_WINDOW-1,0,{context:300}));self.assertTrue(batch.expired(300+batch.RETRY_WINDOW,0,{context:300}))
+  self.assertFalse(batch.expired(2000+batch.RETRY_WINDOW-1,0,{'a':300,'b':2000}))
+  self.assertTrue(batch.expired(batch.RETRY_CEILING,0,{context:batch.RETRY_CEILING-60}));self.assertTrue(batch.expired(batch.DEADLINE,0,{}))
+  self.assertGreater(batch.RETRY_WINDOW,batch.DEADLINE-batch.POLL);self.assertGreater(batch.RETRY_CEILING,batch.DEADLINE+batch.RETRY_WINDOW-15*60)
+  # Release 46906118817: the retried gating run passed 1187 s after its retry was queued (15:50:56 to 16:10:43).
+  self.assertGreater(batch.RETRY_WINDOW,1187+15*60)
   build=(ROOT.parent/'.github/workflows/build.yml').read_text()
-  self.assertGreaterEqual(int(build.split('timeout-minutes: ',1)[1].split('\n',1)[0])*60,45*60+batch.RETRY_DEADLINE+10*60)
- def test_main_waits_for_a_gating_retry_past_the_cohort_deadline_but_not_past_its_own(self):
+  self.assertGreaterEqual(int(build.split('timeout-minutes: ',1)[1].split('\n',1)[0])*60,45*60+batch.RETRY_CEILING+10*60)
+ def run_main(self,discover,api=None,statuses=None):
   import os,unittest.mock as mock
-  for retrying_polls,expect_timeout_at in ((0,batch.DEADLINE),(10**6,batch.RETRY_DEADLINE)):
-   clock=[0.0];polls=[]
-   def discover(publication,builder,statuses,retry=None,retrying=None):
-    polls.append(clock[0])
-    if retrying_polls and retrying is not None:retrying.add('htkk-native/zero')
+  clock=[0.0];printed=[]
+  def sleep(seconds):clock[0]+=seconds
+  with tempfile.TemporaryDirectory()as temp:
+   pathlib.Path(temp,'htkk-web-input-publication.json').write_bytes(b'{}')
+   with mock.patch.dict(os.environ,{'RUNNER_TEMP':temp,'COMMIT_SHA':SOURCE,'GITHUB_SHA':BUILDER}),\
+        mock.patch.object(batch.collector.cases,'publication',lambda body,commit:{'sourceCommit':SOURCE,'cases':[]}),\
+        mock.patch.object(batch.collector,'api',api or(lambda repo,path:{'object':{'sha':SOURCE}})),\
+        mock.patch.object(batch.collector,'combined_statuses',statuses or(lambda api,commit:[])),\
+        mock.patch.object(batch,'discover',lambda *a,**k:discover(clock[0],*a,**k)),mock.patch.object(batch.time,'monotonic',lambda:clock[0]),\
+        mock.patch.object(batch.time,'sleep',sleep),mock.patch('builtins.print',lambda *a,**k:printed.append(a[0] if a else '')):
+    try:batch.main();return None,clock[0],printed
+    except ValueError as error:return error,clock[0],printed
+    except Exception as error:return error,clock[0],printed
+ def test_main_waits_for_a_gating_retry_from_its_queue_time_but_not_past_the_ceiling(self):
+  # No retry: DEADLINE.
+  error,at,_=self.run_main(lambda now,*a,**k:None)
+  self.assertEqual(str(error),'NATIVE_TIMEOUT');self.assertGreaterEqual(at,batch.DEADLINE);self.assertLess(at,batch.DEADLINE+batch.POLL)
+  # A retry first seen in flight at 600 s (queued by retry() on that poll, its pending status on every later poll):
+  # RETRY_WINDOW from then.
+  def queued_at(when):
+   def discover(now,*a,retrying=None,retried_runs=frozenset(),**k):
+    if now>=when and retrying is not None:retrying.add('htkk-native/zero')
     return None
-   def sleep(seconds):clock[0]+=seconds
-   with tempfile.TemporaryDirectory()as temp:
-    pathlib.Path(temp,'htkk-web-input-publication.json').write_bytes(b'{}')
-    with mock.patch.dict(os.environ,{'RUNNER_TEMP':temp,'COMMIT_SHA':SOURCE,'GITHUB_SHA':BUILDER}),\
-         mock.patch.object(batch.collector.cases,'publication',lambda body,commit:{'sourceCommit':SOURCE,'cases':[]}),\
-         mock.patch.object(batch.collector,'api',lambda repo,path:{'object':{'sha':SOURCE}}),\
-         mock.patch.object(batch.collector,'combined_statuses',lambda api,commit:[]),\
-         mock.patch.object(batch,'discover',discover),mock.patch.object(batch.time,'monotonic',lambda:clock[0]),\
-         mock.patch.object(batch.time,'sleep',sleep),mock.patch('builtins.print'):
-     with self.assertRaises(ValueError)as raised:batch.main()
-   self.assertEqual(str(raised.exception),'NATIVE_TIMEOUT');self.assertGreaterEqual(polls[-1],expect_timeout_at);self.assertLess(polls[-1],expect_timeout_at+batch.POLL)
+   return discover
+  error,at,_=self.run_main(queued_at(600))
+  self.assertEqual(str(error),'NATIVE_TIMEOUT');self.assertGreaterEqual(at,600+batch.RETRY_WINDOW);self.assertLess(at,600+batch.RETRY_WINDOW+batch.POLL)
+  # A retry first seen after DEADLINE has already rejected the cohort cannot extend it.
+  error,at,_=self.run_main(queued_at(4000))
+  self.assertEqual(str(error),'NATIVE_TIMEOUT');self.assertGreaterEqual(at,batch.DEADLINE);self.assertLess(at,batch.DEADLINE+batch.POLL)
+  # Never beyond RETRY_CEILING, whatever the window.
+  import unittest.mock as mock
+  with mock.patch.object(batch,'RETRY_WINDOW',10**6):error,at,_=self.run_main(queued_at(600))
+  self.assertEqual(str(error),'NATIVE_TIMEOUT');self.assertGreaterEqual(at,batch.RETRY_CEILING);self.assertLess(at,batch.RETRY_CEILING+batch.POLL)
+  # A retried run that then passes ends the wait; one that fails rejects at once (NATIVE_FAILED from discover).
+  def passes(now,*a,retrying=None,**k):
+   if now>=2500:return {'format':'htkk-native-batch-v1'}
+   if retrying is not None:retrying.add('htkk-native/zero')
+  error,at,printed=self.run_main(passes);self.assertIsNone(error);self.assertGreater(at,batch.DEADLINE);self.assertLess(at,2500+batch.POLL)
+  self.assertIn('Whole native cohort authenticated; qualification remains disabled.',printed)
+  def fails(now,*a,retrying=None,**k):
+   if now>=1200:raise ValueError('NATIVE_FAILED')
+   if retrying is not None:retrying.add('htkk-native/zero')
+  error,at,printed=self.run_main(fails);self.assertEqual(str(error),'NATIVE_FAILED');self.assertLess(at,1200+batch.POLL)
+ def test_transient_poll_errors_are_skipped_boundedly_and_other_errors_reject(self):
+  import http.client,io
+  def herr(code,**headers):
+   message=http.client.HTTPMessage()
+   for k,v in headers.items():message[k.replace('_','-')]=str(v)
+   return urllib.error.HTTPError('https://api.github.com/x',code,'x',message,io.BytesIO(b''))
+  for make in (lambda:herr(502),lambda:herr(503),lambda:herr(429),lambda:herr(403,Retry_After=1),lambda:TimeoutError(),lambda:ConnectionResetError(),lambda:herr(403)):
+   calls=[]
+   def statuses(api,commit,make=make):
+    calls.append(1)
+    if len(calls)<=2:raise make()
+    return []
+   done=lambda now,*a,**k:{'format':'htkk-native-batch-v1'} if now>=180 else None
+   error,at,printed=self.run_main(done,statuses=statuses)
+   self.assertIsNone(error,make());self.assertEqual(sum('poll skipped' in str(p) for p in printed),2,make())
+   self.assertFalse(any('https://' in str(p) for p in printed))
+  # Too many in a row: rejected with the transient error.
+  error,_,printed=self.run_main(lambda now,*a,**k:None,statuses=lambda api,commit:(_ for _ in ()).throw(herr(502)))
+  self.assertIsInstance(error,urllib.error.HTTPError);self.assertEqual(sum('poll skipped' in str(p) for p in printed),batch.TRANSIENT_POLLS)
+  error,_,printed=self.run_main(lambda now,*a,**k:None,statuses=lambda api,commit:(_ for _ in ()).throw(herr(403)))
+  self.assertIsInstance(error,urllib.error.HTTPError);self.assertEqual(sum('poll skipped' in str(p) for p in printed),batch.BARE_FORBIDDEN_POLLS)
+  # Never skipped: auth/not-found/validation errors, check failures, a failed gating case, a moved main.
+  for make in (lambda:herr(401),lambda:herr(404),lambda:herr(422),lambda:ValueError('NATIVE_BATCH'),lambda:ValueError('NATIVE_FAILED'),lambda:KeyError('x')):
+   def statuses(api,commit,make=make):raise make()
+   error,at,printed=self.run_main(lambda now,*a,**k:None,statuses=statuses)
+   self.assertIsNotNone(error);self.assertEqual(at,0);self.assertFalse(any('poll skipped' in str(p) for p in printed),make())
+  error,at,_=self.run_main(lambda now,*a,**k:None,api=lambda repo,path:{'object':{'sha':'d'*40}});self.assertEqual(str(error),'NATIVE_BATCH');self.assertEqual(at,0)
+ def test_rejection_logs_only_a_value_free_class(self):
+  import io
+  self.assertEqual(batch.failure_class(ValueError('NATIVE_TIMEOUT')),'NATIVE_TIMEOUT');self.assertEqual(batch.failure_class(ValueError('NATIVE_FAILED')),'NATIVE_FAILED')
+  self.assertEqual(batch.failure_class(ValueError('https://secret/path')),'ValueError')
+  self.assertEqual(batch.failure_class(urllib.error.HTTPError('https://api.github.com/secret',502,'secret',None,io.BytesIO(b''))),'HTTPError HTTP 502')
+  source=(ROOT/'native_batch.py').read_text()
+  self.assertIn("print('Native cohort rejection class: '+failure_class(error)+'.',flush=True)",source)
  def test_stale_failure_is_not_current_failure(self):
   f=fixture();f['statuses'][0].update(state='failure',description='old input:'+'0'*40);self.assertIsNone(batch.discover(f['publication'],BUILDER,f['statuses'],f['get']))
   f['statuses'][0]['description']='failed input:'+f['publication']['cases'][0]['artifactCommit']

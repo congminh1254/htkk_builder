@@ -118,9 +118,8 @@ Changes:
 - Collected candidates never got their classified retry: the classification required `report_failure` to have
   succeeded, and that job never runs for a collected case. The collector's recover passes `report=False`, which now
   means exactly that skip.
-- While a gating case waits for its classified retry, the gate waits up to `RETRY_DEADLINE` (3600 s) instead of
-  `DEADLINE` (2400 s): a retry queued after the dispatch cannot start before the backlog drains. The release job's
-  timeout is 120 minutes. The retried run must still pass every check.
+- While a gating case waits for its classified retry, the gate waits longer than `DEADLINE` (see release 46961102253
+  below for how that wait is now measured).
 - `synthetic-profile-close-not-observed` now also covers `declaration-web-import-inspect` (runs 46913831482,
   46914303257, 46914567640; earlier 46813760037 and 46895737716): Save 0002 and all 8 header checks matched, the web input
   file was checked (`webInputVerified`, both hashes), the original close was requested (and repeated by
@@ -154,3 +153,30 @@ Decision after that release: this shape gets its own narrow category, `gtgt-reex
 
 Any mismatch mask, rejected message, failure mask, unknown field or later stage refuses the retry. Annex web cases, whose
 import sets `annex12Web*` fields, are not covered. There is one retry, and attempt 2 must pass in full.
+
+Release 46961102253 (builder 511aa61, 270 cases) was rejected 916 s after the gate started, before either deadline.
+Two gating attempt-1 runs were correctly classified and re-run at 20:57, one minute after they failed, because their
+`report_failure` was skipped:
+- `01GTGT-sale5-half-M10-2026`: `synthetic-login-not-ready`;
+- `01GTGT-noactivity-zero-M10-2026`: a tax-id oracle timeout, `gui-pre-export-timeout`.
+
+Their pending retry statuses were current, and the web main ref had not moved. There was no rate-limit wait in the log,
+so one cohort poll raised another error. The gate's message hides which one: an HTTP 5xx, a 403 without rate-limit
+headers (GitHub's secondary rate limit, with about 270 jobs reading the web repository), or a dropped connection.
+
+Also, the longer wait only applied on the one poll where `retry()` returned true; once the pending retry status was
+posted, the next poll saw no retry in flight.
+
+Changes in `native_batch.py`:
+- A gating retry stays in flight while its status is the pending retry status for a run this gate re-ran. The gate then
+  waits until `RETRY_WINDOW` (2700 s) after the latest such retry was first seen. That limit is never less than
+  `DEADLINE` and never more than `RETRY_CEILING` (5400 s) from the gate's start. The release job timeout is 150 min.
+- A transient GitHub error during a poll skips that poll, at most `TRANSIENT_POLLS` (5) in a row. A transient error is an
+  HTTP 5xx or 429, a 403 with rate-limit headers, a timeout or a dropped connection. A bare 403 is skipped at most
+  `BARE_FORBIDDEN_POLLS` (2) in a row. Check failures, `NATIVE_FAILED`, auth/404/422 errors, a moved main ref and the
+  final pinned re-verification still reject at once.
+- A rejection now logs a value-free class: a gate code, or the exception type and HTTP status.
+
+GitHub has no job priority. Gating cases are already dispatched first, but a re-run joins the back of the queue. Letting
+gating attempt 2 overtake would mean dispatching candidates in waves, or after gating attempt 1. That is a dispatch
+change, not made here.

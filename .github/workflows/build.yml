@@ -27,8 +27,8 @@ jobs:
     permissions:
       contents: read
       actions: write
-    # Build/verify (about 35 min), dispatch, the cohort gate (native_batch.RETRY_DEADLINE at most) and publication.
-    timeout-minutes: 120
+    # Build/verify and dispatch (about 40 min), the cohort gate (native_batch.RETRY_CEILING at most) and publication.
+    timeout-minutes: 150
     steps:
       - name: Checkout trusted builder
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262

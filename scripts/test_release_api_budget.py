@@ -271,7 +271,7 @@ class ReleaseBudget(unittest.TestCase):
   # Cohort gate: each poll reads the main ref and every combined-status page; then one main check and one
   # retained manifest per gating case.
   pages=[];batch.collector.combined_statuses(lambda repo,path:pages.append(path) or {'statuses':contexts[(len(pages)-1)*100:len(pages)*100]},SOURCE)
-  counts['gate poll']=1+len(pages);counts['gate polls']=math.ceil(max(batch.DEADLINE,batch.RETRY_DEADLINE)/batch.POLL)+1
+  counts['gate poll']=1+len(pages);counts['gate polls']=math.ceil(max(batch.DEADLINE,batch.RETRY_CEILING)/batch.POLL)+1
   counts['gate verify']=1+len(registry.GATE_CASES)
   return counts
  def test_direct_rollback_release_fits_or_collected_is_default(self):
@@ -399,7 +399,7 @@ class CollectedReleaseBudget(unittest.TestCase):
   counts['collected job callback']=len(posted)
   # Release gate: polls read the main ref and the combined-status pages (only the gating contexts and a few others now).
   pages=[];batch.collector.combined_statuses(lambda repo,path:pages.append(path) or {'statuses':contexts[(len(pages)-1)*100:len(pages)*100]},SOURCE)
-  counts['gate poll']=1+len(pages);counts['gate polls']=math.ceil(max(batch.DEADLINE,batch.RETRY_DEADLINE)/batch.POLL)+1;counts['gate verify']=1+GATE
+  counts['gate poll']=1+len(pages);counts['gate polls']=math.ceil(max(batch.DEADLINE,batch.RETRY_CEILING)/batch.POLL)+1;counts['gate verify']=1+GATE
   # Collector: rounds of at most ROUND_CASES output commits. Worst case: every count-full round, one round per
   # ROUND_SECONDS until the deadline, and a final index round; each round also updates the aggregate status.
   web=Anything();entries=[{'caseId':'SYN-%03d'%i,'runId':str(10+i),'runAttempt':1,'conclusion':'success','retained':True,'outputCommit':'%040x'%(0xf000+i),'outputTree':'f'*40,'nativeOutputSha256':'e'*64,'branch':'synthetic-%03d-output'%i} for i in range(collected)]
