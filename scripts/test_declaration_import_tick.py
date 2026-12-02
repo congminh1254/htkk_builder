@@ -360,7 +360,8 @@ class PbtPlans(unittest.TestCase):
         # otherwise it is closed unchanged and opened again. declarationTickEntryMask says where the key went.
         body = CODE[CODE.index('private int DeclarationTickEnterByKey('):CODE.index('private void DeclarationTickCombo(')]
         self.assertNotIn('Get(grid,"EditingControl")!=null)return 21', body)
-        self.assertIn('if(!DeclarationEntryActive(sheet,row,column)||CellText(sheet,row,column)!=before)return 21;', body)
+        self.assertIn('if(!DeclarationEntryActive(sheet,row,column))return 21;', body)
+        self.assertIn('if(CellText(sheet,row,column)!=before&&!DeclarationCellListHasCodes(sheet,row,column))return 21;', body)
         for bit in ('entry|=1;', 'entry|=2;', 'entry|=16;', 'entry|=32;', 'entry|=4;', 'entry|=8;', 'entry|=64;', '?128:activeColumn==from?256:512;', 'entry|=1024;', 'entry|=2048;', 'entry|=4096;'):
             self.assertIn(bit, body)
         combo = CODE[CODE.index('private void EditDeclarationTickCombo('):CODE.index('private int DeclarationTickEnterByKey(')]
@@ -631,3 +632,14 @@ class ComboMergedAndShown(unittest.TestCase):
         combo = CODE[CODE.index('private void EditDeclarationTickCombo('):CODE.index('private void TickDeclarationImport(')]
         self.assertNotIn('current<0&&current!=planned', combo)
         self.assertLess(combo.index('if(current!=planned&&(mask&4)==0){'), combo.index('ListBox popup=DeclarationOpenComboList(list);'))
+
+    def test_a_rebuilt_combo_may_change_its_text_on_entry_and_the_read_back_uses_the_main_sheet_of_the_case(self):
+        # Runs 46814132614 / 46814137928 (03-8 V33, code 21, entry mask 3277) and 46814135411 (stuck after four edits: N8 has no
+        # sheet "01").
+        body = CODE[CODE.index('private int DeclarationTickEnterByKey('):CODE.index('private void DeclarationTickCombo(')]
+        self.assertNotIn('||CellText(sheet,row,column)!=before)return 21;', body)
+        inspect = CODE[CODE.index('private bool InspectDeclarationTick('):CODE.index('private void ContinueDeclarationTick(')]
+        self.assertIn('DeclarationTickSheet(declarationPlan.SheetNames[0].Split(\'|\')[0],out grid)', inspect)
+        self.assertNotIn('DeclarationTickSheet("01"', CODE)
+        for case in ('05KK-PBT-two-provinces-Q3-2026', '04GTGT-TT89-reduction-annex-M10-2026', '01TTS-partial-months-Y2025'):
+            self.assertRegex(PLANS, r'case "%s":(?:case "[^"]+":)*return new HtkkDeclarationCasePlan\([^;]*?new string\[\]\{"01\|' % re.escape(case))

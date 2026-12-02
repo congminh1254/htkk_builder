@@ -787,7 +787,11 @@ public sealed partial class HtkkGuiReferenceAutomation {
   if(message)return 17;
   // Run 43458934594 / 43458941619 (code 21): HTKK runs the grid with EditModePermanent, so entering a cell opens its
   // editor as it does for a user; an open editor on the target cell is accepted.
-  if(!DeclarationEntryActive(sheet,row,column)||CellText(sheet,row,column)!=before)return 21;
+  // Runs 46814132614 / 46814137928 (03-8/TNDN V33, code 21, entry mask 3277: the key landed on the cell, editor open, text changed):
+  // entering an imported Thuế tỉnh cell rebuilt its list (winFpSpread_EnterCell) and its text with it. A text change is accepted
+  // only for a combobox whose list now carries item codes (EnterCell's own list); the pick and the read-back then decide.
+  if(!DeclarationEntryActive(sheet,row,column))return 21;
+  if(CellText(sheet,row,column)!=before&&!DeclarationCellListHasCodes(sheet,row,column))return 21;
   return 0;
  }
  // Value-free state of the combo edit after an open key (declarationTickComboOpenMask bits 256..4096).
@@ -876,7 +880,9 @@ public sealed partial class HtkkGuiReferenceAutomation {
  // Ticks still ticked, clear cells still clear (gating); readbacks of HTKK-written cells (diagnostic mask only).
  private bool InspectDeclarationTick(){
   // Read only: a combo edit of another sheet may have left that sheet active.
-  Control grid;object sheet=DeclarationTickSheet("01",out grid);SetStage(HtkkAutomationStage.DeclarationImportTickReadbackChecking);int mask=0;
+  // The case's main sheet (first SheetNames key): "01" for the earlier forms, "03" for 03/TNDN (run 46814135411: N8 has no sheet
+  // "01", DeclarationTickSheet threw after the four 03-8 edits, stage declaration-import-tick-editing, operation-not-established).
+  Control grid;object sheet=DeclarationTickSheet(declarationPlan.SheetNames[0].Split('|')[0],out grid);SetStage(HtkkAutomationStage.DeclarationImportTickReadbackChecking);int mask=0;
   for(int index=0;index<declarationTickPlan.Readbacks.Length;index++){string[] parts=declarationTickPlan.Readbacks[index].Split('|');int[] at=DeclarationEntryCell(parts[0]);if(CellText(sheet,at[0],at[1])!=parts[1])mask|=1<<index;}
   for(int index=0;index<declarationTickPlan.Ticks.Length;index++){int[] at=DeclarationEntryCell(declarationTickPlan.Ticks[index]);if(!Selected(Get(Cell(sheet,at[0],at[1]),"Value")))mask|=1<<(8+index);}
   for(int index=0;index<declarationTickPlan.Unticked.Length;index++){int[] at=DeclarationEntryCell(declarationTickPlan.Unticked[index]);object cell=Cell(sheet,at[0],at[1]);if(DeclarationEntryCellKind(cell)!="FarPoint.Win.Spread.CellType.CheckBoxCellType"||Selected(Get(cell,"Value")))mask|=1<<(12+index);}
