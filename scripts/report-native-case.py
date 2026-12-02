@@ -32,9 +32,17 @@ def main():
   value=payload(os.environ.get('WEB_CASE_ID'),os.environ.get('PROBE_RESULT'),os.environ.get('GITHUB_SERVER_URL'),os.environ.get('GITHUB_RUN_ID'),os.environ.get('WEB_ARTIFACT_COMMIT')or None,oracle.version(os.environ))
   if not publish_status(commit,value,os.environ):print('Superseded native callback ignored.');return
   print('Fixed native-case status reported privately.')
+  # This job itself just posted this run's failure, so the Linux report_failure job (which would post the same failure
+  # again) is skipped and the run completes at once: in release 46906118817 that queued job waited 20 minutes for a
+  # runner behind the cohort, delaying the gate's classified retry past its deadline. Only a posted failure says so.
+  if value['state']=='failure':mark_failure_reported(os.environ)
  except Exception as error:
   print('Native-case callback error class: '+failure_class(error)+'.',flush=True)
   raise SystemExit('Native-case callback failed; no raw response or credential published.')
+def mark_failure_reported(environment):
+ output=environment.get('GITHUB_OUTPUT')
+ if output:
+  with open(output,'a',encoding='utf-8')as stream:stream.write('failure_reported=true\n')
 def failure_class(error):
  # Value-free: an exception type and HTTP status code only, never a message, URL or body.
  if isinstance(error,guard.retry.Exhausted):return 'retry budget exhausted'

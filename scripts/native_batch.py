@@ -8,7 +8,14 @@ SOURCE=collector.SOURCE;BUILDER=collector.BUILDER
 # Seconds between cohort polls (each poll: the main ref and the combined-status pages). A native job takes
 # five minutes or more, so a 60 s poll adds at most a minute to the gate for a quarter of the requests.
 POLL=60
-DEADLINE=2400 # Seconds the cohort may take before the release is rejected (NATIVE_TIMEOUT). 20 minutes stopped being enough at 222 cases (release 46680941792: one gating retry was still running); the release job allows 90 minutes.
+DEADLINE=2400 # Seconds the cohort may take before the release is rejected (NATIVE_TIMEOUT). 20 minutes stopped being enough at 222 cases (release 46680941792: one gating retry was still running); the release job allows 120 minutes.
+# A gating case's one classified retry is queued behind every case job already waiting for a runner, so it cannot start
+# before the cohort backlog drains. Release 46906118817 (258 cases dispatched 15:19-15:26): the 01GTGT-sale5-half retry
+# was queued at 15:50:56, its readiness started 16:03:37 (when the backlog drained) and passed at 16:10:43, 4 minutes
+# after the 2400 s deadline had already rejected the cohort. While (and only while) such a retry is in flight the gate
+# waits up to RETRY_DEADLINE from its start instead; the retried run must still pass every check, and a failed second
+# attempt is rejected at once. The release job's timeout (build.yml) leaves room for this and the steps after it.
+RETRY_DEADLINE=3600
 def check(v):
  if not v:raise ValueError('NATIVE_BATCH')
 
@@ -33,7 +40,9 @@ def verify_case(case,source,builder,input_commit,run_id,get=collector.api):
  check(retained.get('files',{}).get('01GTGT-initial.xml',{}).get('sha256')==gui.get('exportSha256')and retained.get('files',{}).get('01GTGT-native.xml',{}).get('sha256')==gui.get('roundtripReexportSha256')==publications[0].get('nativeOutputSha256'))
  return {'caseId':case,'runId':str(run_id),'runAttempt':run['run_attempt'],'inputCommit':input_commit,'nativeCommit':artifact}
 
-def discover(publication,builder,statuses,get=collector.api,retry=None):
+def discover(publication,builder,statuses,get=collector.api,retry=None,retrying=None):
+ # retrying (optional set): gets the context of every gating case that is pending only because its classified retry
+ # is queued or running.
  source=publication['sourceCommit'];latest={s['context']:s for s in reversed(statuses)};result=[];seen=set();ready=[];pending=False
  for item in publication['cases']:
   case=item['caseId'];check(case in registry.CASES)
@@ -51,7 +60,10 @@ def discover(publication,builder,statuses,get=collector.api,retry=None):
   status=latest.get(context,{})
   if status.get('state')in ('failure','error'):
    if 'input:'+item['artifactCommit']in status.get('description',''):
-    if retry is not None and retry(status,context,source,builder,item['artifactCommit']):pending=True;continue
+    if retry is not None and retry(status,context,source,builder,item['artifactCommit']):
+     pending=True
+     if retrying is not None:retrying.add(context)
+     continue
     raise ValueError('NATIVE_FAILED')
    pending=True;continue
   if status.get('state')!='success':pending=True;continue
@@ -76,8 +88,12 @@ def verify_pinned(batch,source,builder,get=collector.api):
  for proof in cases:check(verify_case(proof['caseId'],source,builder,proof['inputCommit'],proof['runId'],get)==proof)
  return True
 
+def expired(now,start,retrying):
+ # DEADLINE for the cohort; RETRY_DEADLINE only while a gating case waits for its one classified retry.
+ return now-start>=(RETRY_DEADLINE if retrying else DEADLINE)
+
 def main():
- temp=pathlib.Path(os.environ['RUNNER_TEMP']);publication=collector.cases.publication((temp/'htkk-web-input-publication.json').read_bytes(),os.environ['COMMIT_SHA']);deadline=time.monotonic()+DEADLINE
+ temp=pathlib.Path(os.environ['RUNNER_TEMP']);publication=collector.cases.publication((temp/'htkk-web-input-publication.json').read_bytes(),os.environ['COMMIT_SHA']);start=time.monotonic()
  retried=set();declined=set()
  def retry(status,context,source,builder,artifact):
   # A run already classified as not retryable is not re-read every poll (candidate cases keep
@@ -89,9 +105,10 @@ def main():
   return result
  while True:
   check(collector.api(SOURCE,'git/ref/heads/main')['object']['sha']==publication['sourceCommit'])
-  statuses=collector.combined_statuses(collector.api,publication['sourceCommit']);batch=discover(publication,os.environ['GITHUB_SHA'],statuses,retry=retry)
+  statuses=collector.combined_statuses(collector.api,publication['sourceCommit']);retrying=set()
+  batch=discover(publication,os.environ['GITHUB_SHA'],statuses,retry=retry,retrying=retrying)
   if batch is not None:break
-  if time.monotonic()>=deadline:raise ValueError('NATIVE_TIMEOUT')
+  if expired(time.monotonic(),start,retrying):raise ValueError('NATIVE_TIMEOUT')
   print('Waiting for the exact immutable native input cohort.',flush=True);time.sleep(POLL)
  check(collector.api(SOURCE,'git/ref/heads/main')['object']['sha']==publication['sourceCommit'])
  with (temp/'htkk-native-batch-verification.json').open('x')as stream:stream.write(json.dumps(batch,separators=(',',':'))+'\n')

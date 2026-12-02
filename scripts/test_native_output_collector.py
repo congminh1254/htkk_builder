@@ -335,10 +335,13 @@ class CollectorRun(unittest.TestCase):
  def test_real_recover_with_report_false_posts_no_status(self):
   sent=[]
   run={'id':700,'repository':{'full_name':c.BUILDER},'path':d.PROBE,'event':'workflow_dispatch','head_branch':'main','head_sha':BUILDER_SHA,'run_attempt':1,'status':'completed','conclusion':'failure'}
-  with patch.object(c.preflight,'classify',lambda jobs,records,version=None:'gui-pre-export-timeout'),patch('builtins.print'):
+  # report=False classifies the run as collected (its report_failure job is skipped by design).
+  modes=[]
+  with patch.object(c.preflight,'classify',lambda jobs,records,version=None,collected=False:modes.append(collected) or 'gui-pre-export-timeout'),patch('builtins.print'):
    result=c.preflight.recover({'state':'failure','description':'input:'+INPUT,'target_url':'https://github.com/'+c.BUILDER+'/actions/runs/700'},registry.status_context(CANDIDATES[0]),SOURCE,BUILDER_SHA,INPUT,
     lambda repo,path:run if path=='actions/runs/700' else {'total_count':1,'jobs':[{'name':'readiness','id':1}]} if path.endswith('/jobs?per_page=100') else '',lambda log:[],lambda *a:sent.append(a),'actions-token',None,set(),report=False)
   self.assertIs(result,True);self.assertEqual([a[0] for a in sent],['https://api.github.com/repos/'+c.BUILDER+'/actions/runs/700/rerun-failed-jobs'])
+  self.assertEqual(modes,[True])
   # Unchanged default: a status token is still required, and the per-case pending status is still posted.
   self.assertIs(c.preflight.recover({'state':'failure'},'htkk-native/x',SOURCE,BUILDER_SHA,INPUT,None,None,None,'actions-token',None,set()),False)
  def test_a_moved_main_ends_collection_without_refs_or_status(self):

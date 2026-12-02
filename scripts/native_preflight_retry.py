@@ -7,6 +7,7 @@ BUILDER='congminh1254/htkk_builder';SOURCE='htkk-net/htkk_web'
 FRAMEWORK='Check clean Framework UIA assembly readiness'
 PROBE='Kiểm tra nguồn và điều kiện Windows'
 RETAIN='Retain verified raw native web reexport privately'
+CASE_STATUS='Report fixed native-case status privately'
 # Declaration families retain through their own step; with nothing staged it succeeds and
 # reports exactly 'not-staged' (no original export existed), so only the probe step fails.
 DECLARATION_MODE='declaration-web-import-inspect'
@@ -21,15 +22,22 @@ PROFILE_SAVED={'status':'timed-out','format':'htkk-gui-reference-automation-v1',
 DESCRIPTIVE=frozenset(('editorKind','visibleForms','sheetRows','sheetColumns','controlKinds','webCaseId','waitSeconds'))
 UNPROGRESSED=(False,0,'','not-observed')
 def _exact(value,expected):return all(type(value.get(k))is type(v)and value.get(k)==v for k,v in expected.items())
-def _profile_close_not_observed(gui):
- # The original profile Save succeeded and one Close was requested, but the retained
- # owner never hid within the fixed budget. No menu, period, sheet, web input, money,
+# The declaration driver checks its synthetic web input file (identity and hashes only, no HTKK step) right after the
+# profile Save and before the Close; that check, and nothing else, may have progressed while the owner stayed open.
+DECLARATION_PROFILE_INPUT={'webInputVerified':True}
+def _profile_close_not_observed(gui,mode='gtgt-web-import-inspect'):
+ # The original profile Save succeeded and the original Close was requested (the driver repeats it at
+ # most twice), but the retained owner never hid within the fixed budget. No menu, period, sheet, money,
  # export, import or comparison progressed; a mismatch or terminal stage never matches.
- if type(gui)is not dict or not _exact(gui,PROFILE_SAVED):return False
+ expected=dict(PROFILE_SAVED,mode=mode)
+ if mode==DECLARATION_MODE:expected.update(DECLARATION_PROFILE_INPUT)
+ if type(gui)is not dict or not _exact(gui,expected):return False
  if type(gui.get('waitSeconds'))is not int or gui['waitSeconds']<PROFILE_CLOSE_LIMIT or type(gui.get('webCaseId'))is not str:return False
  if type(gui.get('periodControls'))is not dict or gui['periodControls']:return False
+ if mode==DECLARATION_MODE and any(type(gui.get(k,''))is not str or not re.fullmatch('[0-9a-f]{%d}'%n,gui.get(k,''))for k,n in WEB_INPUT_HASHES.items()):return False
  for k,v in gui.items():
-  if k in PROFILE_SAVED or k in DESCRIPTIVE or k=='periodControls':continue
+  if k in expected or k in DESCRIPTIVE or k=='periodControls':continue
+  if mode==DECLARATION_MODE and k in WEB_INPUT_HASHES:continue
   if type(v)not in (bool,int,str)or not any(type(v)is type(u)and v==u for u in UNPROGRESSED):return False
  return True
 # Original export selector never appeared within the fixed GUI budget: the synthetic web
@@ -239,6 +247,14 @@ STARTUP_REPORT={'processStarted':True,'processAliveAfterWait':True,'windowObserv
  'startupContext':'only-hidden-app-windows','appVisibleWindowCount':0,'childProcessCount':0,'childVisibleWindowCount':0,'preexistingHtkkProcessCount':0,
  'loginReady':False,'uiaStatus':'not-probed','registrationNonzeroExitCount':0,'registrationUnverifiedExitCount':0,'registrationPostFailureCount':0,
  'registrationAcknowledgementLimitReached':False,'syntheticLoginRequested':True,'nativeDialogCueCounts':{}}
+# Declaration profile-close flake (release 46906118817: runs 46913831482, 46914303257, 46914567640; earlier 46813760037):
+# Save 0002 and all 8 header checks matched, the original Close was requested, the owner stayed open to the 120 s
+# limit. The permit was issued and is still present before owned-file deletion; nothing was staged or retained.
+def _declaration_profile_close(r,permit,login):
+ if r.get('blockedReason')!='GUI_REFERENCE_AUTOMATION_NOT_VERIFIED' or r.get('guiReferenceAutomationMode')!=DECLARATION_MODE:return False
+ if not _exact(permit,{'uniquePathVerified':True,'initiallyAbsent':True,'authorizationAttempted':True,'absentAfterCleanup':False}):return False
+ if type(login)is not dict or not _exact(login,dict(LOGIN,status='synthetic-profile-window-observed',profileWindowObserved=True,newIdClicked=True,nextOwnedWindowObserved=True,profileMainCaptionMatched=True,profileSaveCloseMatched=True)):return False
+ return _pre_export_report(r,DECLARATION_MODE)and _profile_close_not_observed(r.get('guiReferenceAutomation'),DECLARATION_MODE)
 def _pre_login_clean(r,mode,permit):
  # Shared pre-login evidence: no permit, login, GUI automation, export/output evidence, crash
  # event, dialog cue or unexpected process/window kind; all oracles matched; clean supplier.
@@ -273,12 +289,26 @@ def _login_not_ready(r,mode,permit):
  return _pre_login_clean(r,mode,permit)
 LOGIN={'fixtureDirectoryPreexisting':False,'fixtureDirectoryCreated':True,'syntheticIdentifierOnly':True,'realTaxpayerDataUsed':False,'inputVerified':True,'loginClicked':True,'loginHidden':True,'runtimeRoundTrip':False}
 PERMIT_KEYS={'uniquePathVerified','initiallyAbsent','authorizationAttempted','absentAfterCleanup'}
-def classify(jobs,records,version=None):
+def _failure_callback_done(jobs,ready,collected):
+ # The run's failure is on record: the Linux report_failure job posted it, or that job was skipped by design:
+ # a collected case has no per-case status (the workflow never runs report_failure for it; the collector records
+ # the run), and a direct case is skipped only when the readiness job's own case-status step already posted this
+ # run's failure (failure_reported), so that step must have succeeded after the probe step failed. Any other skip,
+ # a failed or cancelled callback, or an extra job never qualifies.
+ callbacks=[j for j in jobs.get('jobs',[])if j.get('name')=='report_failure']
+ if len(jobs.get('jobs',[]))!=2 or len(callbacks)!=1:return False
+ if callbacks[0].get('conclusion')=='success':return True
+ if callbacks[0].get('conclusion')!='skipped':return False
+ if collected:return True
+ steps=ready.get('steps',[]);reported=[s for s in steps if s.get('name')==CASE_STATUS]
+ return len(reported)==1 and reported[0].get('conclusion')=='success'and any(s.get('name')==PROBE and s.get('conclusion')=='failure'for s in steps)
+def classify(jobs,records,version=None,collected=False):
  # version: the oracle of the retried run (default 5.8.1); its supplier report must carry exactly that version.
+ # collected: the run is a collected (candidate) case, whose report_failure job never runs.
  version=oracle.DEFAULT if version is None else version
  ready=[j for j in jobs.get('jobs',[])if j.get('name')=='readiness']
  if len(ready)!=1 or ready[0].get('conclusion')!='failure':return None
- if len(jobs.get('jobs',[]))!=2 or not any(j.get('name')=='report_failure'and j.get('conclusion')=='success'for j in jobs['jobs']):return None
+ if not _failure_callback_done(jobs,ready[0],collected):return None
  steps=ready[0].get('steps',[]);failed={s.get('name')for s in steps if s.get('conclusion')=='failure'}
  if failed&set(SELFTEST_STEPS):
   return 'windows-selftest-fixture-failed'if _selftest_fixture_failed(ready[0],records)else None
@@ -304,6 +334,7 @@ def classify(jobs,records,version=None):
    return 'synthetic-login-not-ready'if _login_not_ready(r,DECLARATION_MODE,permit)else None
   if r.get('blockedReason')!='SYNTHETIC_LOGIN_NOT_VERIFIED':
    if not _no_retained_evidence(steps,DECLARATION_RETAIN,'success')or any(x.get('format')=='htkk-web-native-output-publication-status-v1'for x in records):return None
+   if _declaration_profile_close(r,permit,login):return 'synthetic-profile-close-not-observed'
    return 'gui-pre-export-timeout'if _gui_pre_export_branch(r,DECLARATION_MODE,permit,login if type(login)is dict else None)else None
   # Declaration startup flake: HTKK never reached its main window (original-starting), the
   # synthetic login saw no profile window, no permit was issued, nothing was staged.
@@ -372,7 +403,7 @@ def recover(status,case,source,builder,input_commit,get,records,send,actions_tok
  if len(ready)!=1:return False
  # The context suffix names the run's oracle (CONTEXT admits only reviewed suffixes).
  version=next((v for v in oracle.VERSIONS if v!=oracle.DEFAULT and case.endswith(oracle.status_context('',v))),oracle.DEFAULT)
- reason=classify(jobs,records(get(BUILDER,'actions/jobs/'+str(ready[0]['id'])+'/logs')),version)
+ reason=classify(jobs,records(get(BUILDER,'actions/jobs/'+str(ready[0]['id'])+'/logs')),version,collected=not report)
  if reason is None:return False
  send('https://api.github.com/repos/'+BUILDER+'/actions/runs/'+rid+'/rerun-failed-jobs',actions_token,{})
  retried.add(rid) # Prevent duplicate POSTs during eventual-consistency delays.

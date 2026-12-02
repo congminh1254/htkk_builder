@@ -76,6 +76,9 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: windows-latest
     timeout-minutes: 15
+    outputs:
+      # 'true' only once the case-status step below has itself posted this run's failure status.
+      failure_reported: ${{ steps.case_status.outputs.failure_reported }}
     env:
       # Source contracts contain official Vietnamese labels; never use Windows ACP.
       PYTHONUTF8: '1'
@@ -281,6 +284,7 @@ jobs:
         run: python ./scripts/report-native-sample.py
       - name: Report fixed native-case status privately
         if: always() && inputs.install_and_probe && steps.native_probe.outputs.credentials_safe == 'true' && steps.native_probe.outputs.supplier_stopped == 'true' && (inputs.gui_automation == 'gtgt-web-import-inspect' || inputs.gui_automation == 'gtgt-amendment-khbs-inspect' || inputs.gui_automation == 'declaration-web-import-inspect' || inputs.gui_automation == 'declaration-amendment-khbs-inspect')
+        id: case_status
         shell: pwsh
         env:
           SOURCE_STATUS_TOKEN: ${{ secrets.SOURCE_STATUS_TOKEN || secrets.SOURCE_READ_TOKEN }}
@@ -300,7 +304,7 @@ jobs:
     # This fresh Linux job never runs the supplier, private source or its outputs.
     # It may only downgrade a fixed case to failure after preflight/body/post-step
     # failure; an early successful callback is not whole-workflow acceptance.
-    if: always() && github.ref == 'refs/heads/main' && (inputs.gui_automation == 'gtgt-web-import-inspect' || inputs.gui_automation == 'gtgt-amendment-khbs-inspect' || inputs.gui_automation == 'declaration-web-import-inspect' || inputs.gui_automation == 'declaration-amendment-khbs-inspect') && (needs.readiness.result == 'failure' || needs.readiness.result == 'cancelled') && inputs.output_retention != 'collected'
+    if: always() && github.ref == 'refs/heads/main' && (inputs.gui_automation == 'gtgt-web-import-inspect' || inputs.gui_automation == 'gtgt-amendment-khbs-inspect' || inputs.gui_automation == 'declaration-web-import-inspect' || inputs.gui_automation == 'declaration-amendment-khbs-inspect') && (needs.readiness.result == 'failure' || needs.readiness.result == 'cancelled') && needs.readiness.outputs.failure_reported != 'true' && inputs.output_retention != 'collected'
     needs: readiness
     runs-on: ubuntu-latest
     timeout-minutes: 6

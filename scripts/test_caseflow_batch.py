@@ -40,6 +40,49 @@ class NativeCohortTests(unittest.TestCase):
  def test_pending_and_other_release_inputs_never_qualify_new_cohort(self):
   f=fixture();f['statuses'][0]['state']='pending';self.assertIsNone(batch.discover(f['publication'],BUILDER,f['statuses'],f['get']))
   f=fixture();f['publication']['cases'][0]['artifactCommit']='0'*40;self.assertIsNone(batch.discover(f['publication'],BUILDER,f['statuses'],f['get']))
+ def test_only_a_gating_retry_in_flight_extends_the_wait_and_never_qualifies(self):
+  f=fixture();context=f['statuses'][0]['context'];artifact=f['publication']['cases'][0]['artifactCommit']
+  f['statuses'][0].update(state='failure',description='failed input:'+artifact)
+  for outcome,expected in ((True,{context}),(False,None)):
+   retrying=set()
+   if outcome:self.assertIsNone(batch.discover(f['publication'],BUILDER,f['statuses'],f['get'],retry=lambda *a:True,retrying=retrying))
+   else:
+    with self.assertRaises(ValueError):batch.discover(f['publication'],BUILDER,f['statuses'],f['get'],retry=lambda *a:False,retrying=retrying)
+   self.assertEqual(retrying,expected or set())
+  # A plain pending gating case or a candidate retry never extends the wait.
+  f=fixture();f['statuses'][0]['state']='pending';retrying=set()
+  self.assertIsNone(batch.discover(f['publication'],BUILDER,f['statuses'],f['get'],retry=lambda *a:True,retrying=retrying));self.assertEqual(retrying,set())
+  f=fixture();registry=batch.registry
+  candidate=next(c for c in f['publication']['cases'] if not registry.CASES[c['caseId']]['releaseGate'])
+  f['statuses'].append({'context':registry.status_context(candidate['caseId']),'state':'failure','description':'failed input:'+candidate['artifactCommit'],'target_url':'https://github.com/'+batch.BUILDER+'/actions/runs/9'})
+  retrying=set();self.assertEqual(len(batch.discover(f['publication'],BUILDER,f['statuses'],f['get'],retry=lambda *a:True,retrying=retrying)['cases']),len(registry.GATE_CASES));self.assertEqual(retrying,set())
+  # The cohort deadline holds unless a gating retry is in flight; then RETRY_DEADLINE, and never beyond it.
+  self.assertFalse(batch.expired(batch.DEADLINE-1,0,set()));self.assertTrue(batch.expired(batch.DEADLINE,0,set()))
+  self.assertFalse(batch.expired(batch.DEADLINE,0,{context}));self.assertFalse(batch.expired(batch.RETRY_DEADLINE-1,0,{context}));self.assertTrue(batch.expired(batch.RETRY_DEADLINE,0,{context}))
+  self.assertGreater(batch.RETRY_DEADLINE,batch.DEADLINE)
+  # Release 46906118817: the retried gating run passed 2655 s after the gate started (16:10:43 - 15:26:28).
+  self.assertGreater(batch.RETRY_DEADLINE,2655+5*batch.POLL)
+  build=(ROOT.parent/'.github/workflows/build.yml').read_text()
+  self.assertGreaterEqual(int(build.split('timeout-minutes: ',1)[1].split('\n',1)[0])*60,45*60+batch.RETRY_DEADLINE+10*60)
+ def test_main_waits_for_a_gating_retry_past_the_cohort_deadline_but_not_past_its_own(self):
+  import os,unittest.mock as mock
+  for retrying_polls,expect_timeout_at in ((0,batch.DEADLINE),(10**6,batch.RETRY_DEADLINE)):
+   clock=[0.0];polls=[]
+   def discover(publication,builder,statuses,retry=None,retrying=None):
+    polls.append(clock[0])
+    if retrying_polls and retrying is not None:retrying.add('htkk-native/zero')
+    return None
+   def sleep(seconds):clock[0]+=seconds
+   with tempfile.TemporaryDirectory()as temp:
+    pathlib.Path(temp,'htkk-web-input-publication.json').write_bytes(b'{}')
+    with mock.patch.dict(os.environ,{'RUNNER_TEMP':temp,'COMMIT_SHA':SOURCE,'GITHUB_SHA':BUILDER}),\
+         mock.patch.object(batch.collector.cases,'publication',lambda body,commit:{'sourceCommit':SOURCE,'cases':[]}),\
+         mock.patch.object(batch.collector,'api',lambda repo,path:{'object':{'sha':SOURCE}}),\
+         mock.patch.object(batch.collector,'combined_statuses',lambda api,commit:[]),\
+         mock.patch.object(batch,'discover',discover),mock.patch.object(batch.time,'monotonic',lambda:clock[0]),\
+         mock.patch.object(batch.time,'sleep',sleep),mock.patch('builtins.print'):
+     with self.assertRaises(ValueError)as raised:batch.main()
+   self.assertEqual(str(raised.exception),'NATIVE_TIMEOUT');self.assertGreaterEqual(polls[-1],expect_timeout_at);self.assertLess(polls[-1],expect_timeout_at+batch.POLL)
  def test_stale_failure_is_not_current_failure(self):
   f=fixture();f['statuses'][0].update(state='failure',description='old input:'+'0'*40);self.assertIsNone(batch.discover(f['publication'],BUILDER,f['statuses'],f['get']))
   f['statuses'][0]['description']='failed input:'+f['publication']['cases'][0]['artifactCommit']

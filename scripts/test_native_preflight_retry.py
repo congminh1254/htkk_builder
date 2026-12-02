@@ -240,6 +240,96 @@ class NativePreflightRetry(unittest.TestCase):
   self.assertIn("fail('FILES')",(root/'publish-htkk-web-native-output.py').read_text(encoding='utf-8'))
   self.assertNotIn('waiting-main-menu',retry.PROFILE_SAVED.values())
 
+ def declaration_profile_close(self):
+  # Shape of runs 46913831482 / 46914303257 / 46914567640 (release 46906118817, declaration-web-import-inspect):
+  # profile saved (0002, 8 header checks), web input file checked, Close requested, owner still open at 120 s.
+  f=self.fixture('profile-close');r=f['records'][1];gui=r['guiReferenceAutomation']
+  r['guiReferenceAutomationMode']=gui['mode']=retry.DECLARATION_MODE
+  gui.update(waitSeconds=120,webInputVerified=True,webImportInputSha256='e'*64,webSourceSha='f'*40,webCaseId='01GTGT-TT89-no-activity-M11-2026',
+   declarationMenuClicked=False,declarationPeriodObserved=False,declarationSheetObserved=False,declarationTreeMatched=False,declarationUiWaitMask=0,khbsRound=0)
+  r.update(privateGtgtExportEvidence=None,privateWebNativeOutputEvidence=None,nativeDialogCueCounts={})
+  f['steps'][:]=[{'name':retry.PROBE,'conclusion':'failure'},{'name':retry.DECLARATION_RETAIN,'conclusion':'success'},{'name':retry.CASE_STATUS,'conclusion':'success'}]
+  f['records'][2:]=[dict(retry.DECLARATION_NOT_STAGED)]
+  return f
+ def test_declaration_profile_close_timeout_retries_only_before_any_declaration_step(self):
+  f=self.declaration_profile_close();self.assertEqual(retry.classify(f['jobs'],f['records']),'synthetic-profile-close-not-observed')
+  self.assertTrue(f['recover']());self.assertEqual(len(f['calls']),2);self.assertIn('/rerun-failed-jobs',f['calls'][0][0])
+  f['run'].update(run_attempt=2,status='completed',conclusion='failure');self.assertFalse(f['recover']());self.assertEqual(len(f['calls']),2)
+  gui_mutations={
+   'menu':('mainMenuObserved',True),'decl-menu':('declarationMenuClicked',True),'period':('declarationPeriodObserved',True),'sheet':('declarationSheetObserved',True),
+   'tree':('declarationTreeMatched',True),'ui-wait':('declarationUiWaitMask',1),'khbs':('khbsRound',1),'import':('roundtripImportCommandInvoked',True),
+   'export':('exportCommandInvoked',True),'export-hash':('exportSha256','a'*64),'tax-match':('webTaxValuesMatched',True),'edits':('webCaseEditCount',1),
+   'input-unverified':('webInputVerified',False),'input-hash':('webImportInputSha256',''),'source-hash':('webSourceSha','F'*40),'case-id':('webCaseId',None),
+   'closed':('profileClosed',True),'stage-later':('stage','declaration-menu-waiting'),'stage-terminal':('stage','declaration-profile-preconditions-not-matched'),
+   'status-failed':('status','failed'),'category':('failureCategory','dialog'),'header-mask':('savedHeaderMismatchMask',1),'dialog':('saveDialogKind','invalid-0015'),
+   'budget':('waitSeconds',30),'mode':('mode','gtgt-web-import-inspect'),'unknown-progress':('futureProgressFlag',True),'period-controls':('periodControls',{'cbo':{}}),
+  }
+  for name,(key,value) in gui_mutations.items():
+   f=self.declaration_profile_close();f['records'][1]['guiReferenceAutomation'][key]=value
+   self.assertIsNone(retry.classify(f['jobs'],f['records']),name);self.assertFalse(f['recover'](),name);self.assertEqual(f['calls'],[],name)
+  for name in ['permit-unissued','permit-absent','login','top-mode','tax','evidence','cue','cleanup','staged','retain-failed','published','reason']:
+   f=self.declaration_profile_close();r=f['records'][1]
+   if name=='permit-unissued':r['guiAutomationPermitBoundary']['authorizationAttempted']=False
+   if name=='permit-absent':r['guiAutomationPermitBoundary']['absentAfterCleanup']=True
+   if name=='login':r['syntheticLogin']['profileSaveCloseMatched']=False
+   if name=='top-mode':r['guiReferenceAutomationMode']='declaration-amendment-khbs-inspect'
+   if name=='tax':r['taxDataUsed']=True
+   if name=='evidence':r['privateWebNativeOutputEvidence']={'status':'retained'}
+   if name=='cue':r['nativeDialogCueCounts']={'message':1}
+   if name=='cleanup':r['supplierProcessBoundary']['jobEmpty']=False
+   if name=='staged':f['records'][2]['status']='staged'
+   if name=='retain-failed':f['steps'][1]['conclusion']='failure'
+   if name=='published':f['records'].append({'format':'htkk-web-native-output-publication-status-v1','status':'rejected','code':'FILES'})
+   if name=='reason':r['blockedReason']='TAX_ID_ORACLE_NOT_VERIFIED'
+   self.assertIsNone(retry.classify(f['jobs'],f['records']),name);self.assertFalse(f['recover'](),name);self.assertEqual(f['calls'],[],name)
+ def test_profile_close_classification_matches_declaration_driver(self):
+  # The declaration driver checks its web input before the close and requests the same original close as the GTGT driver.
+  decl=(pathlib.Path(__file__).parent/'HtkkDeclarationWebImport.cs').read_text(encoding='utf-8')
+  checked=decl.index('if(declarationPlan==null){SetStage(HtkkAutomationStage.DeclarationWebInputChecking);Record();VerifyDeclarationWebInput();}')
+  self.assertLess(checked,decl.index('profileLifecycle.RequestClose()'));self.assertLess(decl.index('profileLifecycle.RequestClose()'),decl.index('List<Form> menus=new List<Form>()'))
+  self.assertIn("elseif($GuiAutomation -eq 'declaration-web-import-inspect'){120}",(pathlib.Path(__file__).parent/'probe-htkk-windows.ps1').read_text(encoding='utf-8'))
+  self.assertGreaterEqual(120,retry.PROFILE_CLOSE_LIMIT)
+ def test_failure_callback_must_be_on_record_before_any_classification(self):
+  # report_failure ran, or was skipped by design: always for a collected case, and for a direct case only after the
+  # readiness job's own case-status step posted this run's failure (failure_reported) once the probe step failed.
+  f=self.declaration_profile_close();reason='synthetic-profile-close-not-observed'
+  callback=f['jobs']['jobs'][1]
+  for conclusion,collected,expected in (('success',False,reason),('success',True,reason),('skipped',False,reason),('skipped',True,reason),
+                                        ('failure',False,None),('failure',True,None),('cancelled',True,None),(None,True,None)):
+   callback['conclusion']=conclusion;self.assertEqual(retry.classify(f['jobs'],f['records'],collected=collected),expected,(conclusion,collected))
+  callback['conclusion']='skipped'
+  # A failed case-status step is an unknown second failure in either mode.
+  f['steps'][2]['conclusion']='failure';self.assertIsNone(retry.classify(f['jobs'],f['records']));self.assertIsNone(retry.classify(f['jobs'],f['records'],collected=True))
+  f['steps'][2]['conclusion']='skipped';self.assertIsNone(retry.classify(f['jobs'],f['records']))
+  del f['steps'][2];self.assertIsNone(retry.classify(f['jobs'],f['records']));self.assertEqual(retry.classify(f['jobs'],f['records'],collected=True),reason)
+  f=self.declaration_profile_close();f['jobs']['jobs'].append({'name':'report_failure','conclusion':'skipped'});f['jobs']['total_count']=3
+  self.assertIsNone(retry.classify(f['jobs'],f['records'],collected=True))
+  f=self.declaration_profile_close();del f['jobs']['jobs'][1];f['jobs']['total_count']=1;self.assertIsNone(retry.classify(f['jobs'],f['records'],collected=True))
+  # A collected run (report=False: no per-case status, so no status token) reaches the classification with its skipped callback.
+  f=self.declaration_profile_close();f['jobs']['jobs'][1]['conclusion']='skipped';del f['steps'][2]
+  self.assertFalse(f['recover']());self.assertEqual(f['calls'],[])
+  self.assertTrue(retry.recover(f['status'],'htkk-native/zero',SOURCE,BUILDER,INPUT,f['get'],lambda x:x,f['send'],'actions-placeholder',None,set(),report=False))
+  self.assertEqual(len(f['calls']),1);self.assertIn('/rerun-failed-jobs',f['calls'][0][0])
+ def test_direct_case_failure_is_reported_once_and_skips_the_queued_linux_callback(self):
+  root=pathlib.Path(__file__).parent;workflow=(root.parent/'.github/workflows/probe-htkk-windows.yml').read_text(encoding='utf-8')
+  ready=workflow[workflow.index('  readiness:'):workflow.index('  report_failure:')];failure=workflow[workflow.index('  report_failure:'):]
+  self.assertIn("    outputs:\n      # 'true' only once the case-status step below has itself posted this run's failure status.\n      failure_reported: ${{ steps.case_status.outputs.failure_reported }}\n",ready)
+  step=ready[ready.index('      - name: '+retry.CASE_STATUS):]
+  self.assertIn('\n        id: case_status\n',step[:step.index('run: python ./scripts/report-native-case.py')]);self.assertIn('run: python ./scripts/report-native-case.py',step)
+  self.assertEqual(ready.count('steps.case_status.outputs'),1)
+  self.assertIn("&& needs.readiness.outputs.failure_reported != 'true' &&",failure.split('\n    needs:',1)[0])
+  import importlib.util,os,tempfile,unittest.mock as mock
+  spec=importlib.util.spec_from_file_location('report_native_case_output',root/'report-native-case.py');report=importlib.util.module_from_spec(spec);spec.loader.exec_module(report)
+  for result,published,expected in (('failure',True,'failure_reported=true\n'),('cancelled',True,'failure_reported=true\n'),('success',True,''),('failure',False,'')):
+   with tempfile.TemporaryDirectory()as folder:
+    output=os.path.join(folder,'output');open(output,'w').close()
+    env={'GITHUB_REPOSITORY':report.dispatch.BUILDER,'COMMIT_SHA':SOURCE,'WEB_CASE_ID':next(iter(report.dispatch.CASES)),'PROBE_RESULT':result,'GITHUB_SERVER_URL':'https://github.com','GITHUB_RUN_ID':'123','GITHUB_OUTPUT':output}
+    with mock.patch.dict(os.environ,env,clear=True),mock.patch.object(report,'publish_status',lambda *a,**k:published),mock.patch('builtins.print'):report.main()
+    with open(output)as stream:self.assertEqual(stream.read(),expected,(result,published))
+   with tempfile.TemporaryDirectory()as folder:
+    output=os.path.join(folder,'output');open(output,'w').close()
+    with mock.patch.dict(os.environ,dict(env,GITHUB_OUTPUT=output,NATIVE_OUTPUT_RETENTION='collected'),clear=True),mock.patch.object(report,'publish_status',lambda *a,**k:True),mock.patch('builtins.print'):report.main()
+    with open(output)as stream:self.assertEqual(stream.read(),'')
  def test_framework_process_timeout_in_any_valid_running_phase_retries_once(self):
   # Run42226715731: the clean Framework UIA child timed out in phase 'cmdlets', before HTKK starts.
   for phase in retry.FRAMEWORK_RUNNING_PHASES:

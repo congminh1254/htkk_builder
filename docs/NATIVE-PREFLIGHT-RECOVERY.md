@@ -88,3 +88,47 @@ now caught by `test_csharp_parse.py`). 73 are terminal comparison stages (`decla
 | Framework UIA `process-timeout` in phase `cmdlets` / `modules-loading` | 4 | 46419790321 | Slow clean WinPS start | Unchanged. The hard 30 s limit is a deliberate decision (UIA-FRAMEWORK-ASSEMBLY-LOAD.md), and the gate's classified retry already covers it. |
 | Fetch or retention `AUTH` (HTTP 403) in two bursts on 2026-11-27 (4 fetch, 30 retention) | 34 | 46053356409 | Likely a secondary rate limit across about 170 concurrent jobs on one token. The 403 carried no rate-limit header, so it is classified as an authorization failure. | Not changed in the jobs, where a bare 403 still never retries. The collector waits once on a bare 403 (see NATIVE-OUTPUT-COLLECTOR.md). |
 | Singletons: `root-exited`, `gtgt-export-original-writing`, `gtgt-period-confirm-invoking`, KHBS post-save timeout, synthetic login next window | 6 | 46112620593 | Unknown | Not changed. |
+
+
+## Release 46906118817 (2 December 2026): the gate timed out, it did not reject a case
+
+258 cases (13 gating) were dispatched between 15:19 and 15:26 UTC; that is why every run, failed or not, was created in
+that window. 17 runs failed on attempt 1, all of them collected candidates, which never gate the cohort
+(`01GTGT-TT89-no-activity-M11-2026` is a candidate, not a gating case). The cohort was rejected by `NATIVE_TIMEOUT`:
+
+| Time (UTC) | Gating case `01GTGT-sale5-half-M10-2026`, run 46913177383 |
+| --- | --- |
+| 15:29:24 | attempt 1 readiness fails (`timed-out` at `gtgt-export-file-dialog-waiting`) and posts its own failure status |
+| 15:29:24 to 15:49:55 | the Linux `report_failure` job waits for a runner behind the cohort backlog; the run cannot be re-run until it completes |
+| 15:50:56 | the gate classifies `gui-pre-export-timeout` and queues the one retry |
+| 16:03:37 | attempt 2 readiness starts, when the backlog has drained |
+| 16:07:07 | the gate's 2400 s deadline (from 15:26:28) has passed: `Native cohort rejected` |
+| 16:10:43 | attempt 2 passes |
+
+The readiness probe logs `failureCategory: none` because a timeout is not a terminal category, and
+`applicationEvents.providerQueryFailureCount: 1` appears in every passing run too: neither is the cause. What fails is
+the GUI result: `status: timed-out` with the stage it was waiting at.
+
+Changes:
+
+- The readiness job's case-status step sets the job output `failure_reported` once it has itself posted this run's
+  failure; `report_failure` is then skipped, so a failed run completes at once instead of waiting for a Linux runner.
+  The classification accepts a skipped `report_failure` only for a collected case (the workflow never runs it there) or
+  when that case-status step succeeded after the probe step failed.
+- Collected candidates never got their classified retry: the classification required `report_failure` to have
+  succeeded, and that job never runs for a collected case. The collector's recover passes `report=False`, which now
+  means exactly that skip.
+- While a gating case waits for its classified retry, the gate waits up to `RETRY_DEADLINE` (3600 s) instead of
+  `DEADLINE` (2400 s): a retry queued after the dispatch cannot start before the backlog drains. The release job's
+  timeout is 120 minutes. The retried run must still pass every check.
+- `synthetic-profile-close-not-observed` now also covers `declaration-web-import-inspect` (runs 46913831482,
+  46914303257, 46914567640; earlier 46813760037 and 46895737716): Save 0002 and all 8 header checks matched, the web input
+  file was checked (`webInputVerified`, both hashes), the original close was requested (and repeated by
+  `RepeatCloseIfDue`), and the owner was still open at the 120 s limit. Every other GUI field must be unprogressed, the
+  permit attestation must show an attempted authorization, the declaration retain step must report `not-staged`, and no
+  private evidence or dialog cue may exist.
+
+Not retried, as before: the KHBS `declaration-export-not-matched` / `declaration-import-tick-not-matched` stages (11 runs,
+the same cases fail in other releases: real mismatches), and in this release a KHBS-mode startup window, a tax-id oracle
+timeout in `gtgt-amendment-khbs-inspect` (no category exists for those modes) and the 04NTNN compiler self-test (now
+retried for a collected case through `windows-selftest-fixture-failed`).
