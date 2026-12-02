@@ -1361,3 +1361,20 @@ non-gating cases (HTKK 5.8.2, pins of htkk_web 0cc78318, every flag off there, p
 The days are those of the matched lần đầu cases 03NTNN-occurrence-D20-10-2026 and 01NTNN-occurrence-D20-09-2026 (HTKK 5.8.2 refuses
 an I9 day period after 30/09/2026). The J1 rounds are imported then their rates typed again (KhbsImportTick); the I9 rounds are
 imported. Adapters `01-ntnn-tt80-2.5.1-khbs` and `03-ntnn-tt80-3.0.8-khbs` also take those days.
+
+### D1 01-2 W2 cases in release 46787791745 (builder 934fd21, web input unchanged: same bytes and SHA-256 as release 46631906629)
+
+Both runs ended at the probe deadline (`waitSeconds` 420; probe step 02:39:54 → 02:47:54, against 65 s in run 46636852843) with
+`declarationKhbsRound` 0 and `declarationKhbsStepMask` 0, so the 01-2 restoration of 242cfb5 (phase `khbs-annex12-restore`, entered
+from `DeclarationKhbsInputDone`) was never reached:
+- `01GTGT-khbs-annex12-remove-M10-2026` (46792303839): the lần đầu import succeeded (`roundtripImportSucceeded`, path matched) and the
+  last record is stage `declaration-import-sheet-checking` with `declarationImportSheetMatched` false. The `import-inspect` phase ends
+  the run itself after 3 s (sheet not matched) or 20 s (owner not ready); neither terminal stage was recorded, so the automation
+  stopped being called on the UI thread right after the success message was closed.
+- `01GTGT-khbs-annex12-only-M10-2026` (46792306619): the last record is stage `gtgt-import-original-reading`, the file dialog submitted
+  but `roundtripImportSucceeded` and `roundtripImportPathMatched` false: the same stall one step earlier, inside the original import.
+Same period dialog as before (`periodGeographyMatched` true, `declarationPeriodGeographyMask` 65535: the first pass matched, so 934fd21's
+second pass did not run). The D1 case without 01-2 (`01GTGT-khbs-ct21-on-to-sale-M10-2026`, 46792301356) passed on the same builder, and
+in release 46631906629 both 01-2 cases passed this import in seconds and stopped later at Ghi (0015). Nothing in the records tells which
+original call held the UI thread (no visible form count, foreground kind 0), so the cause is not settled and no driver change is made.
+What would settle it: a record of the original forms and the UI-thread heartbeat while `import-inspect` / the import waits.
