@@ -117,6 +117,53 @@ CASES = {
     # that table. Decides: whether the KHBS import (RevertFromXml) and "Tổng hợp KHBS" keep the row, and the texts of its combo cells.
     '01GTGT-TT89-khbs-refund-recovery-M10-2026': {'producerCase': 'gtgt01-tt89-khbs-refund-recovery-m10-2026', 'menuId': 'Z5', 'soLan': 1, 'web': (8746, 'e79ee2a6e5422917a3cf63a0ce2efe6e25ce91c3fa3fe60a36914fdf4a37677f'), 'original': _ORIGINAL, 'prior': None, 'leafTarget': 304,
         'expected': {'rows': ['[27]', '[28]', '[32]', '[33]', '[34]', '[35]', '[36]', '[40a]', '[40]'], 'subitems': [], 'tongCong7': '200000', 'tongCong8': '0', 'ct10': '0', 'ct3a_1': '', 'ct3a_2': '0', 'ct3b': '0'}},
+    # ---- W10 observation cases (htkk_web gtgt01Tt89KhbsW10ReferenceCases; gates GTGT01_TT89_KHBS_PL018_RELEASED and
+    # GTGT01_TT89_KHBS_PL012_RELEASED, both off), not yet run. Expected values: htkk_web's static reading (docs/NGHIEP-VU-01-GTGT-TT89.md
+    # "Bổ sung kèm phụ lục W10"); a differing export is retained (catalogueTexts).
+    # PL 01-8/GTGT (5%) on both versions (htkk_web gate GTGT01_TT89_KHBS_PL018_RELEASED, off): the lần đầu is the input of the native-matched
+    # 01GTGT-TT89-pl018-5pct-M10-2026 (HTKK 5.8.5 run 46082493694); the bổ sung adds [26] 10.000.000 outside the refund. htkk_web reading of HTKK
+    # 5.8.4 / 5.8.5: GetDMToKhaiPhuLucKHBS lists only the MapMCT Z5 sheet indexes with a 01-1 item (0, 1, 2, 3, 4, 9), none for the 01-8
+    # sheets, so 01-1/KHBS keeps the tờ khai group ([26], [34]). Decides: no 01-8 group, and the bổ sung keeps the annex as imported.
+    '01GTGT-TT89-khbs-pl018-5pct-M10-2026': {'producerCase': 'gtgt01-tt89-khbs-pl018-5pct-m10-2026', 'menuId': 'Z5', 'soLan': 1, 'web': (12774, '31be45e78b1b355867042929aefa960c4ab0799f380ef594cc711b10b22a201c'), 'original': (9636, '24df5c5a9bb8dfd70585349826de86f5ac9c55902cd8c5b40a98aa9070c7bdfb'), 'prior': None, 'leafTarget': 446,
+        'annexParts': ('Pluc_01_8_2_GTGT',), 'expected': {"rows": ["[26]", "[34]"], "subitems": [], "tongCong7": "0", "tongCong8": "0", "ct10": "0", "ct3a_1": "", "ct3a_2": "0", "ct3b": "0"}},
+    # The same with 01-8/GTGT (Xuất khẩu) (01GTGT-TT89-pl018-xk-M10-2026, run 46082496553).
+    '01GTGT-TT89-khbs-pl018-xk-M10-2026': {'producerCase': 'gtgt01-tt89-khbs-pl018-xk-m10-2026', 'menuId': 'Z5', 'soLan': 1, 'web': (14863, '872369cedd03ddb787fee8cd2c68473f8351299dc6775783c79266e7b18d2d4f'), 'original': (11721, 'bba7c511345456cb1e6515835be025f5a07c328a6a14619c8de873d5df20771b'), 'prior': None, 'leafTarget': 506,
+        'annexParts': ('Pluc_01_8_1_GTGT',), 'expected': {"rows": ["[26]", "[34]"], "subitems": [], "tongCong7": "0", "tongCong8": "0", "ct10": "0", "ct3a_1": "", "ct3a_2": "0", "ct3b": "0"}},
+    # The same with 01-8/GTGT (Giải thể, phá sản) (01GTGT-TT89-pl018-gt-M10-2026, run 46082499257).
+    '01GTGT-TT89-khbs-pl018-gt-M10-2026': {'producerCase': 'gtgt01-tt89-khbs-pl018-gt-m10-2026', 'menuId': 'Z5', 'soLan': 1, 'web': (11266, 'bc6b2728bec4d22f08e10dd7fcf884abf17df2cba840db1fd5b23ab641feec75'), 'original': (8132, '566d7b689f6d9bb789f0b389b7459f6a9d2014e1c5854cc4b43e6bf0a55e068d'), 'prior': None, 'leafTarget': 357,
+        'annexParts': ('Pluc_01_8_3_GTGT',), 'expected': {"rows": ["[26]", "[34]"], "subitems": [], "tongCong7": "0", "tongCong8": "0", "ct10": "0", "ct3a_1": "", "ct3a_2": "0", "ct3b": "0"}},
+    # Bổ sung LẦN 2 on the 5% case ([26] 10.000.000 -> 20.000.000 against bs1).
+    '01GTGT-TT89-khbs-pl018-lan2-M10-2026': {'producerCase': 'gtgt01-tt89-khbs-pl018-lan2-m10-2026', 'menuId': 'Z5', 'soLan': 2, 'web': (12783, '4eb0493fac9543967234ccab29ea2ad787f589e798d06c0e1219e40465b9cf6b'), 'original': (9636, '24df5c5a9bb8dfd70585349826de86f5ac9c55902cd8c5b40a98aa9070c7bdfb'), 'prior': (12774, '31be45e78b1b355867042929aefa960c4ab0799f380ef594cc711b10b22a201c'), 'leafTarget': 446,
+        'annexParts': ('Pluc_01_8_2_GTGT',), 'expected': {"rows": ["[26]", "[34]"], "subitems": [], "tongCong7": "0", "tongCong8": "0", "ct10": "0", "ct3a_1": "", "ct3a_2": "0", "ct3b": "0"}},
+    # 01-8/GTGT (5%) ADDED by the bổ sung (round 0 without it, KhbsAnnexAddedCaseIds): the lần đầu carried [41] 300.000.000 forward ([42] 0),
+    # the bổ sung asks for the refund ([42] 300.000.000, Header B199). Rows [42] (LoaiThue 2, tiểu mục 7551: Muc_III +300.000.000) and [43]
+    # (LoaiThue 1, path_1: no Muc_II row). Decides: whether HTKK takes [42] in a bổ sung, and Muc_III.
+    '01GTGT-TT89-khbs-pl018-add-annex-M10-2026': {'producerCase': 'gtgt01-tt89-khbs-pl018-add-annex-m10-2026', 'menuId': 'Z5', 'soLan': 1, 'web': (12855, '1e02954b1690e4365849fccf9dfa250ad97acf3f005c1aaadca6b139105087a4'), 'original': (3288, '5927459d97d287073d255b50bf1bedb87839b35bd28b7f34ebe2a8dfe624cc5c'), 'prior': None, 'leafTarget': 446,
+        'annexParts': ('Pluc_01_8_2_GTGT',), 'originalAnnexParts': (), 'expected': {"rows": ["[42]", "[43]"], "subitems": [], "tongCong7": "0", "tongCong8": "-300000000", "ct10": "0", "ct3a_1": "", "ct3a_2": "0", "ct3b": "0", "refund": [["7551", "300000000"]], "ct13": "300000000"}},
+    # PL 01-2/GTGT on both versions, ONLY 01-2 changed (htkk_web gate GTGT01_TT89_KHBS_PL012_RELEASED, off): the lần đầu is the input of the
+    # native-matched 01GTGT-TT89-pl012-M10-2026 (HTKK 5.8.5 run 46117879570); plant 2 33,33/66,67 -> 40,00/60,00. htkk_web reading (the D1
+    # bodies of CollectionDynamic01_1_KHBS / CollectionDetailSoThuePhaiNopTungTinh_01_KHBS, native-matched on HTKK 5.8.2): group 002601 with
+    # [11] x 2, [12] x 2 (keys path_20 - xã - tỉnh - CQT), no tờ khai group (RemoveTableF7IfNull), Muc_I.2 +/-2.001.000 (tiểu mục 1701).
+    '01GTGT-TT89-khbs-pl012-only-M10-2026': {'producerCase': 'gtgt01-tt89-khbs-pl012-only-m10-2026', 'menuId': 'Z5', 'soLan': 1, 'web': (10531, 'd06732bcdc509d2990b16850e8adfb0d5afd2aee90e5b24ad4ae711185f9a5d0'), 'original': (5646, '1402ee5c0879be3c93cfb76f65818f5ea03c968e7f2e3419fc98ff3b7bf950ba'), 'prior': None, 'leafTarget': 322,
+        'annexParts': ('PLuc_01_2_GTGT',), 'expected': {"rows": [], "pl012Rows": ["[11]", "[11]", "[12]", "[12]"], "allocation": [["9999999997-002", "21501001", "2001000"], ["9999999997-002", "10309019", "-2001000"]], "ct11": "0", "subitems": [], "tongCong7": "0", "tongCong8": "0", "ct10": "0", "ct3a_1": "", "ct3a_2": "0", "ct3b": "0"}},
+    # Tờ khai and 01-2 raised ([32] +100.000.000, plant 1 [10] 120.000.001): nine main rows, [12] x 2; Muc_I.2 plant 1 Hà Nội / Hải Phòng
+    # +10.000.000; ct11 20.000.000 with ct10 0 ([40] has no tiểu mục), so ct3a_1 is the ngày lập and ct3b = AA38 = 0.03% x P71 x O49 = 0.
+    '01GTGT-TT89-khbs-pl012-increase-M10-2026': {'producerCase': 'gtgt01-tt89-khbs-pl012-increase-m10-2026', 'menuId': 'Z5', 'soLan': 1, 'web': (12765, '347310530fcd381179bd881577a1ea21d8c7ab49b39882aef68359412758a0d5'), 'original': (5646, '1402ee5c0879be3c93cfb76f65818f5ea03c968e7f2e3419fc98ff3b7bf950ba'), 'prior': None, 'leafTarget': 415,
+        'annexParts': ('PLuc_01_2_GTGT',), 'expected': {"rows": ["[27]", "[28]", "[32]", "[33]", "[34]", "[35]", "[36]", "[40a]", "[40]"], "pl012Rows": ["[12]", "[12]"], "allocation": [["9999999997-001", "10129087", "10000000"], ["9999999997-001", "10309019", "10000000"]], "ct11": "20000000", "subitems": [], "tongCong7": "30000000", "tongCong8": "0", "ct10": "0", "ct3a_1": "2026-11-13", "ct3a_2": "0", "ct3b": "0"}},
+    # Bổ sung LẦN 2 on it (plant 1 [10] 140.000.001, [32] 2.200.000.000).
+    '01GTGT-TT89-khbs-pl012-lan2-M10-2026': {'producerCase': 'gtgt01-tt89-khbs-pl012-lan2-m10-2026', 'menuId': 'Z5', 'soLan': 2, 'web': (12765, 'b92c039898630d181b8dd35a45ec82fb08ad073ac2a4ad0be1fd625beb002a37'), 'original': (5646, '1402ee5c0879be3c93cfb76f65818f5ea03c968e7f2e3419fc98ff3b7bf950ba'), 'prior': (12765, '347310530fcd381179bd881577a1ea21d8c7ab49b39882aef68359412758a0d5'), 'leafTarget': 415,
+        'annexParts': ('PLuc_01_2_GTGT',), 'expected': {"rows": ["[27]", "[28]", "[32]", "[33]", "[34]", "[35]", "[36]", "[40a]", "[40]"], "pl012Rows": ["[12]", "[12]"], "allocation": [["9999999997-001", "10129087", "10000000"], ["9999999997-001", "10309019", "10000000"]], "ct11": "20000000", "subitems": [], "tongCong7": "30000000", "tongCong8": "0", "ct10": "0", "ct3a_1": "2026-11-13", "ct3a_2": "0", "ct3b": "0"}},
+    # The increase on quý 4/2026 (hạn nộp 31/01/2027).
+    '01GTGT-TT89-khbs-pl012-Q4-2026': {'producerCase': 'gtgt01-tt89-khbs-pl012-q4-2026', 'menuId': 'Z5', 'period': _Q4, 'soLan': 1, 'web': (12762, '864931495be23c5d90d67aec6157ee33ee59069c007f390096ffba110056dc10'), 'original': (5645, '160928feb51a9c89cb3dd6db6a9349f9ddcd6c6f8ba2bcbe8e781d96291de9ac'), 'prior': None, 'leafTarget': 415,
+        'annexParts': ('PLuc_01_2_GTGT',), 'expected': {"rows": ["[27]", "[28]", "[32]", "[33]", "[34]", "[35]", "[36]", "[40a]", "[40]"], "pl012Rows": ["[12]", "[12]"], "allocation": [["9999999997-001", "10129087", "10000000"], ["9999999997-001", "10309019", "10000000"]], "ct11": "20000000", "subitems": [], "tongCong7": "30000000", "tongCong8": "0", "ct10": "0", "ct3a_1": "2026-11-13", "ct3a_2": "0", "ct3b": "0"}},
+    # 01-2/GTGT ADDED by the bổ sung (round 0 without it): ReadSheet_LanTruoc(1) null, every current row against 0 ([11] x 4, [12] x 4),
+    # no tờ khai group; Muc_I.2 the four groups, ct11 130.000.002.
+    '01GTGT-TT89-khbs-pl012-add-annex-M10-2026': {'producerCase': 'gtgt01-tt89-khbs-pl012-add-annex-m10-2026', 'menuId': 'Z5', 'soLan': 1, 'web': (12996, 'ac0a8a939e0c11ba06eca87ec87cfdddc6b59000e9334222f66cf68258fd82a1'), 'original': (3271, 'e10caa3bf1c7427a89122482cf32eb216e03bca5ba56318bdf981b5f12dc290d'), 'prior': None, 'leafTarget': 400,
+        'annexParts': ('PLuc_01_2_GTGT',), 'originalAnnexParts': (), 'expected': {"rows": [], "pl012Rows": ["[11]", "[11]", "[11]", "[11]", "[12]", "[12]", "[12]", "[12]"], "allocation": [["9999999997-001", "10129087", "50000001"], ["9999999997-001", "10309019", "50000001"], ["9999999997-002", "21501001", "9999000"], ["9999999997-002", "10309019", "20001000"]], "ct11": "130000002", "subitems": [], "tongCong7": "130000002", "tongCong8": "0", "ct10": "0", "ct3a_1": "2026-11-13", "ct3a_2": "0", "ct3b": "0"}},
+    # A location MOVED (plant 1's nhà máy row Hải Phòng -> Thái Nguyên, 50,00%): pass 1 the new key against 0, pass 2 the old key against 0;
+    # Muc_I.2 +/-50.000.001, ct11 0.
+    '01GTGT-TT89-khbs-pl012-move-location-M10-2026': {'producerCase': 'gtgt01-tt89-khbs-pl012-move-location-m10-2026', 'menuId': 'Z5', 'soLan': 1, 'web': (10544, '8c5fcdf67e7051b30159916176b8e10f258dddb50dc66e23b851e13a1fd7aab9'), 'original': (5646, '1402ee5c0879be3c93cfb76f65818f5ea03c968e7f2e3419fc98ff3b7bf950ba'), 'prior': None, 'leafTarget': 322,
+        'annexParts': ('PLuc_01_2_GTGT',), 'expected': {"rows": [], "pl012Rows": ["[11]", "[11]", "[12]", "[12]"], "allocation": [["9999999997-001", "21501001", "50000001"], ["9999999997-001", "10309019", "-50000001"]], "ct11": "0", "subitems": [], "tongCong7": "0", "tongCong8": "0", "ct10": "0", "ct3a_1": "", "ct3a_2": "0", "ct3b": "0"}},
 }
 # Public HTKK catalogue texts of Z5: Menu.xml sheet name and MaHoSo of the tờ khai, the MapMCT Z5 MauToKhai, the MCT codes and
 # captions of its 30 main-sheet items (as written there), and the DM_MaTM names of tiểu mục 1701 and 7551.
@@ -166,8 +213,13 @@ _NQ204_ITEMS = (
     ('(6)', 'Tổng cộng thuế GTGT của hàng hóa, dịch vụ bán ra được giảm'),
     ('[09]', 'Chênh lệch thuế GTGT của hàng hoá, dịch vụ bán ra và mua vào trong kỳ được áp dụng mức thuế suất thuế giá trị gia tăng 8%'),
 )
+# W10: the 01-2/GTGT group of 01-1/KHBS and Muc_I.2: the MapMCT SheetName, the Menu MaHoSo of sheet 01_2 (exact name), and the codes
+# and captions of the three dynamic items of SheetIndex 1 as written (UpdateCtForDoiTac drops the "[nn] - " prefix).
+_PL012_SHEET = ('01-2/GTGT', '002601')
+_PL012_ITEMS = (('[10]', 'Số thuế GTGT phải nộp của nhà máy thủy điện'), ('[11]', 'Tỷ lệ phân bổ (%)'), ('[12]', 'Số thuế phải nộp [12]=[11]x [10]'))
 CATALOGUE_TEXTS = frozenset(_SHEETS + tuple(code for code, _ in _ITEMS) + tuple(caption for _, caption in _ITEMS) + _SUBITEMS
-                            + _NQ204_SHEET + tuple(code for code, _ in _NQ204_ITEMS) + tuple(caption for _, caption in _NQ204_ITEMS))
+                            + _NQ204_SHEET + tuple(code for code, _ in _NQ204_ITEMS) + tuple(caption for _, caption in _NQ204_ITEMS)
+                            + _PL012_SHEET + tuple(code for code, _ in _PL012_ITEMS) + tuple(caption for _, caption in _PL012_ITEMS))
 for _spec in CASES.values():
     _spec['catalogueTexts'] = CATALOGUE_TEXTS
     _spec['inputMode'] = IMPORT
