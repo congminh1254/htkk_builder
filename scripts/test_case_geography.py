@@ -163,7 +163,12 @@ class Harness(unittest.TestCase):
         # Y7 5.8.5 enables the place panel only once 02/BK-KTBĐS is ticked (run 46781045525, mask 4373): an unmatched place is
         # chosen again after the annexes.
         annexes = driver.index('SelectDeclarationAnnexes(period);')
-        self.assertIn('if(!periodGeographyMatched){', driver[annexes:annexes + 600])
+        second = driver.index('if(!periodGeographyMatched){', annexes)
+        self.assertLess(second - annexes, 600)
+        # The second pass reloads the annex list (LoadPhuLucSpread via cboCQTChiCuc; run 46841290949 refused with 0670), so the
+        # annexes are ticked again inside it.
+        block = driver[second:driver.index('periodDescriptions.Clear();', second)]
+        self.assertIn('SelectDeclarationAnnexes(period);', block)
         self.assertEqual(driver.count('ObservedGeography(period,"cboTinh",0,place.ProvinceCode,place.ProvinceName,"MaTinh","TenTinh")'), 2)
         self.assertNotIn('"10129087"', driver); self.assertNotIn('"Thuế cơ sở 16 Thành phố Hà Nội"', driver)
         # The case id is read from the staged sidecar once, and the later input check must see the same id.

@@ -404,6 +404,10 @@ public sealed partial class HtkkGuiReferenceAutomation {
    if(VisibleNamed(period,"cboCQTCuc")){SetStage(HtkkAutomationStage.GtgtPeriodTaxheadSelecting);Record();geography=ObservedGeography(period,"cboCQTCuc",8,place.HeadCode,place.HeadName,"maCQTCapCuc","tenCQTCapCuc")&&geography;}
    if(VisibleNamed(period,"cboCQTChiCuc")){SetStage(HtkkAutomationStage.GtgtPeriodTaxlocalSelecting);Record();geography=ObservedGeography(period,"cboCQTChiCuc",12,place.OfficeCode,place.OfficeName,"maCQTQuanLy","tenCQTQuanLy")&&geography;}
    periodGeographyMatched=geography;
+   // The ward chosen now moves cboCQTChiCuc to the property's office, and cboCQTChiCuc_SelectedIndexChanged reloads the annex list
+   // (LoadPhuLucSpread), unticking 02/BK-KTBĐS: btnDongY then refused with 0670 "Tờ khai bắt buộc đính kèm 1 trong 2 phụ lục" (run
+   // 46841290949: mask 56831, place matched). The annexes are ticked again; the tick sets the CQT combos from the same xã.
+   SelectDeclarationAnnexes(period);
   }
   periodDescriptions.Clear();periodControlCount=0;int visited=0;DescribePeriod(period,ref visited);
   declarationPeriodMatched=periodDateMatched&&periodFirstMatched&&periodGeographyMatched&&settlementMatched;
