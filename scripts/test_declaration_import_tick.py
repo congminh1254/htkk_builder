@@ -345,7 +345,7 @@ class PbtPlans(unittest.TestCase):
         self.assertIn('int mask=(declarationTickEntryMask&32768)!=0?0:4096;', combo)
         self.assertIn('if(hits>1)mask|=8192;', combo)
         body = CODE[CODE.index('private int DeclarationTickEnterByKey('):CODE.index('private void DeclarationTickCombo(')]
-        for required in ('DeclarationColumnVisible(sheet,column+1)){from=column+1;key="{LEFT}";entry|=1;}', 'DeclarationColumnVisible(sheet,column-1)){from=column-1;key="{RIGHT}";entry|=2;}',
+        for required in ('int span=DeclarationCellSpan(sheet,row,column);', 'DeclarationColumnVisible(sheet,column+span)){from=column+span;key="{LEFT}";entry|=1;}', 'DeclarationColumnVisible(sheet,column-1)){from=column-1;key="{RIGHT}";entry|=2;}',
                          'DeclarationEntrySelect(grid,sheet,row,from);', 'Get(grid,"EditingControl")!=null', 'SendKeys.SendWait(key);', 'return 17;', 'return 21;',
                          'CellText(sheet,row,column)!=before'):
             self.assertIn(required, body)
@@ -471,7 +471,7 @@ class ComboNothingSelected(unittest.TestCase):
         # Run 43827106248 (code 18, open mask 3): F4 opened the list, but the grid lost the focus to it; the full editor guard
         # is not required while the list is open, the item is chosen by DOWN and committed by ENTER.
         body = CODE[CODE.index('private void EditDeclarationTickCombo('):CODE.index('private void TickDeclarationImport(')]
-        start = body.index('if(current<0&&current!=planned&&(mask&4)==0){')
+        start = body.index('if(current!=planned&&(mask&4)==0){')
         block = body[start:body.index('if(!committed&&Convert.ToInt32(Get(vendor,"SelectedIndex"))!=planned){')]
         self.assertIn('new string[]{"{F4}","%{DOWN}"}', block)
         self.assertIn('if(dropped){declarationTickComboOpenMask|=openIndex==0?2:16;Record();break;}', block)
@@ -616,3 +616,18 @@ class TextCellCheck(unittest.TestCase):
         source = (pathlib.Path(__file__).resolve().parent / 'HtkkDeclarationWebImport.cs').read_text(encoding='utf-8')
         self.assertIn('if(!Decimal.TryParse(parts[2],NumberStyles.Number,CultureInfo.InvariantCulture,out expected)){if(observed==null||Convert.ToString(observed,CultureInfo.InvariantCulture).Trim()!=parts[2])declarationCellMismatchMask|=1<<index;}', source)
         self.assertIn('else if(!Decimal.TryParse(Convert.ToString(Get(cell,"Value"),CultureInfo.InvariantCulture),NumberStyles.Float,CultureInfo.InvariantCulture,out actual)||actual!=expected)declarationCellMismatchMask|=1<<index;', source)
+
+
+class ComboMergedAndShown(unittest.TestCase):
+    def test_key_entry_starts_after_a_merged_span_and_a_shown_catalogue_item_is_picked_in_its_list(self):
+        # Runs 46792374059 / 46792379405 (03-8 V33, code 21, entry mask 1613, key offset 126): the right neighbour W lay inside the
+        # V:Z merge, LEFT landed on T. Run 46792376769 (03-8 E33, code 18, combo mask 4619): the imported item was shown (index 0)
+        # and the DOWN of the keys path moved the active cell.
+        helper = ENTRY[:ENTRY.index(' // ==== Native-case mode web-xml-import-tick-reexport')]
+        self.assertIn('private static int DeclarationCellSpan(object sheet,int row,int column){return Math.Max(1,Convert.ToInt32(Get(Cell(sheet,row,column),"ColumnSpan")));}', helper)
+        body = CODE[CODE.index('private int DeclarationTickEnterByKey('):CODE.index('private void DeclarationTickCombo(')]
+        self.assertLess(body.index('int span=DeclarationCellSpan(sheet,row,column);'), body.index('from=column+span;key="{LEFT}"'))
+        self.assertNotIn('from=column+1;', body)
+        combo = CODE[CODE.index('private void EditDeclarationTickCombo('):CODE.index('private void TickDeclarationImport(')]
+        self.assertNotIn('current<0&&current!=planned', combo)
+        self.assertLess(combo.index('if(current!=planned&&(mask&4)==0){'), combo.index('ListBox popup=DeclarationOpenComboList(list);'))

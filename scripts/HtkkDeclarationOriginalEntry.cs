@@ -374,6 +374,10 @@ public sealed partial class HtkkGuiReferenceAutomation {
   object columns=Get(sheet,"Columns");PropertyInfo item=columns.GetType().GetProperty("Item",new Type[]{typeof(int)});if(item==null)throw new InvalidOperationException();
   object entry=item.GetValue(columns,new object[]{column});return Convert.ToBoolean(Get(entry,"Visible"))&&Convert.ToSingle(Get(entry,"Width"),CultureInfo.InvariantCulture)>0;
  }
+ // Columns a cell spans (read only; FarPoint Cell.ColumnSpan, 1 for an unmerged cell). Runs 46792374059 / 46792379405 (03-8/TNDN V33,
+ // code 21, entry mask 1613, key offset 126): V33 spans V:Z, so its right neighbour W lies inside the merge; LEFT from W left the
+ // span and landed on T (T:U). The key entry starts from the first cell after the span instead.
+ private static int DeclarationCellSpan(object sheet,int row,int column){return Math.Max(1,Convert.ToInt32(Get(Cell(sheet,row,column),"ColumnSpan")));}
  // Locked state of one cell (read only; 05-1/PBT key-entry diagnostics).
  private static bool DeclarationCellLocked(object sheet,int row,int column){return Convert.ToBoolean(Get(Cell(sheet,row,column),"Locked"));}
  private static bool DeclarationCellListHasCodes(object sheet,int row,int column){
@@ -634,7 +638,10 @@ public sealed partial class HtkkGuiReferenceAutomation {
   // cell moved, 1024 grid without focus, 2048 foreground not HTKK's window, 4096 original message, 8192 item click
   // posted, 16384 planned item selected after it, 32768 list closed after it.
   bool committed=false;
-  if(current<0&&current!=planned&&(mask&4)==0){
+  // Run 46792376769 (03-8/TNDN E33, code 18, combo mask 4619, list 3): the imported loại showed its item (SelectedIndex 0, not -1),
+  // so the DOWN of the keys path ran on this non-editable DC_09 list and moved the active cell, as on E30 before. A non-editable
+  // list is now always chosen in its open list, whatever it showed.
+  if(current!=planned&&(mask&4)==0){
    mask|=32768|16384;listShown=true;declarationTickComboOpenMask=0;
    string[] openKeys=new string[]{"{F4}","%{DOWN}"};
    for(int openIndex=0;openIndex<openKeys.Length&&!Convert.ToBoolean(Get(vendor,"DroppedDown"));openIndex++){
@@ -760,7 +767,8 @@ public sealed partial class HtkkGuiReferenceAutomation {
   // cell on, as for a user; when that navigation left the target active with its own row list (item codes, which only
   // winFpSpread_EnterCell/InsertCombobox give), it is used as it is and no key is sent.
   if(DeclarationEntryActive(sheet,row,column)&&DeclarationCellListHasCodes(sheet,row,column)){declarationTickEntryMask=32768;Record();return 0;}
-  if(column+1<count&&DeclarationColumnVisible(sheet,column+1)){from=column+1;key="{LEFT}";entry|=1;}
+  int span=DeclarationCellSpan(sheet,row,column);
+  if(column+span<count&&DeclarationColumnVisible(sheet,column+span)){from=column+span;key="{LEFT}";entry|=1;}
   else if(column>0&&DeclarationColumnVisible(sheet,column-1)){from=column-1;key="{RIGHT}";entry|=2;}
   declarationTickEntryMask=entry;Record();
   if(from<0||!RowVisible(sheet,row)||!DeclarationColumnVisible(sheet,column))return 21;
