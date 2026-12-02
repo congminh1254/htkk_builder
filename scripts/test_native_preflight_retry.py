@@ -282,6 +282,48 @@ class NativePreflightRetry(unittest.TestCase):
    if name=='published':f['records'].append({'format':'htkk-web-native-output-publication-status-v1','status':'rejected','code':'FILES'})
    if name=='reason':r['blockedReason']='TAX_ID_ORACLE_NOT_VERIFIED'
    self.assertIsNone(retry.classify(f['jobs'],f['records']),name);self.assertFalse(f['recover'](),name);self.assertEqual(f['calls'],[],name)
+ def skipped_callback(self,f):
+  # The readiness case-status step posted the failure itself (failure_reported), so report_failure was skipped.
+  f['jobs']['jobs'][1]['conclusion']='skipped';f['steps'].append({'name':retry.CASE_STATUS,'conclusion':'success'});return f
+ def test_gating_pre_export_timeout_with_skipped_callback_still_gets_its_one_retry(self):
+  # A gating gtgt-web-import run: readiness failed on a GUI timeout before any export file, report_failure skipped via
+  # failure_reported. It gets the same classification and the same single rerun plus pending status as with the callback.
+  for gui in ({},{'stage':'gtgt-export-filename-keyboard-selected','exportSelectorMatched':True,'exportButtonInvoked':True,'exportDialogMatched':True,'exportFilenameParentKind':'combobox'}):
+   f=self.fixture('export');f['records'][1]['guiReferenceAutomation'].update(gui);expected=retry.classify(f['jobs'],f['records'])
+   self.assertIn(expected,('gtgt-export-selector-not-observed','gui-pre-export-timeout'),gui)
+   f=self.skipped_callback(self.fixture('export'));f['records'][1]['guiReferenceAutomation'].update(gui)
+   self.assertEqual(retry.classify(f['jobs'],f['records']),expected,gui)
+   self.assertTrue(f['recover']());self.assertEqual(len(f['calls']),2);self.assertIn('/rerun-failed-jobs',f['calls'][0][0]);self.assertEqual(f['calls'][1][2]['state'],'pending')
+  for kind in ['framework','framework-phase','startup','profile-close','export']:
+   f=self.fixture(kind);expected=retry.classify(f['jobs'],f['records'])
+   f=self.skipped_callback(self.fixture(kind));got=retry.classify(f['jobs'],f['records'])
+   # Before the probe ran there is no case-status step and no failure_reported: report_failure must run, so a skip never qualifies.
+   self.assertEqual(got,expected if any(s['name']==retry.PROBE and s['conclusion']=='failure' for s in f['steps']) else None,kind)
+ def test_gating_reexport_dialog_timeout_after_an_export_file_is_refused_with_or_without_callback(self):
+  # Run 46956889663 (release 46948893744, 01GTGT-noactivity-uncheck-sale10-M10-2026): timed-out at
+  # gtgt-export-filename-keyboard-selected, but that was the RE-export dialog: the first export file existed (bytes, hash,
+  # scoped XML), the original import round trip had succeeded and the re-export command was invoked. Tax output existed,
+  # so it is not a pre-tax failure; the classifier refused it before the failure_reported change as well.
+  post={'stage':'gtgt-export-filename-keyboard-selected','exportSelectorMatched':True,'exportButtonInvoked':True,'exportDialogMatched':True,
+   'exportFilenameParentKind':'combobox','exportFileExists':True,'exportBytes':3681,'exportSha256':'4'*64,'exportScopedFileCount':1,'exportScopedXmlCount':1,
+   'exportXmlRootMatched':True,'exportSyntheticIdentityMatched':True,'exportSuccessAcknowledged':True,'exportFilenameKeyboardCommitted':True,
+   'exportOriginalPathMatched':True,'exportOriginalPathKind':'expected-path','roundtripImportCommandInvoked':True,'roundtripImportSucceeded':True,
+   'roundtripImportCheckedMoneyCount':27,'roundtripReexportCommandInvoked':True,'gtgtCt42AfterImportObserved':True}
+  for skipped in (False,True):
+   f=self.fixture('export')
+   if skipped:self.skipped_callback(f)
+   f['records'][1]['guiReferenceAutomation'].update(post)
+   self.assertIsNone(retry.classify(f['jobs'],f['records']),skipped);self.assertFalse(f['recover'](),skipped);self.assertEqual(f['calls'],[],skipped)
+   # Each single marker of existing tax output alone turns the retryable pre-export dialog shape into a refusal.
+   dialog={k:post[k] for k in ('stage','exportSelectorMatched','exportButtonInvoked','exportDialogMatched','exportFilenameParentKind')}
+   f=self.fixture('export')
+   if skipped:self.skipped_callback(f)
+   f['records'][1]['guiReferenceAutomation'].update(dialog);self.assertEqual(retry.classify(f['jobs'],f['records']),'gui-pre-export-timeout',skipped)
+   for key in ('exportFileExists','exportSha256','exportScopedXmlCount','roundtripImportSucceeded','roundtripReexportCommandInvoked','gtgtCt42AfterImportObserved'):
+    f=self.fixture('export')
+    if skipped:self.skipped_callback(f)
+    f['records'][1]['guiReferenceAutomation'].update(dialog,**{key:post[key]})
+    self.assertIsNone(retry.classify(f['jobs'],f['records']),(skipped,key))
  def test_profile_close_classification_matches_declaration_driver(self):
   # The declaration driver checks its web input before the close and requests the same original close as the GTGT driver.
   decl=(pathlib.Path(__file__).parent/'HtkkDeclarationWebImport.cs').read_text(encoding='utf-8')

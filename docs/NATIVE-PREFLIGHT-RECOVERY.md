@@ -132,3 +132,13 @@ Not retried, as before: the KHBS `declaration-export-not-matched` / `declaration
 the same cases fail in other releases: real mismatches), and in this release a KHBS-mode startup window, a tax-id oracle
 timeout in `gtgt-amendment-khbs-inspect` (no category exists for those modes) and the 04NTNN compiler self-test (now
 retried for a collected case through `windows-selftest-fixture-failed`).
+
+Release 46948893744 (gating run 46956889663, `01GTGT-noactivity-uncheck-sale10-M10-2026`) was rejected 2 minutes
+after the gate started. Readiness had `timed-out` at `gtgt-export-filename-keyboard-selected`, but that was the
+**re-export** Save dialog (the re-export reuses the export filename stages). The first export file existed (bytes,
+hash, one scoped XML), the original import round trip had succeeded and the re-export command had been invoked.
+Tax output therefore existed, so the run is not a pre-tax failure. The classifier refuses this shape with or without
+`report_failure`, and it refused it before `failure_reported` too. The skip only changed when the gate saw the refusal:
+about two minutes after the failure instead of after `report_failure` had waited for a runner. Regression tests
+cover both cases: a real pre-export timeout with a skipped callback still gets its one retry, and this
+post-export shape stays refused.
