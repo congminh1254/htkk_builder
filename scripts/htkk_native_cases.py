@@ -107,6 +107,13 @@ TRUSTED_ADAPTERS={
  # XML leaf: that case is completed by original combobox edits (mode web-xml-import-tick-reexport, ImportTick).
  '03-tndn-2.9.4-annex033a':{**_declaration('N8','2.9.4',{'year':('2026',)},['03-1A','03-3A']),'htkkVersion':'5.8.5'},
  '03-tndn-2.9.4-annex033a-tick':{**_declaration('N8','2.9.4',{'year':('2026',)},['03-1A','03-3A'],IMPORT_TICK_MODE),'htkkVersion':'5.8.5'},
+ # W12: 03/TNDN năm 2026 with the ưu đãi annex 03-3C/TNDN or 03-3D/TNDN ticked in the period dialog; HTKK 5.8.5. Cùng tỉnh blocks import
+ # whole (a 03-3D block's rows take the profile's CQT, FinishImportXML → TinhLaiCQTTheoUuDai_PL03_3D). A khác tỉnh block's Thuế tỉnh
+ # (pathCucThue23) has no XML leaf: those cases are completed by original combobox edits (mode web-xml-import-tick-reexport, ImportTick).
+ '03-tndn-2.9.4-annex033c':{**_declaration('N8','2.9.4',{'year':('2026',)},['03-1A','03-3C']),'htkkVersion':'5.8.5'},
+ '03-tndn-2.9.4-annex033c-tick':{**_declaration('N8','2.9.4',{'year':('2026',)},['03-1A','03-3C'],IMPORT_TICK_MODE),'htkkVersion':'5.8.5'},
+ '03-tndn-2.9.4-annex033d':{**_declaration('N8','2.9.4',{'year':('2026',)},['03-1A','03-3D']),'htkkVersion':'5.8.5'},
+ '03-tndn-2.9.4-annex033d-tick':{**_declaration('N8','2.9.4',{'year':('2026',)},['03-1A','03-3D'],IMPORT_TICK_MODE),'htkkVersion':'5.8.5'},
  # A2 requires BCKQHĐKD and BCĐTK (HTKK CheckChonPlBctc/Validate_0 0485): 01-1 + 01-4.
  '133-b01a-dnn-2.3.2':_declaration('A2','2.3.2',{'year':('2025','2026')},['01-1','01-4']),
  # 78 requires exactly one LCTT at export (HTKK cmdExport_Click 0478): KQHĐSXKD + LCTTGT.
