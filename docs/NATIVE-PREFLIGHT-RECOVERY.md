@@ -169,8 +169,8 @@ posted, the next poll saw no retry in flight.
 
 Changes in `native_batch.py`:
 - A gating retry stays in flight while its status is the pending retry status for a run this gate re-ran. The gate then
-  waits until `RETRY_WINDOW` (2700 s) after the latest such retry was first seen. That limit is never less than
-  `DEADLINE` and never more than `RETRY_CEILING` (5400 s) from the gate's start. The release job timeout is 150 min.
+  waits until `RETRY_WINDOW` (4500 s) after the latest such retry was first seen. That limit is never less than
+  `DEADLINE` and never more than `RETRY_CEILING` (6600 s) from the gate's start. The release job timeout is 180 min. Release 47034352482 showed a gating retry waiting 42 minutes for a runner behind the candidate backlog, so the window was widened from 2700 s.
 - A transient GitHub error during a poll skips that poll, at most `TRANSIENT_POLLS` (5) in a row. A transient error is an
   HTTP 5xx or 429, a 403 with rate-limit headers, a timeout or a dropped connection. A bare 403 is skipped at most
   `BARE_FORBIDDEN_POLLS` (2) in a row. Check failures, `NATIVE_FAILED`, auth/404/422 errors, a moved main ref and the

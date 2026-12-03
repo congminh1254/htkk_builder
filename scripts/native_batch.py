@@ -9,7 +9,7 @@ SOURCE=collector.SOURCE;BUILDER=collector.BUILDER
 # Seconds between cohort polls (each poll: the main ref and the combined-status pages). A native job takes
 # five minutes or more, so a 60 s poll adds at most a minute to the gate for a quarter of the requests.
 POLL=60
-DEADLINE=2400 # Seconds the cohort may take before the release is rejected (NATIVE_TIMEOUT). 20 minutes stopped being enough at 222 cases (release 46680941792: one gating retry was still running); the release job allows 150 minutes.
+DEADLINE=2400 # Seconds the cohort may take before the release is rejected (NATIVE_TIMEOUT). 20 minutes stopped being enough at 222 cases (release 46680941792: one gating retry was still running); the release job allows 180 minutes.
 # A gating case's one classified retry is queued behind every case job already waiting for a runner, so it cannot start
 # before the cohort backlog drains. Release 46906118817 (258 cases): the 01GTGT-sale5-half retry was queued at 15:50:56,
 # started 16:03:37 when the backlog drained and passed at 16:10:43 (1187 s after it was queued), after the 2400 s deadline
@@ -18,8 +18,10 @@ DEADLINE=2400 # Seconds the cohort may take before the release is rejected (NATI
 # the deadline ends), the gate waits until RETRY_WINDOW after the latest such retry was first seen in flight, never less
 # than DEADLINE and never more than RETRY_CEILING from the gate's start. The retried run must still pass every check, and
 # a failed second attempt is rejected at once. build.yml's job timeout leaves room for RETRY_CEILING and the later steps.
-RETRY_WINDOW=2700
-RETRY_CEILING=5400
+# Release 47034352482 (279 cases): the 01GTGT-zero-Q4 retry was queued at 04:53 and its job got a runner only at 05:35,
+# so the 2700 s window ended at 05:38 while it was running. The window is now 75 minutes and the ceiling 110 minutes.
+RETRY_WINDOW=4500
+RETRY_CEILING=6600
 # A cohort poll is only a discovery hint, so a transient GitHub error during one (HTTP 5xx or 429, a 403 that carries
 # rate-limit headers, a timeout or a dropped connection) skips that poll instead of rejecting the release: at most
 # TRANSIENT_POLLS polls in a row, and always within the deadline. A 403 without rate-limit headers (GitHub's secondary
