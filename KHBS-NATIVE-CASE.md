@@ -1247,7 +1247,10 @@ SheetIndex 5, so, as with 01-8/GTGT, 01-1/KHBS keeps the tờ khai group only an
 |---|---|---|
 | `01GTGT-TT89-khbs-pl017-M10-2026` | 331 | [32] 2.000.000.000 -> 2.100.000.000 and [08a] 1.000.000.002 -> 1.200.000.000: the nine increase rows of the tờ khai, tongCong_7 10.000.000, no annex row; the B file carries Pluc_01_7_GTGT with its current values. |
 
-Not dispatched from this branch.
+Release 47034352482 (run 47038526988, web 275767ef2, builder 9e66205, HTKK 5.8.4): 01/KHBS, 01-1/KHBS and the tờ khai matched (khbsMismatchMask 0), only
+the annex leaves 122, 123, 126, 127 did not: HTKK writes [13] = [14] = 0 on the second chi nhánh, a row its XML import adds with the
+template formula of row 63, which still divides by sheet row 65 (the empty separator row once a row is inserted; see
+DECLARATION-NATIVE-CASES.md). W13b re-pins the web B file to that reading (9374 bytes, lần đầu 4033 bytes); the leaf count is unchanged.
 
 ## W14: Z5 kê khai bổ sung with the PL 01-8/GTGT tables (observation case, work/w14)
 

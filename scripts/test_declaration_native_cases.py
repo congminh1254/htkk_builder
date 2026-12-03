@@ -5,6 +5,7 @@ it is not a product or original export and passing these tests is never native e
 """
 import base64, copy, datetime, hashlib, importlib.util, json, pathlib, re, shutil, subprocess, tempfile, unittest, urllib.error
 import xml.etree.ElementTree as ET
+from unittest import mock
 
 ROOT = pathlib.Path(__file__).parent
 _git_spec=importlib.util.spec_from_file_location('declaration_output_git',pathlib.Path(__file__).with_name('git_test_support.py'));gits=importlib.util.module_from_spec(_git_spec);_git_spec.loader.exec_module(gits);GIT=gits.Git()
@@ -424,18 +425,21 @@ class InputPrivacy(unittest.TestCase):
         self.assertEqual(registry.htkk_version(case), '5.8.5'); self.assertIs(registry.CASES[case]['releaseGate'], False)
 
     def test_gtgt01_tt89_pl017_annex_is_the_independent_oracle(self):
-        # 01/GTGT TT89 PL 01-7/GTGT: [13] = ROUND([08a] x [12] / [16], 0) half away from zero, so each chi nhánh gets 250.000.001 and [17]
-        # (1.000.000.003) is the sum of the rounded rows, above [08a]; [14] 50.000.001 / 25.000.000, [18] 100.000.001. A changed amount, a
-        # row id, the trụ sở after the chi nhánh or the totals before them is refused. With 01-6/GTGT (ĐTVT) the two annexes in XSD order.
+        # 01/GTGT TT89 PL 01-7/GTGT: [13] = ROUND([08a] x [12] / [16], 0) half away from zero for the trụ sở and the first chi nhánh
+        # (500.000.001, 250.000.001; [14] 50.000.001, 25.000.000). The second chi nhánh is a row HTKK's import adds, whose formula still
+        # divides by sheet row 65 (the empty separator row): 0 / 0, so [17] 750.000.002 and [18] 75.000.001, as HTKK 5.8.5 re-exported the
+        # file in release 47034352482. From three chi nhánh on, row 65 is the third chi nhánh. A changed amount, the "right" share on the added
+        # row, a row id or the totals is refused. With 01-6/GTGT (ĐTVT) the two annexes in XSD order.
         case = '01GTGT-TT89-pl017-M10-2026'; body = dfx.declaration_fixture(case)
         self.assertEqual(reader.validate_web_xml(body, case_id=case)['leafCount'], 127)
         head, first, rows, totals = d.gtgt01_tt89_pl017_expected(case)
         self.assertEqual((first['ct13'], first['ct14']), ('500000001', '50000001'))
-        self.assertEqual([(r['ct13'], r['ct14']) for r in rows], [('250000001', '25000000'), ('250000001', '25000000')])
-        self.assertEqual(totals, {'ct16': '400000000', 'ct17': '1000000003', 'ct18': '100000001'})
+        self.assertEqual([(r['ct13'], r['ct14']) for r in rows], [('250000001', '25000000'), ('0', '0')])
+        self.assertEqual(totals, {'ct16': '400000000', 'ct17': '750000002', 'ct18': '75000001'})
         mutations = {
             'row [13]': (b'<ct13>250000001</ct13>', b'<ct13>250000000</ct13>'),
-            'total [17]': (b'<ct17>1000000003</ct17>', b'<ct17>1000000002</ct17>'),
+            'added row [13]': (b'<ct12>100000000</ct12><ct13>0</ct13>', b'<ct12>100000000</ct12><ct13>250000001</ct13>'),
+            'total [17]': (b'<ct17>750000002</ct17>', b'<ct17>1000000003</ct17>'),
             'row id': (b'<ChiTietChiNhanh id="ID_2">', b'<ChiTietChiNhanh id="ID_3">'),
             'ghi chu': (b'<ct15>GHI CHU GIA LAP</ct15>', b'<ct15>GHI CHU KHAC</ct15>'),
         }
@@ -444,6 +448,11 @@ class InputPrivacy(unittest.TestCase):
             with self.subTest(name=name), self.assertRaises(reader.InputError):
                 reader.validate_web_xml(body.replace(old, new, 1), case_id=case)
         self.assertIn('"01|T19|1"', plan_block(case)); self.assertIn('"01_7|G59|500000001"', plan_block(case))
+        unit = lambda k, v: ('CN %d' % k, '9999999997-00%d' % k, v, '')
+        with mock.patch.dict(d.GTGT01_TT89_PL017, {case: ('100', '10', ('TS', '9999999997', '1', ''), tuple(unit(k, v) for k, v in enumerate(('1', '2', '4', '8'), 1)))}):
+            _, first, rows, totals = d.gtgt01_tt89_pl017_expected(case)
+        self.assertEqual([first['ct13']] + [r['ct13'] for r in rows], ['6', '6', '50', '100', '200'])
+        self.assertEqual(totals, {'ct16': '16', 'ct17': '362', 'ct18': '37'})
         self.assertEqual(registry.htkk_version(case), '5.8.5'); self.assertIs(registry.CASES[case]['releaseGate'], False)
         dvvt = '01GTGT-TT89-pl017-dvvt-M10-2026'; body = dfx.declaration_fixture(dvvt)
         self.assertEqual(reader.validate_web_xml(body, case_id=dvvt)['leafCount'], 188)

@@ -1510,7 +1510,7 @@ GTGT01_TT89_PL016 = {
 # PL 01-7/GTGT of a Z5 case (Pluc_01_7_GTGT): [08a], [08b], the trụ sở chính and the chi nhánh rows as (tên, MST, [12], ghi chú). No
 # routine of its own (ClearData_5 / Refresh_5 only set 01!T19 = 1); the sheet formulas are [13] G = IF(E65 = 0, 0, ROUND($H$38 x E / E65,
 # 0)), [14] H the same with $H$40, [16] E65 = Σ [12], [17] G65 = Σ [13], [18] H65 = Σ [14]; rounded half away from zero, so [17], [18]
-# add the rounded rows (1.000.000.003 against [08a] 1.000.000.002 here).
+# add the rounded rows. Chi nhánh rows after the first keep the stale E65 on import (gtgt01_tt89_pl017_expected): 0 here, [17] 750.000.002.
 _PL017_UNITS = (('TRU SO CHINH GIA LAP - KHONG NOP', '9999999997', '200000000', 'TRU SO'),
                 (('CHI NHANH VIEN THONG GIA LAP 1 - KHONG NOP', '9999999997-001', '100000000', ''), ('CHI NHANH VIEN THONG GIA LAP 2 - KHONG NOP', '9999999997-002', '100000000', 'GHI CHU GIA LAP')))
 GTGT01_TT89_PL017 = {
@@ -1643,15 +1643,21 @@ def _gtgt01_tt89_pl012(case_id, root):
 
 
 def gtgt01_tt89_pl017_expected(case_id):
-    """Pluc_01_7_GTGT of a Z5 case: (head leaves, trụ sở chính leaves, chi nhánh rows, totals), exact decimals."""
+    """Pluc_01_7_GTGT of a Z5 case: (head leaves, trụ sở chính leaves, chi nhánh rows, totals), exact decimals.
+
+    As HTKK re-exports an imported file (release 47034352482): the trụ sở chính and the first chi nhánh divide by [16]; every later
+    chi nhánh row is added by the import (SheetView.AddRows) and gets the template formula of row 63 with only its own row number
+    replaced (GeneralFunctions.FormulaToTemplate / SetFormulaNextRow), so it still divides by sheet row 65: the empty separator row
+    for two chi nhánh, the [12] of the third chi nhánh from three on."""
     D = decimal.Decimal
     ct08a, ct08b, head, branches = GTGT01_TT89_PL017[case_id]
     ct16 = sum(D(unit[2]) for unit in (head,) + branches)
+    row65 = D(branches[2][2]) if len(branches) >= 3 else D(0)
 
-    def unit(name, mst, ct12, note):
-        share = (lambda total: D(0) if ct16 == 0 else _round(D(total) * D(ct12) / ct16))
+    def unit(name, mst, ct12, note, by=ct16):
+        share = (lambda total: D(0) if by == 0 else _round(D(total) * D(ct12) / by))
         return {'ct10': name, 'ct11': mst, 'ct12': ct12, 'ct13': str(share(ct08a)), 'ct14': str(share(ct08b)), 'ct15': note}
-    first, rows = unit(*head), [unit(*branch) for branch in branches]
+    first, rows = unit(*head), [unit(*branch, by=ct16 if k == 0 else row65) for k, branch in enumerate(branches)]
     totals = {'ct16': str(ct16), 'ct17': str(sum(D(r['ct13']) for r in [first] + rows)), 'ct18': str(sum(D(r['ct14']) for r in [first] + rows))}
     return {'ct08a': ct08a, 'ct08b': ct08b}, first, rows, totals
 
