@@ -206,6 +206,11 @@ CASES = {
     # 01-1/KHBS keeps the tờ khai group ([26], [34]) and the bổ sung carries the tables as imported. Decides: the tables survive the
     # import and the bổ sung export (ct1_tenKieuKy text, ct1_maKieuKy empty, bù trừ codes and names, N359 290.000.000).
     '01GTGT-TT89-khbs-pl018-tables-M10-2026': {'producerCase': 'gtgt01-tt89-khbs-pl018-tables-m10-2026', 'menuId': 'Z5', 'soLan': 1, 'web': (13396, '46ab9e22e094c250312e45d31fe872a0a6da2891ec29fb7e29b413fe832e5680'), 'original': (10258, '6474faaa554bcb84fbfec550888c0874921ef295ea07fb6d2c7e8b4c33ababd0'), 'prior': None, 'leafTarget': 446,
+        'annexParts': ('Pluc_01_8_2_GTGT',), 'expected': {"rows": ["[26]", "[34]"], "subitems": [], "tongCong7": "0", "tongCong8": "0", "ct10": "0", "ct3a_1": "", "ct3a_2": "0", "ct3b": "0"}},    # ---- W21 observation case (htkk_web gtgt01Tt89KhbsW21ReferenceCases; gate GTGT01_TT89_PL018_TABLES_MULTI_ROW_RELEASED, off), not yet
+    # run. The lần đầu is the input of 01GTGT-TT89-pl018-5pct-tables-rows-M10-2026 (3 điều chỉnh, 2 có kê khai bổ sung, 3 bù trừ rows;
+    # not run natively either). Same tờ khai group as W14 ([26], [34]). Decides: the bổ sung opens the lần đầu with every row (the import
+    # inserts them below each template row), keeps their order and re-exports them, with N364 250.000.000.
+    '01GTGT-TT89-khbs-pl018-tables-rows-M10-2026': {'producerCase': 'gtgt01-tt89-khbs-pl018-tables-rows-m10-2026', 'menuId': 'Z5', 'soLan': 1, 'web': (15527, 'ea373dc76c924fcd2b8f57b5e2ed33f6f2b883d45b453827dd25a82acb64383a'), 'original': (12389, '07705aec857b9ccc6e2cb5235698617566fe62f2bdf9ab933160368e34018bd7'), 'prior': None, 'leafTarget': 513,
         'annexParts': ('Pluc_01_8_2_GTGT',), 'expected': {"rows": ["[26]", "[34]"], "subitems": [], "tongCong7": "0", "tongCong8": "0", "ct10": "0", "ct3a_1": "", "ct3a_2": "0", "ct3b": "0"}},
 }
 # Public HTKK catalogue texts of Z5: Menu.xml sheet name and MaHoSo of the tờ khai, the MapMCT Z5 MauToKhai, the MCT codes and

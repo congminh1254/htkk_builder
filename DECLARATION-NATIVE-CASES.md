@@ -992,6 +992,9 @@ tiểu mục 1701) và CQT quản lý (0611 từ chối CQT khác với hoạt �
 | `01GTGT-TT89-pl018-5pct-tables-M10-2026` | tháng 10/2026 | như `01GTGT-TT89-pl018-5pct-M10-2026` (adapter `01-gtgt-tt89-3.0.9-pl018-5pct`; HTKK 5.8.5), thêm một dòng danh sách tờ khai điều chỉnh (`DsTKTangGiam`), một dòng tờ khai có bổ sung (`DsTKCoBS`, ngày CQT tiếp nhận) và một dòng bù trừ (`BuTruChoKhoanPNop`, tiểu mục 1701, [7] 10.000.000): AL357 10.000.000, N359 290.000.000; 337 lá |
 | `01GTGT-TT89-pl018-xk-tables-M10-2026` | tháng 10/2026 | như `01GTGT-TT89-pl018-xk-M10-2026` (adapter `01-gtgt-tt89-3.0.9-pl018-xk`; HTKK 5.8.5), thêm hai danh sách (kiểu kỳ "Quý") và một dòng bù trừ loại kỳ Q, [7] 50.000.000, [8] 5.000.000: N359 245.000.000; 397 lá |
 | `01GTGT-TT89-pl018-gt-offset-M10-2026` | tháng 10/2026 | như `01GTGT-TT89-pl018-gt-M10-2026` (adapter `01-gtgt-tt89-3.0.9-pl018-gt`; HTKK 5.8.5), thêm một dòng bù trừ loại kỳ D (15/09/2026), [7] 20.000.000, [8] 5.000.000: N359 275.000.000 (01-8/3 không có danh sách tờ khai); 248 lá |
+| `01GTGT-TT89-pl018-5pct-tables-rows-M10-2026` | tháng 10/2026 | W21: như `01GTGT-TT89-pl018-5pct-tables-M10-2026` (adapter `01-gtgt-tt89-3.0.9-pl018-5pct`; HTKK 5.8.5; không chặn, chưa chạy), bảng điều chỉnh ba dòng, bảng có bổ sung hai dòng, bù trừ ba dòng (loại kỳ M, Q, D): Q305 5.000.000, W305 1.500.000, W321 1.000.000, Z321 500.000, AL362 45.000.000, AO362 5.000.000, N364 250.000.000; 404 lá |
+| `01GTGT-TT89-pl018-xk-tables-rows-M10-2026` | tháng 10/2026 | W21: như `01GTGT-TT89-pl018-xk-tables-M10-2026` (adapter `01-gtgt-tt89-3.0.9-pl018-xk`; HTKK 5.8.5), mỗi bảng hai dòng: Q304 4.000.000, W304 3.000.000, W320 1.000.000, Z320 2.000.000, AL360 80.000.000, AO360 5.000.000, N362 215.000.000; 435 lá |
+| `01GTGT-TT89-pl018-gt-offset-rows-M10-2026` | tháng 10/2026 | W21: như `01GTGT-TT89-pl018-gt-offset-M10-2026` (adapter `01-gtgt-tt89-3.0.9-pl018-gt`; HTKK 5.8.5), bù trừ ba dòng (loại kỳ D, M, Q): AL359 35.000.000, AO359 10.000.000, N361 255.000.000; 290 lá |
 
 Hai ca tháng 12/2026 có `notBefore` 2026-12-01: `frmHTKKPeriod.CheckPeriod` (HTKK.exe 5.8.4) từ chối năm lớn hơn
 `DateTime.Today.Year` hoặc tháng lớn hơn `DateTime.Today.Month` (0044 "Kỳ tính thuế không được lớn hơn kỳ hiện tại"), nên tháng
@@ -1072,6 +1075,15 @@ Ca bảng danh sách tờ khai và bù trừ của PL 01-8/GTGT (W14; htkk_web `
 dưới một bảng động 01-8 khi bảng có nhiều dòng (lỗi có sẵn, ghi ở NGHIEP-VU). Câu hỏi chỉ ca native trả lời: HTKK có giữ ct1_tenKieuKy
 gõ tay và để ct1_maKieuKy rỗng không; ngày tiếp nhận (ct4) ghi yyyy-MM-dd; mã/tên tỉnh, xã, CQT, tiểu mục của bù trừ và BF:BI rỗng khi
 kết xuất lại; kỳ theo mặt nạ của loại kỳ; checkPL_8_2 (E_233) có im không.
+
+Ca nhiều dòng (W21; cổng `GTGT01_TT89_PL018_TABLES_MULTI_ROW_RELEASED` tắt; nguồn ghim `rowInsertion` trong
+`data/htkk-01-gtgt-tt89-annex18-tables-contract.json`): khi nhập XML, `WinDoWorkEvent.ProcessXMLNode` thêm N − 1 dòng dưới dòng mẫu của
+từng bảng (dòng bằng giá trị mặc định thì bỏ qua) rồi dời siêu dữ liệu bằng `IncrementFooter`, `HTKKCMCTableInfo.Increment`,
+`HTKKCMCSheetInfo.IncrementStaticCell`. Menu.xml đánh `TaiDuLieuLon="1"` cho 01_8, 01_9, 01_10 nên lưới đi qua
+`WinSpreadProcess.ProcessingLargeDataOnSpread` → `InsertTableRowsSpreadFormLargeData` (`SheetView.AddRows`); MapTaiDuLieuLon.xml không có
+Z5. Dòng mẫu 301/316/355 không có công thức nên không có lỗi công thức cũ như 01-7 (W13/W17); tổng SUM nở theo số dòng và mọi ô tĩnh bên
+dưới dời xuống, nên kiểm ô ghi theo hàng đã dời. Câu hỏi chỉ ca native trả lời: kiểm tra Header có theo ô đã dời không; STT bù trừ từ dòng
+thứ hai; thứ tự dòng khi nhập rồi kết xuất lại.
 
 Ca hoạt động khác tỉnh (htkk_web `lib/htkk-gtgt01-tt89-other-province.ts`, nguồn ghim ở `data/htkk-01-gtgt-tt89-other-province-contract.json`):
 `Gtgt01TT89Nckt309.AutoBindData_0` gọi `GeneralFunctions.ThayDoiTinhTheoCQT2Cap`; khi `maTinhNNT` của hồ sơ (`GetHeaderInfo`, HEADER.xml)

@@ -52,7 +52,9 @@ W11 = ('01GTGT-TT89-khbs-pl016-cssx-M10-2026', '01GTGT-TT89-khbs-pl016-cssx-row-
 W13 = ('01GTGT-TT89-khbs-pl017-M10-2026',)
 # W14 observation case (htkk_web gate GTGT01_TT89_KHBS_PL018_TABLES_RELEASED, off): the W10 5% shape with the 01-8 danh sách / bù trừ tables.
 W14 = ('01GTGT-TT89-khbs-pl018-tables-M10-2026',)
-ALL = CASES + NEW + NQ204 + W2 + W10 + W11 + W13 + W14
+# W21 observation case (htkk_web gate GTGT01_TT89_PL018_TABLES_MULTI_ROW_RELEASED, off): the W14 tables with two or three rows each.
+W21 = ('01GTGT-TT89-khbs-pl018-tables-rows-M10-2026',)
+ALL = CASES + NEW + NQ204 + W2 + W10 + W11 + W13 + W14 + W21
 Q4 = ('Q', '4/2026', '01/10/2026', '31/12/2026')
 
 
@@ -369,12 +371,13 @@ class Gtgt01Tt89KhbsDriverWiring(unittest.TestCase):
         self.assertIn('w10Annex="01-7/GTGT";w10Sheet="01_7|01-7/GTGT";', body)
 
     def test_w14_observation_case(self):
-        # PL 01-8/GTGT (5%, Menu 01_9) with one row in each danh sách table and one bù trừ row, on both versions; [26]/[34] rows like W10;
+        # PL 01-8/GTGT (5%, Menu 01_9) with one row in each danh sách table and one bù trừ row (W21: 3 + 2 + 3 rows), on both versions;
+        # [26]/[34] rows like W10;
         # the plan takes the 01GTGT-TT89-khbs-pl018- branch (web B leaf count + 4) and does not add the annex.
         plans = (ROOT / 'HtkkDeclarationCasePlans.cs').read_text(encoding='utf-8')
         body = plans[plans.index('private static HtkkDeclarationCasePlan Gtgt01Tt89KhbsPlan('):]
         body = body[:body.index('\n }\n')]
-        for case_id in W14:
+        for case_id in W14 + W21:
             c, row = m.CASES[case_id], registry.CASES[case_id]
             self.assertEqual((m.producer(case_id), m.manifest_fields(case_id)['htkkVersion'], m.input_mode(case_id)), ('scripts/generate-htkk-web-gtgt01-tt89-khbs-reference.mjs', '5.8.4', 'khbs-web-xml-import-reexport'))
             self.assertEqual(m.validate_manifest(manifest(case_id, m))['caseId'], case_id)

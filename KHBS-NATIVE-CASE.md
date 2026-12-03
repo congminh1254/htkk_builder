@@ -1265,6 +1265,20 @@ group only.
 
 Not dispatched from this branch.
 
+## W21: Z5 kê khai bổ sung with several rows in the PL 01-8/GTGT tables (observation case, work/w21)
+
+One non-gating case on the same driver, htkk_web gate `GTGT01_TT89_PL018_TABLES_MULTI_ROW_RELEASED` (off), adapter `-khbs-pl018-5pct`
+(Menu 01_9, ticked in every round). The lần đầu is the input of `01GTGT-TT89-pl018-5pct-tables-rows-M10-2026` (3 điều chỉnh, 2 có kê khai
+bổ sung and 3 bù trừ rows; not yet run natively either). HTKK's XML import adds N - 1 rows below each template row and moves every cell
+below (Menu.xml `TaiDuLieuLon="1"` on 01_9: `WinSpreadProcess.ProcessingLargeDataOnSpread`, `InsertTableRowsSpreadFormLargeData`). The
+tờ khai group is the W14 one.
+
+| Case | Leaves (web B + 4) | Reading (htkk_web, static, HTKK 5.8.4) |
+|---|---|---|
+| `01GTGT-TT89-khbs-pl018-tables-rows-M10-2026` | 517 | The W10 5% change ([26], [34] rows), with all eight table rows carried as imported, in file order: N364 250.000.000 (moved from N359). |
+
+Not dispatched from this branch.
+
 ## W11b: rerun 46961102253 (web c6271a0bc, builder 511aa61, collector 46968189878)
 
 - 01-2: HTKK 5.8.4 still exported the default Muc_I.2 group, now with tongCong_ct11 0 and ct3a_1 empty (the web file carried the
