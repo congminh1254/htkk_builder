@@ -5235,6 +5235,69 @@
       }
     },
     {
+      "caseId": "BCTC99-KLT-basic-Y2026",
+      "producerCase": "bctc99-klt-basic-y2026",
+      "adapterId": "99-bctc-3.0.5-lcttgt",
+      "htkkVersion": "5.8.5",
+      "format": "htkk-web-bctc99-klt-basic-y2026-input-v1",
+      "stagingDirectory": "htkk-web-reference-bctc99-klt-basic-y2026-input",
+      "inputBranch": "declaration-web-reference-bctc99-klt-basic-y2026-input",
+      "outputBranch": "declaration-web-native-bctc99-klt-basic-y2026-output",
+      "statusContext": "htkk-native/bctc99-klt-basic-y2026",
+      "releaseGate": false,
+      "unit": {
+        "menuId": "U9",
+        "adapterVersion": "3.0.5",
+        "periodType": "year",
+        "periodValue": "2026",
+        "activityCode": "00",
+        "annexes": ["01-1", "01-3"],
+        "amendmentOrder": 0
+      }
+    },
+    {
+      "caseId": "BCTC99-KLT-direct-Y2026",
+      "producerCase": "bctc99-klt-direct-y2026",
+      "adapterId": "99-bctc-3.0.5-lctttt",
+      "htkkVersion": "5.8.5",
+      "format": "htkk-web-bctc99-klt-direct-y2026-input-v1",
+      "stagingDirectory": "htkk-web-reference-bctc99-klt-direct-y2026-input",
+      "inputBranch": "declaration-web-reference-bctc99-klt-direct-y2026-input",
+      "outputBranch": "declaration-web-native-bctc99-klt-direct-y2026-output",
+      "statusContext": "htkk-native/bctc99-klt-direct-y2026",
+      "releaseGate": false,
+      "unit": {
+        "menuId": "U9",
+        "adapterVersion": "3.0.5",
+        "periodType": "year",
+        "periodValue": "2026",
+        "activityCode": "00",
+        "annexes": ["01-1", "01-2"],
+        "amendmentOrder": 0
+      }
+    },
+    {
+      "caseId": "BCTC99-KLT-capital-Y2026",
+      "producerCase": "bctc99-klt-capital-y2026",
+      "adapterId": "99-bctc-3.0.5-lcttgt",
+      "htkkVersion": "5.8.5",
+      "format": "htkk-web-bctc99-klt-capital-y2026-input-v1",
+      "stagingDirectory": "htkk-web-reference-bctc99-klt-capital-y2026-input",
+      "inputBranch": "declaration-web-reference-bctc99-klt-capital-y2026-input",
+      "outputBranch": "declaration-web-native-bctc99-klt-capital-y2026-output",
+      "statusContext": "htkk-native/bctc99-klt-capital-y2026",
+      "releaseGate": false,
+      "unit": {
+        "menuId": "U9",
+        "adapterVersion": "3.0.5",
+        "periodType": "year",
+        "periodValue": "2026",
+        "activityCode": "00",
+        "annexes": ["01-1", "01-3"],
+        "amendmentOrder": 0
+      }
+    },
+    {
       "caseId": "01GTGT-TT89-khbs-nq204-increase-M10-2026",
       "producerCase": "gtgt01-tt89-khbs-nq204-increase-m10-2026",
       "adapterId": "01-gtgt-tt89-3.0.9-khbs-nq204",

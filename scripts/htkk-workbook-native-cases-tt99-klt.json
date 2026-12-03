@@ -1,0 +1,204 @@
+{
+ "format": "htkk-workbook-native-case-plan-v1",
+ "htkkVersion": "5.8.5",
+ "nativeQualified": false,
+ "filingEnabled": false,
+ "driverImplemented": false,
+ "scope": "Synthetic web→HTKK cases for the BCTC năm TT99/2025 of a doanh nghiệp KHÔNG đáp ứng giả định hoạt động liên tục (menu U9, BctcTt99Nckt305, XML 3.0.5, branch KL: the second check box of the period dialog) on the HTKK 5.8.5 oracle. Same menu, workbook, controls and _xml_ templates as the going-concern plan data/htkk-workbook-native-cases-tt99.json; the source reading is data/htkk-bctc99-klt-contract.json (scripts/import-htkk-bctc99-klt-contract.py). Only synthetic MST 9999999997. Inputs are in the B 01 - DNKLT rows 260–372 of sheet 01 only (the going-concern rows stay empty and are still exported, as HTKK writes every static cell); hoatDongLienTuc false and hoatDongKhongLienTuc true (ExportXML_0 else branch, B_26/B_28). [411] V354/W354 is the sum of 411a + 411b (CellChange_0): HTKK writes it when 355/356 are edited, the web auto-fills it, and the import keeps the file value. HTKK refuses an import whose hoatDongLienTuc is not the period choice (0278), so the native driver must tick chkQTNamDau_KhongHoatDongLienTuc. Expected values are the web engine result from source formulas; native evidence does not exist until the builder imports the draft XML into HTKK 5.8.5 and re-exports it. BCTC_TT99_KLT_RELEASED stays false until they match.",
+ "header": {
+  "taxId": "9999999997",
+  "taxpayerName": "DỮ LIỆU GIẢ LẬP — KHÔNG NỘP THUẾ",
+  "signer": "Người thử nghiệm",
+  "signDate": "25/11/2026"
+ },
+ "createdDate": "2026-11-27",
+ "cases": [
+  {
+   "caseId": "BCTC99-KLT-basic-Y2026",
+   "menuId": "U9",
+   "xmlVersion": "3.0.5",
+   "goingConcern": "KL",
+   "period": {
+    "year": 2026,
+    "fromDate": "01/01/2026",
+    "toDate": "31/12/2026"
+   },
+   "selected": [
+    "01_1",
+    "01_3"
+   ],
+   "overrides": {
+    "01": {
+     "G383": "Người lập giả lập",
+     "G385": "Kế toán giả lập",
+     "V264": "500000000",
+     "V355": "500000000"
+    },
+    "01_1": {
+     "V52": "3000000000",
+     "V55": "2000000000"
+    },
+    "01_3": {
+     "V54": "1000000000",
+     "V124": "0"
+    }
+   },
+   "expected": {
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/hoatDongLienTuc": "false",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/hoatDongKhongLienTuc": "true",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongKhongLienTuc/SoCuoiNam/ct100": "500000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongKhongLienTuc/SoCuoiNam/ct111": "500000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongKhongLienTuc/SoCuoiNam/ct300": "0",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongKhongLienTuc/SoCuoiNam/ct400": "500000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongKhongLienTuc/SoCuoiNam/ct411": "500000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongKhongLienTuc/SoCuoiNam/ct411a": "500000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongKhongLienTuc/SoCuoiNam/ct411b": "0",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongKhongLienTuc/SoCuoiNam/ct418": "0",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongKhongLienTuc/SoCuoiNam/ct440": "500000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongKhongLienTuc/SoDauNam/ct411": "0",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongKhongLienTuc/SoDauNam/ct440": "0",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongKhongLienTuc/nguoiLapBieu": "Người lập giả lập",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongKhongLienTuc/keToanTruong": "Kế toán giả lập",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongKhongLienTuc/ngayLap": "2026-11-25",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongLienTuc/SoCuoiNam/ct411": "0",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongLienTuc/SoCuoiNam/ct440": "0",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongLienTuc/nguoiLapBieu": "Người lập giả lập",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongLienTuc/ngayLap": "2026-11-25",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PL_KQHDSXKD/NamNay/ct30": "1000000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PL_KQHDSXKD/NamNay/ct60": "1000000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PL_LCTTGT/NamNay/ct20": "1000000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PL_LCTTGT/NamNay/ct70": "1000000000"
+   }
+  },
+  {
+   "caseId": "BCTC99-KLT-direct-Y2026",
+   "menuId": "U9",
+   "xmlVersion": "3.0.5",
+   "goingConcern": "KL",
+   "period": {
+    "year": 2026,
+    "fromDate": "01/01/2026",
+    "toDate": "31/12/2026"
+   },
+   "selected": [
+    "01_1",
+    "01_2"
+   ],
+   "overrides": {
+    "01": {
+     "G383": "Người lập giả lập",
+     "G385": "Kế toán giả lập",
+     "V264": "700000000",
+     "V292": "300000000",
+     "V320": "200000000",
+     "V355": "800000000",
+     "W264": "500000000",
+     "W355": "500000000"
+    },
+    "01_1": {
+     "V52": "3000000000",
+     "V55": "2000000000",
+     "V64": "100000000",
+     "V68": "200000000"
+    },
+    "01_2": {
+     "V53": "3000000000",
+     "V54": "-2000000000",
+     "V55": "-800000000",
+     "V101": "500000000"
+    }
+   },
+   "expected": {
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/hoatDongLienTuc": "false",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/hoatDongKhongLienTuc": "true",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongKhongLienTuc/SoCuoiNam/ct100": "1000000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongKhongLienTuc/SoCuoiNam/ct111": "700000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongKhongLienTuc/SoCuoiNam/ct300": "200000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongKhongLienTuc/SoCuoiNam/ct400": "800000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongKhongLienTuc/SoCuoiNam/ct411": "800000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongKhongLienTuc/SoCuoiNam/ct411a": "800000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongKhongLienTuc/SoCuoiNam/ct411b": "0",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongKhongLienTuc/SoCuoiNam/ct418": "0",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongKhongLienTuc/SoCuoiNam/ct440": "1000000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongKhongLienTuc/SoDauNam/ct411": "500000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongKhongLienTuc/SoDauNam/ct440": "500000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongKhongLienTuc/nguoiLapBieu": "Người lập giả lập",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongKhongLienTuc/keToanTruong": "Kế toán giả lập",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongKhongLienTuc/ngayLap": "2026-11-25",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongLienTuc/SoCuoiNam/ct411": "0",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongLienTuc/SoCuoiNam/ct440": "0",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongLienTuc/nguoiLapBieu": "Người lập giả lập",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongLienTuc/ngayLap": "2026-11-25",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PL_KQHDSXKD/NamNay/ct30": "700000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PL_KQHDSXKD/NamNay/ct60": "700000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PL_LCTTTT/NamNay/ct20": "200000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PL_LCTTTT/NamNay/ct70": "700000000"
+   }
+  },
+  {
+   "caseId": "BCTC99-KLT-capital-Y2026",
+   "menuId": "U9",
+   "xmlVersion": "3.0.5",
+   "goingConcern": "KL",
+   "period": {
+    "year": 2026,
+    "fromDate": "01/01/2026",
+    "toDate": "31/12/2026"
+   },
+   "selected": [
+    "01_1",
+    "01_3"
+   ],
+   "overrides": {
+    "01": {
+     "G383": "Người lập giả lập",
+     "V264": "400000000",
+     "V294": "900000000",
+     "V340": "200000000",
+     "V355": "600000000",
+     "V356": "200000000",
+     "V367": "500000000",
+     "V368": "-200000000",
+     "W264": "400000000",
+     "W355": "400000000"
+    },
+    "01_1": {
+     "V52": "1500000000",
+     "V55": "1300000000",
+     "W52": "800000000",
+     "W55": "600000000"
+    },
+    "01_3": {
+     "V54": "200000000",
+     "V124": "200000000"
+    }
+   },
+   "expected": {
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/hoatDongLienTuc": "false",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/hoatDongKhongLienTuc": "true",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongKhongLienTuc/SoCuoiNam/ct100": "1300000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongKhongLienTuc/SoCuoiNam/ct111": "400000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongKhongLienTuc/SoCuoiNam/ct300": "200000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongKhongLienTuc/SoCuoiNam/ct400": "1100000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongKhongLienTuc/SoCuoiNam/ct411": "800000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongKhongLienTuc/SoCuoiNam/ct411a": "600000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongKhongLienTuc/SoCuoiNam/ct411b": "200000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongKhongLienTuc/SoCuoiNam/ct418": "300000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongKhongLienTuc/SoCuoiNam/ct440": "1300000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongKhongLienTuc/SoDauNam/ct411": "400000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongKhongLienTuc/SoDauNam/ct440": "400000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongKhongLienTuc/nguoiLapBieu": "Người lập giả lập",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongKhongLienTuc/keToanTruong": "",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongKhongLienTuc/ngayLap": "2026-11-25",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongLienTuc/SoCuoiNam/ct411": "0",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongLienTuc/SoCuoiNam/ct440": "0",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongLienTuc/nguoiLapBieu": "Người lập giả lập",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/BCTHTC_HoatDongLienTuc/ngayLap": "2026-11-25",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PL_KQHDSXKD/NamNay/ct30": "200000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PL_KQHDSXKD/NamNay/ct60": "200000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PL_LCTTGT/NamNay/ct20": "200000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PL_LCTTGT/NamNay/ct70": "400000000"
+   }
+  }
+ ]
+}

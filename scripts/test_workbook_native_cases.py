@@ -107,6 +107,35 @@ class WorkbookNativeCases(unittest.TestCase):
         with self.assertRaises(ValueError) as caught: w.validate(json.dumps(value, ensure_ascii=False).encode())
         self.assertEqual(str(caught.exception), 'WORKBOOK_CASE_MENU')
 
+    def test_tt99_klt_plan_copy_is_the_reviewed_web_plan_on_the_585_oracle(self):
+        # Pinned to htkk_web data/htkk-workbook-native-cases-tt99-klt.json (work/w16): BCTC năm TT99/2025 (U9), the KL branch
+        # (doanh nghiệp không đáp ứng giả định hoạt động liên tục): same menu, sheets and XML 3.0.5 as the LT plan.
+        self.assertEqual(hashlib.sha256(w.PLAN_TT99_KLT_FILE.read_bytes()).hexdigest(), '76fb7eb66ebd8be78376ef71aab79e800bfc6db0e3d9446817f9ca21372bf793')
+        self.assertEqual([(c['caseId'], c['selected'], c['goingConcern']) for c in w.PLAN_TT99_KLT['cases']], [('BCTC99-KLT-basic-Y2026', ['01_1', '01_3'], 'KL'), ('BCTC99-KLT-direct-Y2026', ['01_1', '01_2'], 'KL'), ('BCTC99-KLT-capital-Y2026', ['01_1', '01_3'], 'KL')])
+        for case in w.TT99_KLT['caseIds']:
+            self.assertEqual(registry.htkk_version(case), '5.8.5'); self.assertEqual(registry.driver(case), 'declaration-web-import-inspect')
+            self.assertIs(registry.CASES[case]['releaseGate'], False); self.assertEqual(registry.CASES[case]['unit']['menuId'], 'U9')
+            self.assertEqual(registry.CASES[case]['unit']['annexes'], [w.TT99_SHEETS[s] for s in w.PLAN_TT99_KLT['cases'][list(w.TT99_KLT['caseIds']).index(case)]['selected']])
+        for c in w.PLAN_TT99_KLT['cases']:
+            self.assertEqual({k: c['expected'][k] for k in w.TT99_KLT['flags']}, w.TT99_KLT['flags'])
+        raw = w.PLAN_TT99_KLT_FILE.read_bytes()
+        def rejects(mutate, reason):
+            value = json.loads(raw); mutate(value)
+            with self.assertRaises(ValueError) as caught: w.validate(json.dumps(value, ensure_ascii=False).encode(), '5.8.5', 'tt99klt')
+            self.assertEqual(str(caught.exception), reason)
+        rejects(lambda v: v['cases'][0].update(goingConcern='LT'), 'WORKBOOK_CASE_BRANCH')
+        rejects(lambda v: v['cases'][0].pop('goingConcern'), 'WORKBOOK_CASE_POLICY')
+        # An input in the going-concern statement (rows 50-259) is not part of the KL set.
+        rejects(lambda v: v['cases'][0]['overrides']['01'].update(V60='1000'), 'WORKBOOK_CASE_BRANCH')
+        rejects(lambda v: v['cases'][0]['expected'].update({'HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/hoatDongLienTuc': 'true'}), 'WORKBOOK_CASE_BRANCH')
+        rejects(lambda v: v['cases'][0].update(selected=['01_1']), 'WORKBOOK_CASE_0478')
+        rejects(lambda v: v['cases'].pop(), 'WORKBOOK_CASE_COVERAGE')
+        rejects(lambda v: v['header'].update(taxId='0100109106'), 'WORKBOOK_CASE_PRIVACY')
+        # The LT plan may not carry the KL key, and the KL plan is not the LT one.
+        value = json.loads(w.PLAN_TT99_FILE.read_bytes()); value['cases'][0]['goingConcern'] = 'KL'
+        with self.assertRaises(ValueError): w.validate(json.dumps(value, ensure_ascii=False).encode(), '5.8.5', 'tt99')
+        with self.assertRaises(ValueError): w.validate(w.PLAN_TT99_FILE.read_bytes(), '5.8.5', 'tt99klt')
+
     def test_units_follow_menu_xml(self):
         self.assertEqual({k: (u['maTKhai'], u['xmlVersion'], u['kieuKy']) for k, u in w.UNITS.items()}, {'N8': ('892', '2.9.4', '11'), 'A2': ('683', '2.3.2', '26'), '78': ('402', '2.2.6', '26')})
         self.assertEqual(w.UNITS['N8']['menuChain'], ['101', '101_2', 'N8'])
