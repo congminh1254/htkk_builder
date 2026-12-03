@@ -1379,6 +1379,29 @@ mọi ca khác) và `KhbsDateMatches` ở `ConfigureDeclarationKhbsPeriod`; phí
 `fixedDate` của ca) kiểm `ngayLapTKhai` của tệp web và `ngayLapKHBS` của manifest. Registry đặt `notBefore` 2027-01-04 cho năm ca này:
 trước ngày đó chúng không được dispatch. 04/01/2027 vẫn trước hạn nộp 31/03/2027, nên không có ngày chậm nộp.
 
+## 03/TNDN năm 2026 với phụ lục ưu đãi 03-3A…03-3D (W15, observation cases)
+
+htkk_web (`lib/htkk-tndn03-khbs.ts`, docs/KE-KHAI-BO-SUNG-03-TNDN.md "Phụ lục ưu đãi 03-3A…03-3D", cờ `KHBS_03TNDN_ANNEX033_RELEASED`
+đang tắt) đọc tĩnh HTKK 5.8.4 và 5.8.5 (MapMCT N8 SheetIndex 5…8, MapMCT_TieuMuc N8, các tệp điều khiển 03_3x_TNDN_TT80_294.xml, IL của
+`frmWinToKhai.TongHopKhbsMoi`, `CollectionDynamicHeader01_1_KHBS`, `CollectionDynamicPhanBo_01_KHBS`,
+`CollectionDetailSoThuePhaiNopTungTinhHeader_01_KHBS`; hai bản giống nhau): khối ưu đãi cùng tỉnh (`uuDai_ma` 01) có chỉ tiêu KHBS
+([16] `path_ct_khbs` của 03-3A/3B, [21] `thueTNDN_phaiNop/ct21` của 03-3C, [23] `path_ct_khbs` của 03-3D) bằng 0 ở hai bản thì không sinh
+dòng 01-1/KHBS hay Muc_I.2: bổ sung chỉ có các dòng của tờ khai. Khối khác tỉnh web vẫn từ chối.
+
+Bốn ca, adapter `03-tndn-2.9.4-khbs-annex033a`…`-annex033d` (03-1A và phụ lục ưu đãi được tích ở hộp chọn kỳ, khối lấy từ tệp nhập, không
+sửa thêm), HTKK 5.8.5, ngày lập 04/01/2027, `releaseGate: false`. Lần đầu là bản lần đầu của các ca đã khớp native
+`03TNDN-annex033a-cung-tinh-Y2026`, `-annex033b-cung-tinh-`, `-annex033c-lao-dong-nu-`, `-annex033d-chuyen-giao-khcn-`.
+
+| Case | Thay đổi | Lá web (không TTinDVu) |
+| --- | --- | --- |
+| `03TNDN-khbs-annex033a-Y2026` | 03-3A giữ nguyên; [B2] 25tr → 35tr, [B14] = [C7] 1,2 tỷ → 1,21 tỷ (1052 +2tr) | 497 |
+| `03TNDN-khbs-annex033b-values-Y2026` | 03-3B dòng 1 Y 500tr → 600tr: C10, C11, C13 … (1052 −15tr) | 435 |
+| `03TNDN-khbs-annex033c-Y2026` | 03-3C giữ nguyên; tờ khai như ca 03-3A (1052 +2tr) | 457 |
+| `03TNDN-khbs-annex033d-values-Y2026` | 03-3D dòng 1 P 900tr → 1 tỷ: C10, C13 … (1052 −10tr) | 396 |
+
+Chỉ các lần chạy này quyết được: giá trị `path_ct_khbs` HTKK lưu cho bản trước, và việc 01/KHBS, 01-1/KHBS giữ đúng cấu trúc của ca không
+có phụ lục ưu đãi (không nhóm 03-3x, Muc_I.2 như cũ) khi phụ lục có mặt.
+
 ### W4 release 46693777660 (collector 46700284646)
 
 Nine cases matched every leaf: 01TCKT-310-khbs-add-row / -remove-row / -table-only (Q4) and -occurrence-D15-10-2026, 05KK-PBT-khbs-add-row

@@ -65,6 +65,21 @@ CASES = {
     # 03-4/TNDN attached (dynamic rows; no MapMCT item): [08] 10tr → 8tr lowers ctC16 (O78 = 03-4 total) and raises C17, E1, I1 by 2tr.
     '03TNDN-khbs-annex034-Y2026': {'producerCase': 'tndn03-khbs-annex034-y2026', 'menuId': 'N8', 'soLan': 1, 'web': (9636, '7f760102895c387b655b31510657b27ccd33213fb340636a46cdd62ca6bc7519'), 'original': (4482, 'b9ad3a72e0a37d7e8c810dbaffddbbf160126ab184a0b2bed92aa8513cd81b42'), 'prior': None, 'leafTarget': 341,
         **_Y2026, 'annexParts': (ANNEX, ANNEX_034), 'expected': {'rows': ['C16', 'C17', 'E', 'E1', 'H1', 'I', 'I1', 'E1_PN'], 'subitems': [['1052', '2000000']], 'ct10': '2000000', **_ON_TIME, 'ct3b': '0'}},
+    # ---- W15 (htkk_web work/w15, gate KHBS_03TNDN_ANNEX033_RELEASED, off): one ưu đãi annex with one cùng tỉnh block (uuDai_ma 01), whose
+    # KHBS item ([16] path_ct_khbs of 03-3A/3B, [21] thueTNDN_phaiNop/ct21 of 03-3C, [23] path_ct_khbs of 03-3D; MapMCT N8 SheetIndex 5…8,
+    # Dynamic) is 0 in both versions. Web static reading of HTKK 5.8.4 / 5.8.5 (frmWinToKhai.CollectionDynamicHeader01_1_KHBS,
+    # CollectionDetailSoThuePhaiNopTungTinhHeader_01_KHBS): no 01-1/KHBS row and no Muc_I.2 row of the annex, only the tờ khai rows.
+    # Lần đầu: the matched cases 03TNDN-annex033a-cung-tinh-Y2026, -annex033b-cung-tinh-, -annex033c-lao-dong-nu-, -annex033d-chuyen-giao-khcn-.
+    '03TNDN-khbs-annex033a-Y2026': {'producerCase': 'tndn03-khbs-annex033a-y2026', 'menuId': 'N8', 'soLan': 1, 'web': (13443, 'd624c20ce1edfe98665299eddceedb4e614e91677ce72fab21967375c2f43a79'), 'original': (6280, '783b03fe8325e125aea14f8b6fd4b39a9419d1143ea3d64cd6824468ccf7d503'), 'prior': None, 'leafTarget': 497,
+        **_Y2026, 'annexParts': (ANNEX, 'PLuc_03_3A_TNDN'), 'expected': {'rows': _ROWS, 'subitems': [['1052', '2000000']], 'ct10': '2000000', **_ON_TIME, 'ct3b': '0'}},
+    # 03-3B with other values: row 1 Y 500tr → 600tr moves C10, C11, C13; [16] stays 0.
+    '03TNDN-khbs-annex033b-values-Y2026': {'producerCase': 'tndn03-khbs-annex033b-values-y2026', 'menuId': 'N8', 'soLan': 1, 'web': (12161, 'b0bc9580e3a9ce9d38f1d11fa82ddd766dda2f9bd4028baeea7b2b44cadb34bf'), 'original': (6495, '02e3a5fded802eea38bcb6649b94df19b2c968126352dfda54784d925645adbe'), 'prior': None, 'leafTarget': 435,
+        **_Y2026, 'annexParts': (ANNEX, 'PLuc_03_3B_TNDN'), 'expected': {'rows': ['C10', 'C11', 'C13', 'C17', 'E', 'E1', 'H1', 'I', 'I1', 'E1_PN'], 'subitems': [['1052', '-15000000']], 'ct10': '-15000000', **_ON_TIME, 'ct3b': '0'}},
+    '03TNDN-khbs-annex033c-Y2026': {'producerCase': 'tndn03-khbs-annex033c-y2026', 'menuId': 'N8', 'soLan': 1, 'web': (12184, '5d407f70b0570989a3b5c52e1469131c44099715e53e34b15118c24b54b6816d'), 'original': (5075, '459c3ea433887b73c2f480eee9bb99f395a38b7dd75709077c04e56c7c4d008e'), 'prior': None, 'leafTarget': 457,
+        **_Y2026, 'annexParts': (ANNEX, 'PLuc_03_3C_TNDN'), 'expected': {'rows': _ROWS, 'subitems': [['1052', '2000000']], 'ct10': '2000000', **_ON_TIME, 'ct3b': '0'}},
+    # 03-3D with other values: the row's P 900tr → 1 tỷ moves C10, C13; [23] stays 0.
+    '03TNDN-khbs-annex033d-values-Y2026': {'producerCase': 'tndn03-khbs-annex033d-values-y2026', 'menuId': 'N8', 'soLan': 1, 'web': (10952, 'e2771b04195b07c8d3a6c9c41885d395a27df59a1cee3e1ba9ed4e531f055c12'), 'original': (5573, 'ccabbb8dc46045487cb066cd52639ac8020fe11df5a77ed29d8e77591be1cad7'), 'prior': None, 'leafTarget': 396,
+        **_Y2026, 'annexParts': (ANNEX, 'PLuc_03_3D_TNDN'), 'expected': {'rows': ['C10', 'C13', 'C17', 'E', 'E1', 'H1', 'I', 'I1', 'E1_PN'], 'subitems': [['1052', '-10000000']], 'ct10': '-10000000', **_ON_TIME, 'ct3b': '0'}},
 }
 # Public HTKK 5.8.2 catalogue texts of N8 that the native 01/KHBS / 01-1/KHBS may carry beyond the reviewed files (the B8 cases
 # needed them to retain the export, cohorts e0ad917 / fc800a2): Project/Menu.xml sheet names of N8, Project/MapMCT.xml Map N8 (its

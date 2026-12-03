@@ -190,6 +190,7 @@ internal static class HtkkDeclarationCasePlans {
   "02QTT-khbs-add-dependant-Y2025","02QTT-khbs-remove-dependant-Y2025","02QTT-khbs-add-annex-Y2025","02QTT-khbs-remove-annex-Y2025","02QTT-khbs-header-Y2025",
   "03TNDN-khbs-increase-Y2025","03TNDN-khbs-lan2-Y2025","03TNDN-khbs-decrease-Y2025","03TNDN-khbs-rate15-Y2025","03TNDN-khbs-negative-Y2025",
   "03TNDN-khbs-increase-Y2026","03TNDN-khbs-annex-values-Y2026","03TNDN-khbs-rate-change-Y2026","03TNDN-khbs-header-industry-Y2026","03TNDN-khbs-annex034-Y2026",
+  "03TNDN-khbs-annex033a-Y2026","03TNDN-khbs-annex033b-values-Y2026","03TNDN-khbs-annex033c-Y2026","03TNDN-khbs-annex033d-values-Y2026",
   "03NTNN-khbs-increase-M09-2026","03NTNN-khbs-lan2-M09-2026","03NTNN-khbs-decrease-M09-2026",
   "01TCKT-310-khbs-hop-tac-kd-Q4-2026","01TCKT-310-khbs-lan2-hop-tac-kd-Q4-2026","01TCKT-310-khbs-decrease-hop-tac-kd-Q4-2026","01TCKT-310-khbs-bds-M10-2026",
   "01GTGT-TT89-khbs-increase-M10-2026","01GTGT-TT89-khbs-decrease-M10-2026","01GTGT-TT89-khbs-lan2-increase-M10-2026","01GTGT-TT89-khbs-lan2-decrease-M10-2026",
@@ -391,9 +392,14 @@ internal static class HtkkDeclarationCasePlans {
   // W9 (năm 2026, HTKK 5.8.5, non-gating): the web B files have 412 (annex values), 347 (rate), 345 (03-4) or 425 compared leaves;
   // 03TNDN-khbs-annex034-Y2026 also ticks 03-4/TNDN in the period dialog (its rows come from the imported files).
   int leaves=caseId=="03TNDN-khbs-negative-Y2025"?386:caseId=="03TNDN-khbs-annex-values-Y2026"?412:caseId=="03TNDN-khbs-rate-change-Y2026"?347:caseId=="03TNDN-khbs-annex034-Y2026"?345:425;
+  // W15 (htkk_web gate KHBS_03TNDN_ANNEX033_RELEASED, off): one ưu đãi annex 03-3A / 03-3B / 03-3C / 03-3D ticked in the period dialog
+  // (its one cùng tỉnh block comes from the imported files, no tick edit); web B files of 501 / 439 / 461 / 400 compared leaves.
+  string uuDai=caseId=="03TNDN-khbs-annex033a-Y2026"?"03-3A":caseId=="03TNDN-khbs-annex033b-values-Y2026"?"03-3B":caseId=="03TNDN-khbs-annex033c-Y2026"?"03-3C":caseId=="03TNDN-khbs-annex033d-values-Y2026"?"03-3D":null;
+  if(uuDai!=null)leaves=uuDai=="03-3A"?501:uuDai=="03-3B"?439:uuDai=="03-3C"?461:400;
   bool y2026=caseId.EndsWith("-Y2026",StringComparison.Ordinal),annex034=caseId=="03TNDN-khbs-annex034-Y2026";
   return new HtkkDeclarationCasePlan(caseId,"N8","2.9.4","892","Tndn03TT80Nckt294",new string[]{"101","101_2","N8"},"year","11",y2026?"2026":"2025","",y2026?"01/01/2026":"01/01/2025",y2026?"31/12/2026":"31/12/2025",false,
-   annex034?new string[]{"03-1A/TNDN","03-4/TNDN"}:new string[]{"03-1A/TNDN"},annex034?new string[]{"03|Tờ khai","03-1A|03-1A/TNDN","03-4|03-4/TNDN"}:new string[]{"03|Tờ khai","03-1A|03-1A/TNDN"},
+   uuDai!=null?new string[]{"03-1A/TNDN",uuDai+"/TNDN"}:annex034?new string[]{"03-1A/TNDN","03-4/TNDN"}:new string[]{"03-1A/TNDN"},
+   uuDai!=null?new string[]{"03|Tờ khai","03-1A|03-1A/TNDN",uuDai+"|"+uuDai+"/TNDN"}:annex034?new string[]{"03|Tờ khai","03-1A|03-1A/TNDN","03-4|03-4/TNDN"}:new string[]{"03|Tờ khai","03-1A|03-1A/TNDN"},
    "InterfaceTemplates/excel/03_TNDN_TT80_294.xls","f7482448c4628bb56120eaa0cda5c245474c45f770b1d9f1c1b4caf31c319476","InterfaceTemplates/xml/03_TNDN_TT80_294.xml","cc05576d5356323c4f76e486814b72a3d48dd597523c1a0c11fba956e18be568",
    "Validate/KHBS_03_TNDN_TT80_294.xsd","42f72f6af7b53d74113c7005a1284ba1dacfd9267eae5ca50ad1d0b4f9558ba2",TKhaiThue,TKhaiThueSha256,WorkbookService,leaves,new string[0],new string[0]);
  }
@@ -636,6 +642,7 @@ internal static class HtkkDeclarationCasePlans {
    case "02QTT-khbs-add-dependant-Y2025":case "02QTT-khbs-remove-dependant-Y2025":case "02QTT-khbs-add-annex-Y2025":case "02QTT-khbs-remove-annex-Y2025":case "02QTT-khbs-header-Y2025":
    case "03TNDN-khbs-increase-Y2025":case "03TNDN-khbs-lan2-Y2025":case "03TNDN-khbs-decrease-Y2025":case "03TNDN-khbs-rate15-Y2025":case "03TNDN-khbs-negative-Y2025":
    case "03TNDN-khbs-increase-Y2026":case "03TNDN-khbs-annex-values-Y2026":case "03TNDN-khbs-rate-change-Y2026":case "03TNDN-khbs-header-industry-Y2026":case "03TNDN-khbs-annex034-Y2026":
+   case "03TNDN-khbs-annex033a-Y2026":case "03TNDN-khbs-annex033b-values-Y2026":case "03TNDN-khbs-annex033c-Y2026":case "03TNDN-khbs-annex033d-values-Y2026":
    case "03NTNN-khbs-increase-M09-2026":case "03NTNN-khbs-lan2-M09-2026":case "03NTNN-khbs-decrease-M09-2026":
    case "01TCKT-310-khbs-hop-tac-kd-Q4-2026":case "01TCKT-310-khbs-lan2-hop-tac-kd-Q4-2026":case "01TCKT-310-khbs-decrease-hop-tac-kd-Q4-2026":case "01TCKT-310-khbs-bds-M10-2026":
    case "01GTGT-TT89-khbs-increase-M10-2026":case "01GTGT-TT89-khbs-decrease-M10-2026":case "01GTGT-TT89-khbs-lan2-increase-M10-2026":case "01GTGT-TT89-khbs-lan2-decrease-M10-2026":

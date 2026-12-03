@@ -215,6 +215,12 @@ TRUSTED_ADAPTERS={
  # header), and with the dynamic annex 03-4/TNDN ticked in the period dialog (its rows come from every imported file).
  '03-tndn-2.9.4-khbs-2026':{'producer':TNDN03_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':['03-1A'],'driver':NTNN_KHBS_DRIVER,'menuId':'N8','xmlVersion':'2.9.4','periods':{'year':('2026',)},'amendmentOrder':1,'htkkVersion':'5.8.5'},
  '03-tndn-2.9.4-khbs-annex034':{'producer':TNDN03_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':['03-1A','03-4'],'driver':NTNN_KHBS_DRIVER,'menuId':'N8','xmlVersion':'2.9.4','periods':{'year':('2026',)},'amendmentOrder':1,'htkkVersion':'5.8.5'},
+ # W15 (htkk_web work/w15, gate KHBS_03TNDN_ANNEX033_RELEASED, off; HTKK 5.8.5, non-gating): KHBS of 03/TNDN năm 2026 with one ưu đãi
+ # annex (03-3A, 03-3B, 03-3C or 03-3D, one cùng tỉnh block) ticked in the period dialog; its block comes from every imported file.
+ '03-tndn-2.9.4-khbs-annex033a':{'producer':TNDN03_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':['03-1A','03-3A'],'driver':NTNN_KHBS_DRIVER,'menuId':'N8','xmlVersion':'2.9.4','periods':{'year':('2026',)},'amendmentOrder':1,'htkkVersion':'5.8.5'},
+ '03-tndn-2.9.4-khbs-annex033b':{'producer':TNDN03_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':['03-1A','03-3B'],'driver':NTNN_KHBS_DRIVER,'menuId':'N8','xmlVersion':'2.9.4','periods':{'year':('2026',)},'amendmentOrder':1,'htkkVersion':'5.8.5'},
+ '03-tndn-2.9.4-khbs-annex033c':{'producer':TNDN03_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':['03-1A','03-3C'],'driver':NTNN_KHBS_DRIVER,'menuId':'N8','xmlVersion':'2.9.4','periods':{'year':('2026',)},'amendmentOrder':1,'htkkVersion':'5.8.5'},
+ '03-tndn-2.9.4-khbs-annex033d':{'producer':TNDN03_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':['03-1A','03-3D'],'driver':NTNN_KHBS_DRIVER,'menuId':'N8','xmlVersion':'2.9.4','periods':{'year':('2026',)},'amendmentOrder':1,'htkkVersion':'5.8.5'},
  # KHBS 03/NTNN: J1 3.0.8 tháng 09/2026, every round imported then its rates [9] typed again (FinishImportXML clears them;
  # HtkkDeclarationCasePlans.KhbsImportTick); lần 2 has its own adapter.
  '03-ntnn-tt80-3.0.8-khbs':{'producer':NTNN03_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':[],'driver':NTNN_KHBS_DRIVER,'menuId':'J1','xmlVersion':'3.0.8','periods':{'month':('09/2026',),'day':('20/10/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.2','tick':True},
