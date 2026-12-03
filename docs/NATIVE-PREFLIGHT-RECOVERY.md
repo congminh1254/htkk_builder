@@ -180,3 +180,58 @@ Changes in `native_batch.py`:
 GitHub has no job priority. Gating cases are already dispatched first, but a re-run joins the back of the queue. Letting
 gating attempt 2 overtake would mean dispatching candidates in waves, or after gating attempt 1. That is a dispatch
 change, not made here.
+
+
+## Release 47118461226 (3 December 2026): infrastructure failures in the KHBS families
+
+Collector 47131334217 saw 13 failed attempt-1 runs out of 282 (probe runs created after 14:30 UTC). Four are real
+mismatches and stay final (`declaration-export-not-matched` three times, `declaration-import-tick-not-matched` once).
+Nine failed before any tax value was compared, and none of them had a category: the KHBS modes had no branch at all, and
+the gating startup shape differed from the one known before. Each shape below now gets one retry; the record shapes are
+the ones the readiness logs printed. `test_infrastructure_flake_retry.py` holds synthetic copies and their negatives.
+
+| Run (case) | Record | Category |
+| --- | --- | --- |
+| 47130316724, 47130307422, 47130276145 (`01GTGT-khbs-annex12-lan1-add-plant`, `-lan2-round`, `-lan2-ct10`) | GUI `failed`, stage `profile-wait-timeout`, failure category `none`, mode `gtgt-amendment-khbs-inspect`; permit issued; KHBS retain step `not-staged` | `gtgt-khbs-helper-limit-timeout` (new) |
+| 47130392837 (`01NTNN-NCCNN-khbs-part1`) | `SYNTHETIC_LOGIN_NOT_VERIFIED`, login `next-window-not-yet-identified` (helper at `profile-controls-not-yet-unique`), no permit, no GUI result | `synthetic-profile-startup-not-observed` (now also KHBS modes) |
+| 47130933841, 47130427451 (`01GTGT-TT89-khbs-nq204`, `01NTNN-NCCNN-khbs-part1-future-contract`) | `TAX_ID_ORACLE_NOT_VERIFIED`: tax-id `oracle-timeout`; tax-id and profile-alias `compile-timeout`. No case ran, cleanup verified | `gui-pre-export-timeout` oracle branch (now also KHBS modes) |
+| 47130572065 (`01GTGT-TT89-sale10`, gating, declaration family) | `STARTUP_WINDOW_NOT_OBSERVED` with startup context `no-app-windows-on-current-desktop`: no root window and no hidden window in the 90 s wait | `startup-window-not-observed` (second context) |
+| 47131172334 (`03NTNN-khbs-add-row`) | `SOURCE_DOWNLOAD_CONNECT`: pinned download `failed`/`connect`, partial file removed, supplier `not-launched` | `source-download-connect` (new) |
+
+Not retried: run 47130270673 (`01GTGT-khbs-annex12-lan2-two-places`) was not a profile wait. Its builder unittest step
+(`Test complete builder contracts without network`) failed because one PowerShell fixture subprocess hit its 90 s
+timeout. The classifier only sees the JSON records of a log, and that step prints none that tell a timeout apart from a
+real contract failure, so it stays unretried.
+
+Why each one is safe:
+
+- **`gtgt-khbs-helper-limit-timeout`.** `HtkkGuiReferenceAutomation.Poll` sets `profile-wait-timeout` only when its own
+  limit expires (120 s in this mode). An exception sets a failure category, and a rejected message, the post-save timeout or
+  the comparison set their own stage. The three runs stopped at the round-1 KHBS import, at the restored 01-2 annex, and at
+  the round-2 export Save dialog. The rule requires:
+  - the profile saved (0002, 8 header checks, mask 0) and closed; the GTGT navigation checks and the web input verified;
+  - a prior file saved by HTKK only with all of its checks matched;
+  - `khbsExportSucceeded`, `khbsTreeMatched`, `khbsLeafCount`, `khbsMismatchMask`, `khbsFirstDifferenceOrdinal`,
+    `khbsExportBytes`/`Sha256`, every original-message id, `khbsPostSaveWaitMask`, the export file fields, the web
+    comparison and every re-export field at their defaults;
+  - export flags in order (command, selector, button, dialog), set only together with the pinned KHBS export command;
+  - `annex12WebHeadAuthorityFailureMask` holding only its progress bits (row ordinal, 2048). Bits 512, 1024 and 0-5 are
+    set just before an exception and refuse;
+  - every key known to the registry and active in the mode; no other hex value; any mismatch mask, failure mask or cue
+    at its default;
+  - the permit issued and still present, the profile login recognised, a clean supplier boundary, no private evidence or
+    dialog cue, the KHBS retain step succeeded with exactly `not-staged`, and every other retain/publish step skipped.
+- **KHBS pre-login shapes.** Both KHBS modes now share the pre-login categories of the other families (oracle timeout,
+  `startup-window-not-observed`, `synthetic-login-not-ready`, `synthetic-profile-startup-not-observed`), under the same rules: no permit used, no GUI result, every other
+  oracle matched, a clean supplier boundary, and the mode's own retain step reporting exactly its own `not-staged` record.
+  A login that failed after the helper went past `profile-controls-not-yet-unique` refuses.
+- **No startup window at all.** The probe picks `no-app-windows-on-current-desktop` only when other windows are visible on
+  the desktop and neither the root nor a child has a hidden window. The rule checks exactly that (`appHiddenWindowCount` 0,
+  `childHiddenWindowCount` 0, `allVisibleWindowCount` at least 1). Everything else is the existing pre-login check: no
+  permit, login or GUI result, all oracles matched, no events, crash process or dialog, clean supplier.
+- **`source-download-connect`.** Nothing was installed or launched: supplier boundary `not-launched` with cleanup
+  verified, no reference host, oracle, login, permit or GUI result, the partial file removed, and every attempt of the last
+  download in category `connect` (earlier downloads verified). Every retain/publish step was skipped and no publication
+  record exists. A DNS, TLS, HTTP, timeout or hash failure keeps its own handling and is not retried here.
+
+As before there is one retry, attempt 2 must pass in full, and a failed attempt 2 is final.

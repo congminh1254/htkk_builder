@@ -294,7 +294,7 @@ def _gui_pre_export_branch(r,mode,permit,login):
 # UIA scan, permit, GUI automation, web input, tax data or export existed; all oracles matched.
 STARTUP_WAIT_FLOOR=45
 STARTUP_REPORT={'processStarted':True,'processAliveAfterWait':True,'windowObserved':False,'rootAppWindowObserved':False,'mainWindowHandlePresent':False,
- 'startupContext':'only-hidden-app-windows','appVisibleWindowCount':0,'childProcessCount':0,'childVisibleWindowCount':0,'preexistingHtkkProcessCount':0,
+ 'appVisibleWindowCount':0,'childProcessCount':0,'childVisibleWindowCount':0,'preexistingHtkkProcessCount':0,
  'loginReady':False,'uiaStatus':'not-probed','registrationNonzeroExitCount':0,'registrationUnverifiedExitCount':0,'registrationPostFailureCount':0,
  'registrationAcknowledgementLimitReached':False,'syntheticLoginRequested':True,'nativeDialogCueCounts':{}}
 # Declaration profile-close flake (release 46906118817: runs 46913831482, 46914303257, 46914567640; earlier 46813760037):
@@ -319,10 +319,21 @@ def _pre_login_clean(r,mode,permit):
  kinds=r.get('descendantProcessKinds')
  if type(kinds)is not dict or any(type(v)is not int or v!=0 for v in kinds.values()):return False
  return _supplier_boundary(r,(mode,))
+# Second startup shape (run 47130572065, release 47118461226, gating 01GTGT-TT89-sale10-M10-2026, declaration family): the
+# registration child came and went (one acknowledged dialog, exit 0, no child left), but the root never created any window
+# in the 90 s wait: startupContext 'no-app-windows-on-current-desktop' (probe-htkk-windows.ps1 picks it only when other
+# windows are visible on the desktop and neither the root nor a child has a hidden window). Everything else is the same
+# pre-login evidence as the hidden-window shape.
+def _startup_context_ok(r):
+ counts=[r.get(k)for k in ('appHiddenWindowCount','childHiddenWindowCount','allVisibleWindowCount')]
+ if r.get('startupContext')=='only-hidden-app-windows':return type(counts[0])is int and counts[0]>=1
+ if r.get('startupContext')=='no-app-windows-on-current-desktop':
+  return all(type(c)is int for c in counts)and counts[0]==0 and counts[1]==0 and counts[2]>=1
+ return False
 def _startup_window_not_observed(r,mode,permit):
  if r.get('blockedReason')!='STARTUP_WINDOW_NOT_OBSERVED' or not _exact(r,STARTUP_REPORT):return False
  if type(r.get('startupWaitSeconds'))is not int or r['startupWaitSeconds']<STARTUP_WAIT_FLOOR:return False
- if type(r.get('appHiddenWindowCount'))is not int or r['appHiddenWindowCount']<1:return False
+ if not _startup_context_ok(r):return False
  return _pre_login_clean(r,mode,permit)
 # Login-not-ready flake (run 42310240317 attempt 2, 01GTGT-zero-M10-2026): the first visible root
 # window appeared at 27 s while the original UI thread was still busy, so the bounded UIA login
@@ -339,6 +350,122 @@ def _login_not_ready(r,mode,permit):
  return _pre_login_clean(r,mode,permit)
 LOGIN={'fixtureDirectoryPreexisting':False,'fixtureDirectoryCreated':True,'syntheticIdentifierOnly':True,'realTaxpayerDataUsed':False,'inputVerified':True,'loginClicked':True,'loginHidden':True,'runtimeRoundTrip':False}
 PERMIT_KEYS={'uniquePathVerified','initiallyAbsent','authorizationAttempted','absentAfterCleanup'}
+PERMIT_UNUSED={'uniquePathVerified':True,'initiallyAbsent':True,'authorizationAttempted':False,'absentAfterCleanup':True}
+PERMIT_ISSUED={'uniquePathVerified':True,'initiallyAbsent':True,'authorizationAttempted':True,'absentAfterCleanup':False}
+LOGIN_PROFILE=dict(LOGIN,status='synthetic-profile-window-observed',profileWindowObserved=True,newIdClicked=True,nextOwnedWindowObserved=True,profileMainCaptionMatched=True,profileSaveCloseMatched=True)
+LOGIN_NO_PROFILE=dict(LOGIN,status='next-window-not-yet-identified',profileWindowObserved=False)
+WEB_PUBLICATION='htkk-web-native-output-publication-status-v1'
+# ---- KHBS families (release 47118461226, collector 47131334217) ----
+# Both KHBS modes retain through their own step. With nothing staged it succeeds and prints exactly one 'not-staged'
+# record (publish-htkk-declaration-native-output.py / publish-htkk-khbs-native-output.py), so only the probe step fails.
+DECLARATION_KHBS_MODE='declaration-amendment-khbs-inspect'
+GTGT_KHBS_MODE='gtgt-amendment-khbs-inspect'
+KHBS_RETAIN='Retain raw native KHBS export privately'
+KHBS_NOT_STAGED={'format':'htkk-khbs-native-output-publication-status-v1','status':'not-staged'}
+KHBS_FAMILY={DECLARATION_KHBS_MODE:(DECLARATION_RETAIN,DECLARATION_NOT_STAGED),GTGT_KHBS_MODE:(KHBS_RETAIN,KHBS_NOT_STAGED)}
+PUBLICATION_FORMATS=(WEB_PUBLICATION,DECLARATION_NOT_STAGED['format'],KHBS_NOT_STAGED['format'])
+# Helper stages a login can stop at before any permit: the profile was not (uniquely) recognised yet.
+LOGIN_FAILURE_STAGES=('not-started','waiting-for-profile','profile-controls-not-yet-unique')
+# gtgt-khbs-helper-limit-timeout. Runs 47130316724, 47130307422, 47130276145 (01GTGT-khbs-annex12-lan1-add-plant,
+# -lan2-round, -lan2-ct10): the GUI helper's own Poll limit (120 s for this mode, HtkkGuiReferenceAutomation.Poll) ran out
+# while it was still driving HTKK. Poll then sets the terminal stage 'profile-wait-timeout' with failureCategory 'none'
+# (an exception, a rejected message or a comparison sets another stage or category). The three runs stopped at different
+# points: the KHBS import of round 1, the restored 01-2 annex of round 1, and the round-2 export Save dialog. In all of
+# them the profile was saved and closed, the prior was saved and its money checks matched, and no KHBS export file existed:
+# khbsExportSucceeded, the KHBS tree comparison (khbsTreeMatched, khbsLeafCount, khbsMismatchMask) and every
+# original-message id are still at their defaults. Nothing exists that could match or mismatch the web.
+KHBS_TIMEOUT_REQUIRED=dict({k:v for k,v in GUI_TIMEOUT_REQUIRED.items() if k!='status'},status='failed',stage='profile-wait-timeout',mode=GTGT_KHBS_MODE,
+ exportDialogSubmitted=False,exportFilenameKeyboardCommitted=False,exportXmlRootMatched=False,exportSyntheticIdentityMatched=False,exportSuccessAcknowledged=False,
+ exportOriginalPathMatched=False,khbsExportSucceeded=False,khbsIdentityMatched=False,khbsCreationDateValid=False,khbsTreeMatched=False,khbsLeafCount=0,
+ khbsMismatchMask=0,khbsFirstDifferenceOrdinal=0,khbsExportBytes=0,khbsExportSha256='',khbsImportMessageId=0,khbsSummaryMessageId=0,khbsExportMessageId=0,
+ khbsPriorSaveMessageId=0,khbsPostSaveWaitMask=0,webTaxValuesMatched=False,webCreationDateMatchedNativeBaseline=False,webServiceIdentityMatched=False,webTaxLeafCount=0)
+# Hex values that may exist: the verified web input, and the prior HTKK saved for the amendment (its checks must have matched).
+KHBS_TIMEOUT_HASHES=('webImportInputSha256','webSourceSha','amendmentPriorFileSha256')
+KHBS_PRIOR_CHECKS=('amendmentPriorSaveInvoked','amendmentPriorSaveSuccessAcknowledged','amendmentPriorFileFresh','amendmentPriorFileScopeMatched','amendmentPriorXmlParsed')
+# annex12WebHeadAuthorityFailureMask is a progress register: bits 6-8 hold the row being restored and 2048 records the
+# bounded second wait; 512, 1024 and bits 0-5 are only set just before an exception (HtkkGtgtAnnex12ExportInspection.cs).
+ANNEX12_HEAD_PROGRESS_BITS=2048|448
+def _khbs_helper_limit_timeout(gui):
+ if type(gui)is not dict or not _exact(gui,KHBS_TIMEOUT_REQUIRED):return False
+ if type(gui.get('waitSeconds'))is not int or gui['waitSeconds']<PROFILE_CLOSE_LIMIT or type(gui.get('webCaseId'))is not str:return False
+ if any(gui.get(k)is not True for k in GUI_TIMEOUT_NAVIGATION['gtgt-web-import-inspect']):return False
+ if any(type(gui.get(k,''))is not str or not re.fullmatch('[0-9a-f]{%d}'%n,gui.get(k,''))for k,n in WEB_INPUT_HASHES.items()):return False
+ for k,v in gui.items():
+  if k in ('status','waitSeconds'):continue
+  if not _field_ok(k,v):return False # Unknown keys or out-of-contract values never qualify.
+  default=FIELDS[k]['default'];active=FIELDS[k].get('activeModes');low=k.lower();unchanged=type(v)is type(default)and v==default
+  if k=='annex12WebHeadAuthorityFailureMask':
+   if v&~ANNEX12_HEAD_PROGRESS_BITS:return False
+   continue
+  if k=='exportFilenameParentKind'and(gui.get('exportDialogMatched')is True or gui.get('roundtripImportDialogMatched')is True)and v in EXPORT_DIALOG_EDITOR_KINDS:continue
+  flagged='mismatch'in low or 'messageid'in low or 'FailureMask'in k or 'Cue'in k
+  later=k.startswith(('roundtripReexport','roundtripXml','declaration'))or 'Reexport'in k or k in COMPARISON_FIELDS
+  output=(FIELDS[k]['kind']=='hex'and k not in KHBS_TIMEOUT_HASHES)or(k.endswith(('Bytes','FileExists','FileCount','XmlCount'))and k!='amendmentPriorFileBytes')
+  if (flagged or later or output or(active is not None and GTGT_KHBS_MODE not in active))and not unchanged:return False
+ # Export flags: command, selector, button and dialog, each requiring the previous one; the KHBS export command is the
+ # only command that sets them in this mode, after its schema pin was verified.
+ flags=[gui.get(k,False)for k in PRE_FILE_EXPORT]
+ if any(type(x)is not bool for x in flags)or any(flags[i]and not flags[i-1]for i in range(1,len(flags))):return False
+ if flags[0]!=gui.get('khbsExportInvoked')or(flags[0]and any(gui.get(k)is not True for k in PRE_FILE_EXPORT_PINS+('khbsExportSchemaPinnedVerified',))):return False
+ # A saved prior must have passed its checks; without one nothing about it may be recorded.
+ if gui.get('amendmentPriorFileSha256'):
+  if any(gui.get(k)is not True for k in KHBS_PRIOR_CHECKS)or type(gui.get('amendmentPriorFileBytes'))is not int or gui['amendmentPriorFileBytes']<1:return False
+ elif gui.get('amendmentPriorFileBytes')!=0:return False
+ return True
+def _khbs_family(steps,records,r,mode,permit,login):
+ own,not_staged=KHBS_FAMILY[mode]
+ if not _supplier_boundary(r,(mode,))or type(permit)is not dict or set(permit)!=PERMIT_KEYS:return None
+ if not _no_retained_evidence(steps,own,'success'):return None
+ published=[x for x in records if x.get('format')in PUBLICATION_FORMATS]
+ if published!=[not_staged]or set(published[0])!=set(not_staged):return None
+ if any(k not in r or r[k]is not None for k in ('privateGtgtExportEvidence','privateWebNativeOutputEvidence'))or r.get('nativeDialogCueCounts')!={}:return None
+ reason=r.get('blockedReason')
+ if any(reason==x for _,x in ORACLES):
+  return 'gui-pre-export-timeout'if _exact(permit,PERMIT_UNUSED)and _oracle_helper_timeout(r)else None
+ if reason=='STARTUP_WINDOW_NOT_OBSERVED':return 'startup-window-not-observed'if _startup_window_not_observed(r,mode,permit)else None
+ if reason=='SYNTHETIC_LOGIN_NOT_READY':return 'synthetic-login-not-ready'if _login_not_ready(r,mode,permit)else None
+ if reason=='SYNTHETIC_LOGIN_NOT_VERIFIED':
+  # Run 47130392837 (01NTNN-NCCNN-khbs-part1-M10-2026): login hidden, the next owned window was seen but never became the
+  # recognised profile in the 60 s post-login wait; no permit, no GUI result, nothing staged.
+  if type(login)is not dict or not _exact(login,LOGIN_NO_PROFILE)or r.get('guiReferenceAutomation')is not None or not _exact(permit,PERMIT_UNUSED):return None
+  if login.get('referenceAutomationStageAtLoginFailure',LOGIN_FAILURE_STAGES[0])not in LOGIN_FAILURE_STAGES:return None
+  return 'synthetic-profile-startup-not-observed'
+ if reason=='GUI_REFERENCE_AUTOMATION_NOT_VERIFIED'and mode==GTGT_KHBS_MODE:
+  if not _exact(permit,PERMIT_ISSUED)or type(login)is not dict or not _exact(login,LOGIN_PROFILE)or r.get('taxDataUsed')is not False:return None
+  return 'gtgt-khbs-helper-limit-timeout'if _khbs_helper_limit_timeout(r.get('guiReferenceAutomation'))else None
+ return None
+# ---- source-download-connect ----
+# Run 47131172334 (03NTNN-khbs-add-row-M09-2026): the pinned supplier download failed to connect (category 'connect',
+# not retryable inside the job, e.g. ConnectFailure or ConnectionRefused), its partial file was removed, and the probe
+# stopped with SOURCE_DOWNLOAD_CONNECT before installing or launching anything: no supplier process, reference host,
+# oracle, login, permit or GUI; every retain step was skipped and no publication record exists.
+SOURCE_NOT_LAUNCHED={'status':'not-launched','cleanupVerified':True,'supplierStopped':False,'rootStopped':False,'jobEmpty':False}
+PERMIT_NOT_REACHED={'uniquePathVerified':False,'initiallyAbsent':False,'authorizationAttempted':False,'absentAfterCleanup':False}
+def _download_ok(d,last):
+ if type(d)is not dict or d.get('format')!='htkk-pinned-download-status-v1'or type(d.get('attempts'))is not list:return False
+ if not last:return d.get('status')=='verified'and d.get('hashVerified')is True and d.get('failureCategory')=='none'
+ n=d.get('attemptCount');limit=d.get('maximumAttempts')
+ if type(n)is not int or type(limit)is not int or not 1<=n<=limit or len(d['attempts'])!=n:return False
+ if any(type(a)is not dict or a.get('category')!='connect'or a.get('httpStatus')is not None for a in d['attempts']):return False
+ return _exact(d,{'status':'failed','failureCategory':'connect','hashVerified':False,'partialFileRemoved':True})and d.get('httpStatus')is None
+def _source_download_connect(steps,records,r,failed):
+ if failed!={PROBE}or r.get('stage')!='blocked'or r.get('guiReferenceAutomationMode')not in REGISTRY['modes']:return False
+ names=[s.get('name')for s in steps]
+ if names.count(PROBE)!=1:return False
+ for s in steps[names.index(PROBE)+1:]:
+  if s.get('name')==CASE_STATUS:ok=s.get('conclusion')in ('success','skipped')
+  elif str(s.get('name')).startswith('Post ')or s.get('name')=='Complete job':ok=s.get('conclusion')=='success'
+  else:ok=s.get('conclusion')=='skipped'
+  if not ok:return False
+ if any(s.get('conclusion')not in ('success','skipped')for s in steps[:names.index(PROBE)]):return False
+ if any(x.get('format')in PUBLICATION_FORMATS for x in records):return False
+ if type(r.get('supplierProcessBoundary'))is not dict or not _exact(r['supplierProcessBoundary'],SOURCE_NOT_LAUNCHED):return False
+ if type(r.get('guiAutomationPermitBoundary'))is not dict or not _exact(r['guiAutomationPermitBoundary'],PERMIT_NOT_REACHED):return False
+ downloads=r.get('sourceDownloads')
+ if type(downloads)is not list or not downloads or not all(_download_ok(d,i==len(downloads)-1)for i,d in enumerate(downloads)):return False
+ absent=('referenceHostResult','referenceHostPreparation','syntheticLogin','guiReferenceAutomation','privateGtgtExportEvidence','privateWebNativeOutputEvidence','installExitCode')+tuple(k for k,_ in ORACLES)
+ if any(k not in r or r[k]is not None for k in absent):return False
+ return _exact(r,{'blockedReason':'SOURCE_DOWNLOAD_CONNECT','processStarted':False,'sourceHashesVerified':False,'taxDataUsed':False,'runtimeRoundTrip':False,'nativeHelperJobsStopped':True,'nativeDialogCueCounts':{}})
 def _failure_callback_done(jobs,ready,collected):
  # The run's failure is on record: the Linux report_failure job posted it, or that job was skipped by design:
  # a collected case has no per-case status (the workflow never runs report_failure for it; the collector records
@@ -371,6 +498,10 @@ def classify(jobs,records,version=None,collected=False):
  suppliers=[r for r in records if r.get('version')==version and 'supplierProcessBoundary'in r]
  if len(suppliers)!=1:return None
  r=suppliers[0];login=r.get('syntheticLogin',{});permit=r.get('guiAutomationPermitBoundary',{})
+ if r.get('blockedReason')=='SOURCE_DOWNLOAD_CONNECT':
+  return 'source-download-connect'if _source_download_connect(steps,records,r,failed)else None
+ if failed=={PROBE} and r.get('guiReferenceAutomationMode')in KHBS_FAMILY:
+  return _khbs_family(steps,records,r,r['guiReferenceAutomationMode'],permit,login)
  if failed=={PROBE} and r.get('guiReferenceAutomationMode')==DECLARATION_MODE:
   if type(permit)is not dict or set(permit)!=PERMIT_KEYS or not _supplier_boundary(r,(DECLARATION_MODE,)):return None
   if not any(s.get('name')==DECLARATION_RETAIN and s.get('conclusion')=='success'for s in steps):return None
