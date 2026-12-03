@@ -200,6 +200,13 @@ CASES = {
     # 1.200.000.000 (no row anywhere).
     '01GTGT-TT89-khbs-pl017-M10-2026': {'producerCase': 'gtgt01-tt89-khbs-pl017-m10-2026', 'menuId': 'Z5', 'soLan': 1, 'web': (9391, '9918ea2bc680d609f8482734a3fff8516372b52b59582ad42f4ec87f6303d12c'), 'original': (4050, 'e395639b815fe91048d2b74f9333e4619d0af2377abe5b0a582235cc10a22fe8'), 'prior': None, 'leafTarget': 327,
         'annexParts': ('Pluc_01_7_GTGT',), 'expected': {"rows": ["[27]", "[28]", "[32]", "[33]", "[34]", "[35]", "[36]", "[40a]", "[40]"], "subitems": [], "tongCong7": "10000000", "tongCong8": "0", "ct10": "0", "ct3a_1": "", "ct3a_2": "0", "ct3b": "0"}},
+    # ---- W14 observation case (htkk_web gtgt01Tt89KhbsW14ReferenceCases; gate GTGT01_TT89_KHBS_PL018_TABLES_RELEASED, off), not yet run.
+    # The lần đầu is the input of 01GTGT-TT89-pl018-5pct-tables-M10-2026 (PL 01-8/GTGT (5%) with one row in each danh sách tờ khai
+    # điều chỉnh / bổ sung list and one bù trừ row; not run natively either). As in W10: no MapMCT Z5 item for the 01-8 sheets, so
+    # 01-1/KHBS keeps the tờ khai group ([26], [34]) and the bổ sung carries the tables as imported. Decides: the tables survive the
+    # import and the bổ sung export (ct1_tenKieuKy text, ct1_maKieuKy empty, bù trừ codes and names, N359 290.000.000).
+    '01GTGT-TT89-khbs-pl018-tables-M10-2026': {'producerCase': 'gtgt01-tt89-khbs-pl018-tables-m10-2026', 'menuId': 'Z5', 'soLan': 1, 'web': (13396, '46ab9e22e094c250312e45d31fe872a0a6da2891ec29fb7e29b413fe832e5680'), 'original': (10258, '6474faaa554bcb84fbfec550888c0874921ef295ea07fb6d2c7e8b4c33ababd0'), 'prior': None, 'leafTarget': 446,
+        'annexParts': ('Pluc_01_8_2_GTGT',), 'expected': {"rows": ["[26]", "[34]"], "subitems": [], "tongCong7": "0", "tongCong8": "0", "ct10": "0", "ct3a_1": "", "ct3a_2": "0", "ct3b": "0"}},
 }
 # Public HTKK catalogue texts of Z5: Menu.xml sheet name and MaHoSo of the tờ khai, the MapMCT Z5 MauToKhai, the MCT codes and
 # captions of its 30 main-sheet items (as written there), and the DM_MaTM names of tiểu mục 1701 and 7551.

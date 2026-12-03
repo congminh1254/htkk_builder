@@ -124,7 +124,7 @@ def validate(value):
    check(re.fullmatch(r'[A-Za-z][A-Za-z0-9_.]{0,40}(/[A-Za-z][A-Za-z0-9_]{0,40})?',name) and isinstance(text,str))
    # Only the synthetic profile MST or plain non-negative integers: no names or free text.
    check(text=='9999999997' and name=='mst_cu' or re.fullmatch(r'0|[1-9][0-9]{0,15}',text))
-  rows=c.get('expectedRows',{});check(type(rows) is dict and all(re.fullmatch(r'(PLuc_[A-Za-z0-9_]+/[A-Za-z]+(_[A-Za-z]+)?(/[A-Za-z]+)?|PL[0-9]{2}_[0-9]_NTNN/[A-Za-z]+/[A-Za-z]+|PL_NQ[0-9]{2,3}_GTGT/[A-Za-z_]+/[A-Za-z]+|Pluc_01_6_GTGT_(?:CSSX|DVVT)/(?:NoiDungBangPhanBo|cong_ct18)|Pluc_01_7_GTGT/ChiNhanh/ChiTietChiNhanh|Pluc_01_8_[123]_GTGT/(?:TTinDNHT/CTietTTinDNHT|HoaDonChungTu/HDCoNgayLap/CTietHDCoNgayLap))',k) and type(v) is int and 1<=v<=50 for k,v in rows.items()))
+  rows=c.get('expectedRows',{});check(type(rows) is dict and all(re.fullmatch(r'(PLuc_[A-Za-z0-9_]+/[A-Za-z]+(_[A-Za-z]+)?(/[A-Za-z]+)?|PL[0-9]{2}_[0-9]_NTNN/[A-Za-z]+/[A-Za-z]+|PL_NQ[0-9]{2,3}_GTGT/[A-Za-z_]+/[A-Za-z]+|Pluc_01_6_GTGT_(?:CSSX|DVVT)/(?:NoiDungBangPhanBo|cong_ct18)|Pluc_01_7_GTGT/ChiNhanh/ChiTietChiNhanh|Pluc_01_8_[123]_GTGT/(?:TTinDNHT/CTietTTinDNHT|HoaDonChungTu/HDCoNgayLap/CTietHDCoNgayLap|TTXacDinhHoan/DsTKTangGiam/CTietDsTKTangGiam|TTXacDinhHoan/DsTKCoBS/CTietDsTKCoBS|HThucDNHT/BuTruChoKhoanPNop/CTietBuTru))',k) and type(v) is int and 1<=v<=50 for k,v in rows.items()))
   check(bool(rows)==bool(u['annexes']))
   per.setdefault(c['adapterId'],[]).append(c)
  # Each adapter needs a zero case and at least one case with amounts. The TT89 settlements have no zero

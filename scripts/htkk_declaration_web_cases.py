@@ -339,6 +339,29 @@ PL018_CUSTOMS = (('DsLoaiHinhXK/CTietDsLoaiHinhXK', 'maLoaiHinhXK', 'tenLoaiHinh
 PL018_CUSTOMS_TEXTS = [row[4] for row in PL018_CUSTOMS] + ['JP']  # the nước nhập khẩu code is letters
 PL018_XK_REASON = ('010103', 'Hoàn thuế GTGT đối với trường hợp xuất khẩu của CSKD trực tiếp sản xuất (nếu sản xuất hàng xuất khẩu chiếm tỷ trọng chủ yếu - từ 50% trở lên)')
 PL018_GT_REASON = ('010601', 'Hoàn thuế GTGT không thuộc diện kiểm tra tại trụ sở NNT khi giải thể, phá sản')
+# W14: the danh sách tờ khai điều chỉnh / bổ sung (DsTKTangGiam, DsTKCoBS) and bù trừ (CTietBuTru) rows of the PL 01-8/GTGT table
+# cases. Lists: (kiểu kỳ text typed in D, kỳ, mã giao dịch, lần, ct4, ct5, ct6[, ct7]); no routine writes ct1_maKieuKy (BA). Bù trừ:
+# (MST, mã khoản phải nộp, CQT Ma, CQT Ten, tỉnh code, name, xã code, name, tiểu mục code, name, loại kỳ, kỳ, [7], [8], ghi chú DC_234
+# name). The names are those of the HTKK 5.8.4 catalogues (Catalogue_CoQuanThu, Catalogue_Dia_Ban_Xa_Moi, DM_MaTM, DC_234).
+PL018_TM1701 = ('1701', 'Thuế giá trị gia tăng hàng sản xuất, kinh doanh trong nước (gồm cả dịch vụ trong lĩnh vực dầu khí)')
+PL018_HN = ('101', 'Thành phố Hà Nội', '10129087', 'Phường Sơn Tây')
+PL018_HP = ('103', 'Thành phố Hải Phòng', '10309019', 'Phường Đồ Sơn')
+PL018_TABLES = {
+    '01GTGT-TT89-pl018-5pct-tables-M10-2026': {
+        'lists': ((('Tháng', '09/2026', 'GD-GIA-LAP-0001', '1', '2000000', '0', 'DIEU CHINH GIA LAP'),),
+                  (('Tháng', '08/2026', 'GD-GIA-LAP-0002', '1', '2026-09-20', '1000000', '0', 'GHI CHU GIA LAP'),)),
+        'offset': (('9999999997', 'KPN-GIA-LAP-01', '1140759', 'Phường Sơn Tây - Thuế cơ sở 16 Thành phố Hà Nội') + PL018_HN + PL018_TM1701 + ('M', '09/2026', '10000000', '0', 'Kiểm toán nhà nước'),)},
+    '01GTGT-TT89-pl018-xk-tables-M10-2026': {
+        'lists': ((('Quý', '2/2026', 'GD-GIA-LAP-0003', '2', '0', '3000000', 'DIEU CHINH TANG GIA LAP'),),
+                  (('Quý', '1/2026', 'GD-GIA-LAP-0004', '1', '2026-05-15', '0', '2000000', 'GHI CHU GIA LAP'),)),
+        'offset': (('9999999997', 'KPN-GIA-LAP-02', '1054745', 'Thuế Thành phố Hải Phòng 01') + PL018_HP + PL018_TM1701 + ('Q', '3/2026', '50000000', '5000000', 'Thanh tra tài chính'),)},
+    '01GTGT-TT89-pl018-gt-offset-M10-2026': {
+        'offset': (('9999999997', 'KPN-GIA-LAP-03', '1131367', 'Chi cục Thuế doanh nghiệp lớn') + PL018_HN + PL018_TM1701 + ('D', '15/09/2026', '20000000', '5000000', 'Thanh tra chính phủ'),)},
+}
+def _pl018_table_texts(case_id):
+    t = PL018_TABLES[case_id]
+    rows = [r for table in t.get('lists', ()) for r in table] + list(t['offset'])
+    return sorted({x for r in rows for x in r if x and not x.replace('/', '').replace('-', '').isdigit()})
 PBT_TEXTS = ['TRU SO CHINH GIA LAP', 'CHI NHANH GIA LAP', 'Thành phố Hà Nội', 'Phường Sơn Tây', 'Thuế cơ sở 16 Thành phố Hà Nội', 'Thành phố Hải Phòng', 'Phường Đồ Sơn', 'Thuế cơ sở 6 Thành phố Hải Phòng']
 CASES = {
     '03TNDN-profit20-Y2025': _case('tndn03-profit20-y2025', 'N8', '892', '2.9.4', 'Validate/03_TNDN_TT80_294.xsd', ('Y', '2025', '01/01/2025', '31/12/2025'), None, '2026-03-20', '2026-03-20', 147, ['PLuc_03_1A_TNDN'], WORKBOOK_SERVICE,
@@ -688,6 +711,15 @@ CASES = {
                                            [GTGT01_NAME, TEMPLATE_TT89, ADDRESS, GTGT01_ACTIVITY] + PL018_TEXTS + PL018_CUSTOMS_TEXTS + [PL018_XK_REASON[1]]),
     '01GTGT-TT89-pl018-gt-M10-2026': _case('gtgt01-tt89-pl018-gt-m10-2026', 'Z5', '2032', '3.0.9', GTGT01_TT89_SCHEMA, ('M', '10/2026', '01/10/2026', '31/10/2026'), None, '2026-10-27', '2026-10-27', 248, ['Pluc_01_8_3_GTGT'], WORKBOOK_SERVICE,
                                            [GTGT01_NAME, TEMPLATE_TT89, ADDRESS, GTGT01_ACTIVITY] + PL018_TEXTS + PL018_CUSTOMS_TEXTS + [PL018_GT_REASON[1], 'QD-GIA-LAP-01']),
+    # W14 (htkk_web gates GTGT01_TT89_PL018_LISTS_RELEASED / _OFFSET_RELEASED, off; not run yet): the three 01-8 cases above plus the
+    # danh sách tờ khai điều chỉnh / bổ sung (xuất khẩu, 5%) and one bù trừ row (all three); the rows replace the template's empty ones, so
+    # the leaf counts stay (the 5% one is 337 like its base). Texts: the base texts, the list texts and the bù trừ catalogue names.
+    '01GTGT-TT89-pl018-5pct-tables-M10-2026': _case('gtgt01-tt89-pl018-5pct-tables-m10-2026', 'Z5', '2032', '3.0.9', GTGT01_TT89_SCHEMA, ('M', '10/2026', '01/10/2026', '31/10/2026'), None, '2026-10-27', '2026-10-27', 337, ['Pluc_01_8_2_GTGT'], WORKBOOK_SERVICE,
+                                                    [GTGT01_NAME, TEMPLATE_TT89, ADDRESS, GTGT01_ACTIVITY] + PL018_TEXTS + _pl018_table_texts('01GTGT-TT89-pl018-5pct-tables-M10-2026')),
+    '01GTGT-TT89-pl018-xk-tables-M10-2026': _case('gtgt01-tt89-pl018-xk-tables-m10-2026', 'Z5', '2032', '3.0.9', GTGT01_TT89_SCHEMA, ('M', '10/2026', '01/10/2026', '31/10/2026'), None, '2026-10-27', '2026-10-27', 397, ['Pluc_01_8_1_GTGT'], WORKBOOK_SERVICE,
+                                                  [GTGT01_NAME, TEMPLATE_TT89, ADDRESS, GTGT01_ACTIVITY] + PL018_TEXTS + PL018_CUSTOMS_TEXTS + [PL018_XK_REASON[1]] + _pl018_table_texts('01GTGT-TT89-pl018-xk-tables-M10-2026')),
+    '01GTGT-TT89-pl018-gt-offset-M10-2026': _case('gtgt01-tt89-pl018-gt-offset-m10-2026', 'Z5', '2032', '3.0.9', GTGT01_TT89_SCHEMA, ('M', '10/2026', '01/10/2026', '31/10/2026'), None, '2026-10-27', '2026-10-27', 248, ['Pluc_01_8_3_GTGT'], WORKBOOK_SERVICE,
+                                                  [GTGT01_NAME, TEMPLATE_TT89, ADDRESS, GTGT01_ACTIVITY] + PL018_TEXTS + PL018_CUSTOMS_TEXTS + [PL018_GT_REASON[1], 'QD-GIA-LAP-01'] + _pl018_table_texts('01GTGT-TT89-pl018-gt-offset-M10-2026')),
     # PL 01-2/GTGT (Menu sheet 01_2, XML PLuc/PLuc_01_2_GTGT; htkk_web lib/htkk-gtgt01-tt89-annex12.ts, draft field pl012): 104 + 70
     # annex leaves (2 plants x 6, 4 rows x 14, ct13, ct14). Texts: the synthetic plants and their MSTs, the DC_01 names (tenLoai) and
     # the catalogue names of the provinces, wards and offices of the rows.
@@ -751,7 +783,7 @@ for _id, _c in CASES.items():
 
 # Cases whose web manifest names the HTKK oracle ('htkkVersion', htkk_web generate-htkk-declaration-reference.mjs writes
 # it only for a case whose spec carries it). The value must equal the registry case htkkVersion (fetch validate_manifest).
-MANIFEST_HTKK_VERSION_CASES = frozenset({'01GTGT-TT89-pl017-M10-2026', '01GTGT-TT89-pl017-dvvt-M10-2026', '05QTT-dissolution-M06-2026', '03TNDN-annex033b-cung-tinh-Y2026', '03TNDN-annex033b-khac-tinh-Y2026', '03TNDN-annex033c-lao-dong-nu-Y2026', '03TNDN-annex033c-khac-tinh-Y2026', '03TNDN-annex033d-chuyen-giao-khcn-Y2026', '03TNDN-annex033d-khac-tinh-Y2026', '03TNDN-annex033a-cung-tinh-Y2026', '03TNDN-annex033a-khac-tinh-Y2026', '03TNDN-annex038-two-sites-Y2026', '03TNDN-annex038-head-office-Y2026', '03TNDN-annex038-rounding-Y2026', '03TNDN-annex034-one-country-Y2026', '03TNDN-annex034-two-countries-Y2026', '03TNDN-annex034-capped-Y2026', '03TNDN-profit20-Y2026', '03TNDN-rate15-Y2026', 'BCTC133-B01a-basic-Y2026', 'BCTC200-LT-basic-Y2026', '05QTT-two-employees-Y2026', 'BCTC99-LT-basic-Y2026', 'BCTC99-LT-direct-Y2026', 'BCTC99-LT-capital-Y2026', '01GTGT-TT89-full-M10-2026', '01GTGT-TT89-pl012-M10-2026', '01GTGT-TT89-pl018-xk-M10-2026', '01GTGT-TT89-pl018-gt-M10-2026', '01GTGT-TT89-pl018-5pct-M10-2026', '01GTGT-TT89-other-province-M10-2026', '01GTGT-TT89-nq204-M10-2026', '01GTGT-TT89-pl016-cssx-M10-2026', '01GTGT-TT89-pl016-cssx-ratio-M10-2026', '01GTGT-TT89-pl016-dtvt-M10-2026', '01GTGT-TT89-nq204-M12-2026', '05KK-TT89-withheld-Q4-2026', '03TNDN-rate15-Y2025', '03TNDN-rate17-Y2025', '05KK-PBT-two-provinces-Q3-2026', '05KK-TT89-PBT-two-provinces-Q4-2026', '02QTT-refund-transfer-Y2025', '02QTT-dependants-Y2026', '02QTT-refund-transfer-Y2026', '01TTS-individual-one-contract-Y2025', '01TTS-individual-two-contracts-Y2025', '01TTS-organization-two-individuals-Q3-2026', '01TTS-organization-monthly-M10-2026', '01TTS-declared-changed-Y2025', '01TTS-organization-declared-M10-2026', '01TTS-partial-months-Y2025', '01TTS-organization-partial-month-M10-2026', '01TTS-mixed-declared-first-Y2025', '01TTS-organization-declared-Q4-2026', '01TTS-organization-partial-months-Q4-2026', '04GTGT-TT80-one-group-M09-2026', '04GTGT-TT80-quarter-Q3-2026', '04GTGT-TT80-four-groups-rounding-M08-2026', '04GTGT-TT80-reduction-annex-Q2-2026', '04GTGT-TT89-one-group-M10-2026', '04GTGT-TT89-quarter-Q4-2026', '04GTGT-TT89-four-groups-rounding-M10-2026', '04GTGT-TT89-reduction-annex-M10-2026', '01GTGT-TT89-zero-M10-2026', '01GTGT-TT89-sale10-M10-2026', '01GTGT-TT89-quarter-Q4-2026', '01GTGT-TT89-no-activity-M11-2026', '01GTGT-TT89-full-M12-2026', '02NTNN-TT89-two-annexes-to-07-10-2026', '04NTNN-TT89-one-subcontractor-to-07-10-2026', '01NTNN-NCCNN-entry-part-II1-M10-2026', '01NTNN-NCCNN-entry-part-II2-M10-2026', '01NTNN-NCCNN-entry-future-contract-M10-2026', '02NTNN-TT80-two-annexes-to-06-10-2026', '04NTNN-TT80-one-subcontractor-to-06-10-2026', '02NTNN-TT89-two-annexes-from-01-06-2026', '04NTNN-TT89-one-subcontractor-from-01-06-2026', '01TCKT-310-hop-tac-kd-two-individuals-Q4-2026', '01TCKT-310-bds-three-lessors-M10-2026', '01TCKT-310-bds-occurrence-D15-10-2026', '01TCKT-310-pl-nq43-hop-tac-kd-Q4-2026', '01TCKT-310-bds-other-province-M10-2026', '01TCKT-310-rates-midpoint-Q4-2026', '01TCKT-310-rate-half-percent-Q4-2026'})
+MANIFEST_HTKK_VERSION_CASES = frozenset({'01GTGT-TT89-pl018-5pct-tables-M10-2026', '01GTGT-TT89-pl018-xk-tables-M10-2026', '01GTGT-TT89-pl018-gt-offset-M10-2026', '01GTGT-TT89-pl017-M10-2026', '01GTGT-TT89-pl017-dvvt-M10-2026', '05QTT-dissolution-M06-2026', '03TNDN-annex033b-cung-tinh-Y2026', '03TNDN-annex033b-khac-tinh-Y2026', '03TNDN-annex033c-lao-dong-nu-Y2026', '03TNDN-annex033c-khac-tinh-Y2026', '03TNDN-annex033d-chuyen-giao-khcn-Y2026', '03TNDN-annex033d-khac-tinh-Y2026', '03TNDN-annex033a-cung-tinh-Y2026', '03TNDN-annex033a-khac-tinh-Y2026', '03TNDN-annex038-two-sites-Y2026', '03TNDN-annex038-head-office-Y2026', '03TNDN-annex038-rounding-Y2026', '03TNDN-annex034-one-country-Y2026', '03TNDN-annex034-two-countries-Y2026', '03TNDN-annex034-capped-Y2026', '03TNDN-profit20-Y2026', '03TNDN-rate15-Y2026', 'BCTC133-B01a-basic-Y2026', 'BCTC200-LT-basic-Y2026', '05QTT-two-employees-Y2026', 'BCTC99-LT-basic-Y2026', 'BCTC99-LT-direct-Y2026', 'BCTC99-LT-capital-Y2026', '01GTGT-TT89-full-M10-2026', '01GTGT-TT89-pl012-M10-2026', '01GTGT-TT89-pl018-xk-M10-2026', '01GTGT-TT89-pl018-gt-M10-2026', '01GTGT-TT89-pl018-5pct-M10-2026', '01GTGT-TT89-other-province-M10-2026', '01GTGT-TT89-nq204-M10-2026', '01GTGT-TT89-pl016-cssx-M10-2026', '01GTGT-TT89-pl016-cssx-ratio-M10-2026', '01GTGT-TT89-pl016-dtvt-M10-2026', '01GTGT-TT89-nq204-M12-2026', '05KK-TT89-withheld-Q4-2026', '03TNDN-rate15-Y2025', '03TNDN-rate17-Y2025', '05KK-PBT-two-provinces-Q3-2026', '05KK-TT89-PBT-two-provinces-Q4-2026', '02QTT-refund-transfer-Y2025', '02QTT-dependants-Y2026', '02QTT-refund-transfer-Y2026', '01TTS-individual-one-contract-Y2025', '01TTS-individual-two-contracts-Y2025', '01TTS-organization-two-individuals-Q3-2026', '01TTS-organization-monthly-M10-2026', '01TTS-declared-changed-Y2025', '01TTS-organization-declared-M10-2026', '01TTS-partial-months-Y2025', '01TTS-organization-partial-month-M10-2026', '01TTS-mixed-declared-first-Y2025', '01TTS-organization-declared-Q4-2026', '01TTS-organization-partial-months-Q4-2026', '04GTGT-TT80-one-group-M09-2026', '04GTGT-TT80-quarter-Q3-2026', '04GTGT-TT80-four-groups-rounding-M08-2026', '04GTGT-TT80-reduction-annex-Q2-2026', '04GTGT-TT89-one-group-M10-2026', '04GTGT-TT89-quarter-Q4-2026', '04GTGT-TT89-four-groups-rounding-M10-2026', '04GTGT-TT89-reduction-annex-M10-2026', '01GTGT-TT89-zero-M10-2026', '01GTGT-TT89-sale10-M10-2026', '01GTGT-TT89-quarter-Q4-2026', '01GTGT-TT89-no-activity-M11-2026', '01GTGT-TT89-full-M12-2026', '02NTNN-TT89-two-annexes-to-07-10-2026', '04NTNN-TT89-one-subcontractor-to-07-10-2026', '01NTNN-NCCNN-entry-part-II1-M10-2026', '01NTNN-NCCNN-entry-part-II2-M10-2026', '01NTNN-NCCNN-entry-future-contract-M10-2026', '02NTNN-TT80-two-annexes-to-06-10-2026', '04NTNN-TT80-one-subcontractor-to-06-10-2026', '02NTNN-TT89-two-annexes-from-01-06-2026', '04NTNN-TT89-one-subcontractor-from-01-06-2026', '01TCKT-310-hop-tac-kd-two-individuals-Q4-2026', '01TCKT-310-bds-three-lessors-M10-2026', '01TCKT-310-bds-occurrence-D15-10-2026', '01TCKT-310-pl-nq43-hop-tac-kd-Q4-2026', '01TCKT-310-bds-other-province-M10-2026', '01TCKT-310-rates-midpoint-Q4-2026', '01TCKT-310-rate-half-percent-Q4-2026'})
 
 
 def is_case(case_id):
@@ -1410,6 +1442,9 @@ GTGT01_TT89_INPUTS = {
     '01GTGT-TT89-pl012-M10-2026': {'ct32': '2000000000'},
     '01GTGT-TT89-pl017-M10-2026': {'ct32': '2000000000'},
     '01GTGT-TT89-pl017-dvvt-M10-2026': {'ct32': '300000000'},
+    '01GTGT-TT89-pl018-5pct-tables-M10-2026': {'ct23': '3050000000', 'ct24': '305000000', 'ct25': '305000000', 'ct30': '100000000', 'ct42': '300000000'},
+    '01GTGT-TT89-pl018-xk-tables-M10-2026': {'ct23': '3050000000', 'ct24': '305000000', 'ct25': '305000000', 'ct29': '3000000000', 'ct42': '300000000'},
+    '01GTGT-TT89-pl018-gt-offset-M10-2026': {'ct23': '3050000000', 'ct24': '305000000', 'ct25': '305000000', 'ct42': '300000000'},
 }
 # PL 01-8/GTGT (5%) of a Z5 case (Pluc_01_8_2_GTGT): bảng 1 rows (kiểu kỳ code, name, từ kỳ, trường hợp code, name, [5]), invoice
 # rows of bảng 2.1 (mẫu số code, name, ký hiệu, số, ngày, người bán, MST, giá trị, thuế suất, thuế, trạng thái code, name), the mục 3
@@ -1439,6 +1474,10 @@ GTGT01_TT89_PL018 = {
         'bank': ('NNT KIEM THU GIA LAP - KHONG NOP', '0000000000001', '01201001', 'Ngân hàng Thương mại Cổ phần Công thương Việt Nam'),
     },
 }
+# W14: the table cases are their base case with the PL018_TABLES rows.
+for _base, _tables in (('01GTGT-TT89-pl018-5pct-M10-2026', '01GTGT-TT89-pl018-5pct-tables-M10-2026'), ('01GTGT-TT89-pl018-xk-M10-2026', '01GTGT-TT89-pl018-xk-tables-M10-2026'),
+                       ('01GTGT-TT89-pl018-gt-M10-2026', '01GTGT-TT89-pl018-gt-offset-M10-2026')):
+    GTGT01_TT89_PL018[_tables] = {**GTGT01_TT89_PL018[_base], **PL018_TABLES[_tables]}
 # Mục 3 of the xuất khẩu sheet (rows 247:288, TTXacDinhHoan/<name>/ct3, ct4, ct5).
 GTGT01_TT89_PL018_MUC3_XK = ('DTHangHoaDVTK_1', 'DTHangHoaDVPBTK_1_1', 'DTHangHoaXK_1_2', 'DTHangHoaXKKhongDuDK_1_3', 'TongDTHHDV_2', 'TyTrongDT_3', 'ThueGTGT_4',
                              'ThueGTGTChuaKT_4_1', 'ThueGTGTChuaKT_4_2', 'ThueGTGTChuaKT_4_3', 'ThueGTGTChuaKT_4_4', 'ThueGTGTChuaKT_4_5', 'ThueGTGTDuocKT_5',
@@ -1777,7 +1816,31 @@ def gtgt01_tt89_pl018_expected(case_id):
     if kind == 'xk':
         out += [('TTXacDinhHoan/htRiengGtgtXK', '1' if c['separateXk'] else '0'), ('TTXacDinhHoan/khongHtRiengGtgtXK', '0' if c['separateXk'] else '1')]
     out.append(('TTXacDinhHoan/thongTinDkHoan', c['text']))
-    refund = sum(D(r[5]) for r in c['request'])
+    # W14 bảng 3 (xuất khẩu, 5%): ct1_tenKieuKy is the typed text (control 0) and no routine writes ct1_maKieuKy (BA); totals Q303 /
+    # W303 and W318 / Z318 are the XLS sums. The Ngày CQT tiếp nhận (control 14) is a date leaf.
+    lists = c.get('lists')
+    if lists:
+        for name, leaves, totals in (('DsTKTangGiam', ('ct1_tenKieuKy', 'ct1', 'ct2', 'ct3', 'ct4', 'ct5', 'ct6'), (('tong_ct4_TKTangGiam', 4), ('tong_ct5_TKTangGiam', 5))),
+                                     ('DsTKCoBS', ('ct1_tenKieuKy', 'ct1', 'ct2', 'ct3', 'ct4', 'ct5', 'ct6', 'ct7'), (('tong_ct5_TKCoBS', 5), ('tong_ct6_TKCoBS', 6)))):
+            table = lists[0] if name == 'DsTKTangGiam' else lists[1]
+            for k, r in enumerate(table, 1):
+                row = 'TTXacDinhHoan/%s/CTiet%s[%d]/' % (name, name, k)
+                out += [(row + 'ct1_maKieuKy', '')] + [(row + leaf, v) for leaf, v in zip(leaves, r)]
+            out += [('TTXacDinhHoan/' + leaf, str(sum(D(r[i]) for r in table))) for leaf, i in totals]
+    # W14 bảng 4a bù trừ: codes and names of the cascade (BA/BB/BD by loadCoQuanThuTheoDiaBanXa), tiểu mục, loại kỳ code (BJ), the
+    # kỳ as typed, BF:BI empty (no routine writes them), ct9 the DC_234 name (no SelectedValue); tongCot7 / tongCot8 AL357 / AO357.
+    offset = c.get('offset', ())
+    for k, (tin, kpn, cqt, cqt_name, prov, prov_name, ward, ward_name, tm, tm_name, kind_ky, ky, ct7, ct8, note) in enumerate(offset, 1):
+        row = 'HThucDNHT/BuTruChoKhoanPNop/CTietBuTru[%d]/' % k
+        out += [(row + leaf, v) for leaf, v in (('ct1', str(k)), ('ct2_mst', tin), ('ct3', kpn), ('ct4_ma', cqt), ('ct4_ten', cqt_name), ('ct4a', ''), ('ct4a_maTinh', prov),
+                                               ('ct4a_tenTinh', prov_name), ('ct4a_maXa', ward), ('ct4a_tenXa', ward_name), ('ct5_ma', tm), ('ct5_ten', tm_name),
+                                               ('ct6_LoaiKy', kind_ky), ('ct6_KyKeKhai', ky), ('ct6_kyKKhaiTuNgay', ''), ('ct6_kyKKhaiDenNgay', ''),
+                                               ('ct6_kyKKhaiTuThang', ''), ('ct6_kyKKhaiDenThang', ''), ('ct7', ct7), ('ct8', ct8), ('ct9', note))]
+    offset7, offset8 = sum(D(r[12]) for r in offset), sum(D(r[13]) for r in offset)
+    if offset:
+        out += [('HThucDNHT/BuTruChoKhoanPNop/tongCot7', str(offset7)), ('HThucDNHT/BuTruChoKhoanPNop/tongCot8', str(offset8))]
+    # Hoàn trả trực tiếp N359 = AF47 - AL357 - AO357.
+    refund = sum(D(r[5]) for r in c['request']) - offset7 - offset8
     holder, account, bank, bank_name = c['bank']
     path = 'HThucDNHT/HoanTraTrucTiep/HinhThucHoanTra/'
     out += [(path + 'soTienHoan', str(refund)), (path + 'tenChuTaiKhoan', holder), (path + 'taiKhoanSo', account), (path + 'taiNganHang_ma', bank), (path + 'taiNganHang_ten', bank_name)]
