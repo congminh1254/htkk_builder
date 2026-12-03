@@ -45,12 +45,15 @@ def native_of(body, case_id, created='2026-11-06'):
     for web, native in zip(spec['webService'], (*d.NATIVE_SERVICE, 'A' * 32)):
         text = text.replace('>' + web + '<', '>' + native + '<', 1)
     text = text.replace('<ngayLapTKhai>' + spec['createdDate'] + '<', '<ngayLapTKhai>' + created + '<', 1)
-    return text.encode('utf-8')
+    return text.encode('utf-8')  # B2 (dkthue) has no ngayLapTKhai: nothing to replace
 
 
 def export_day_of(native, case_id):
     """Native-shaped copy where every export-date leaf of the case carries the export day."""
-    text = native.decode('utf-8'); created = re.search('<ngayLapTKhai>([^<]*)<', text)[1]
+    text = native.decode('utf-8'); found = re.search('<ngayLapTKhai>([^<]*)<', text)
+    if found is None:  # B2 (dkthue): no creation-date leaf, no export-date leaf
+        assert not d.case(case_id)['exportDates']; return native
+    created = found[1]
     for path in d.case(case_id)['exportDates']:
         name = path.rsplit('/', 1)[1]; text = re.sub('<' + name + '>[^<]*<', '<' + name + '>' + created + '<', text, count=1)
     return text.encode('utf-8')
@@ -58,7 +61,7 @@ def export_day_of(native, case_id):
 
 class Registry(unittest.TestCase):
     def test_one_case_per_form_all_candidates_with_own_driver_and_status(self):
-        self.assertEqual([registry.CASES[c]['unit']['menuId'] for c in CASES], ['N8', 'A2', '78', 'L7', 'Z8', 'B9', 'U5', 'B8', 'I9', 'J1', 'Y8', 'D6', 'Y1', 'X9', 'C9', 'I9', 'Y8', 'J1', 'U5', 'U5', 'N8', 'N8', 'L7', 'Z8', 'B8', 'B8', 'B8', 'G7', 'G7', 'G7', 'G7', 'G7', 'G7', 'G7', 'G7', 'G7', 'G7', 'G7', 'Y7', 'Y7', 'Y7', 'Y7', 'Y7', 'Y7', 'Y7', 'Y7', 'Y7', 'Y7', 'D4', 'D4', 'D4', 'D4', 'Z3', 'Z3', 'Z3', 'Z3', 'Z5', 'Z5', 'Z5', 'Z5', 'Z5', 'Z5', 'Z5', 'Z5', 'X9', 'Y1', 'Y8', 'Y8', 'C9', 'D6', 'X9', 'Y1', 'Y8', 'Z5', 'Z5', 'Z5', 'Z5', 'Z5', 'Z5', 'Z5', 'Z5', 'U9', 'U9', 'U9', 'U9', 'U9', 'U9', 'N8', 'N8', 'A2', '78', 'B9', 'B9', 'N8', 'N8', 'N8', 'N8', 'N8', 'N8', 'N8', 'N8', 'N8', 'N8', 'N8', 'N8', 'N8', 'N8', 'Z5', 'Z5', 'Z5', 'Z5', 'Z5', 'Z5'])
+        self.assertEqual([registry.CASES[c]['unit']['menuId'] for c in CASES], ['N8', 'A2', '78', 'L7', 'Z8', 'B9', 'U5', 'B8', 'I9', 'J1', 'Y8', 'D6', 'Y1', 'X9', 'C9', 'I9', 'Y8', 'J1', 'U5', 'U5', 'N8', 'N8', 'L7', 'Z8', 'B8', 'B8', 'B8', 'G7', 'G7', 'G7', 'G7', 'G7', 'G7', 'G7', 'G7', 'G7', 'G7', 'G7', 'Y7', 'Y7', 'Y7', 'Y7', 'Y7', 'Y7', 'Y7', 'Y7', 'Y7', 'Y7', 'D4', 'D4', 'D4', 'D4', 'Z3', 'Z3', 'Z3', 'Z3', 'Z5', 'Z5', 'Z5', 'Z5', 'Z5', 'Z5', 'Z5', 'Z5', 'X9', 'Y1', 'Y8', 'Y8', 'C9', 'D6', 'X9', 'Y1', 'Y8', 'Z5', 'Z5', 'Z5', 'Z5', 'Z5', 'Z5', 'Z5', 'Z5', 'U9', 'U9', 'U9', 'U9', 'U9', 'U9', 'N8', 'N8', 'A2', '78', 'B9', 'B9', 'N8', 'N8', 'N8', 'N8', 'N8', 'N8', 'N8', 'N8', 'N8', 'N8', 'N8', 'N8', 'N8', 'N8', 'Z5', 'Z5', 'Z5', 'Z5', 'Z5', 'Z5', 'B2', 'B2', 'B2'])
         self.assertEqual(set(CASES), set(d.CASES))
         self.assertEqual(len(registry.GATE_CASES), 13)
         for case in CASES:
@@ -119,13 +122,13 @@ class CompiledPlans(unittest.TestCase):
             self.assertIn('"' + d.SCHEMA_SOURCES.get(spec['schemaId'], spec['schemaId']) + '"', block)
             self.assertIn(',' + str(spec['leafCount']) + ',', block)
             self.assertIn('"' + spec['webService'][1] + '"', block.replace('WorkbookService', '"Công cụ Kê khai"').replace('CnkdService', '"Công cụ Kê khai"'))
-            kind = {'month': 'month', 'quarter': 'quarter', 'year': 'year', 'range': 'range', 'day': 'day'}[unit['periodType']]
+            kind = {'month': 'month', 'quarter': 'quarter', 'year': 'year', 'range': 'range', 'day': 'day', 'none': 'none'}[unit['periodType']]
             self.assertIn('"' + kind + '"', block)
 
     def test_menu_chain_kieuky_and_annexes_follow_menu_xml_design_units(self):
         units = load('declaration_workbook_units', 'htkk_workbook_native_cases.py').UNITS
-        chains = {'N8': units['N8']['menuChain'], 'A2': units['A2']['menuChain'], '78': units['78']['menuChain'], 'U9': ['101', '101_6', 'U9'], 'L7': ['101', '101_11', 'L7'], 'Z8': ['101', '101_11', 'Z8'], 'B9': ['101', '101_11', 'B9'], 'U5': ['101', '101_37', 'U5'], 'B8': ['101', '101_11', 'B8'], 'I9': ['101', '101_8', 'I9'], 'Y8': ['101', '101_8', 'Y8'], 'J1': ['101', '101_8', 'J1'], 'D6': ['101', '101_8', 'D6'], 'Y1': ['101', '101_8', 'Y1'], 'X9': ['101', '101_8', 'X9'], 'C9': ['101', '101_8', 'C9'], 'G7': ['101', '101_15', 'G7'], 'D4': ['101', '101_1', 'D4'], 'Z3': ['101', '101_1', 'Z3'], 'Z5': ['101', '101_1', 'Z5'], 'Y7': ['101', '101_37', 'Y7']}
-        kieu = {'N8': '11', 'A2': '26', '78': '26', 'U9': '26', 'L7': '19', 'Z8': '14', 'B9': '12', 'U5': '21', 'B8': '12', 'I9': '18', 'Y8': '18', 'J1': '18', 'D6': '22', 'Y1': '22', 'X9': '22', 'C9': '22', 'G7': '42', 'D4': '21', 'Z3': '21', 'Z5': '19', 'Y7': '21'}
+        chains = {'N8': units['N8']['menuChain'], 'A2': units['A2']['menuChain'], '78': units['78']['menuChain'], 'U9': ['101', '101_6', 'U9'], 'L7': ['101', '101_11', 'L7'], 'Z8': ['101', '101_11', 'Z8'], 'B9': ['101', '101_11', 'B9'], 'U5': ['101', '101_37', 'U5'], 'B8': ['101', '101_11', 'B8'], 'I9': ['101', '101_8', 'I9'], 'Y8': ['101', '101_8', 'Y8'], 'J1': ['101', '101_8', 'J1'], 'D6': ['101', '101_8', 'D6'], 'Y1': ['101', '101_8', 'Y1'], 'X9': ['101', '101_8', 'X9'], 'C9': ['101', '101_8', 'C9'], 'G7': ['101', '101_15', 'G7'], 'D4': ['101', '101_1', 'D4'], 'Z3': ['101', '101_1', 'Z3'], 'Z5': ['101', '101_1', 'Z5'], 'Y7': ['101', '101_37', 'Y7'], 'B2': ['101', '101_11', 'B2']}
+        kieu = {'N8': '11', 'A2': '26', '78': '26', 'U9': '26', 'L7': '19', 'Z8': '14', 'B9': '12', 'U5': '21', 'B8': '12', 'I9': '18', 'Y8': '18', 'J1': '18', 'D6': '22', 'Y1': '22', 'X9': '22', 'C9': '22', 'G7': '42', 'D4': '21', 'Z3': '21', 'Z5': '19', 'Y7': '21', 'B2': '8'}
         for case in CASES:
             menu = d.CASES[case]['menuId']; block = plan_block(case)
             self.assertIn('new string[]{' + ','.join('"' + x + '"' for x in chains[menu]) + '}', block)
@@ -176,6 +179,11 @@ class CompiledPlans(unittest.TestCase):
                     self.assertEqual(named[path.rsplit('/', 1)[1]], value)
             elif family == 'descriptor':
                 self.assertEqual({p.rsplit('/', 1)[1]: v for p, v in checks}, d._descriptor_expected[case][0])
+            elif family == 'dkthue':
+                # B2 05-ĐK-TH-TCT: the flat header's synthetic MST and the mẫu, plus case leaves; each is the fixture leaf.
+                self.assertEqual(checks[:2], [('HSoThueDTu/HSoKhaiThue/TTinChung/TTinTKhaiThue/mst', '9999999997'), ('HSoThueDTu/HSoKhaiThue/TTinChung/TTinTKhaiThue/maTKhai', '1135')])
+                for path, value in checks:
+                    self.assertEqual(leaves[path], value, case)
             else:
                 hkd = d.hkd_design.expected(case)
                 self.assertEqual([v for _, v in checks], [hkd['soThueGTGT_ct14'][0], hkd['soThueTNCN_ct17'][0], hkd['tongTienCT47'][0]] +
@@ -343,7 +351,7 @@ class InputPrivacy(unittest.TestCase):
         # Z8 05/KK-TNCN TT89: the web manifest carries htkkVersion 5.8.2 (the registry case version); no other
         # declaration manifest may carry the key, and the Z8 manifest must.
         # 03/TNDN C7 rate 15% / 17% (HTKK 5.8.2 oracle): the web writes htkkVersion for these producer cases too.
-        self.assertEqual(d.MANIFEST_HTKK_VERSION_CASES, frozenset({'01GTGT-TT89-pl018-5pct-tables-M10-2026', '01GTGT-TT89-pl018-xk-tables-M10-2026', '01GTGT-TT89-pl018-gt-offset-M10-2026', '01GTGT-TT89-pl017-M10-2026', '01GTGT-TT89-pl017-dvvt-M10-2026', '01GTGT-TT89-pl017-one-branch-M10-2026', '03TNDN-annex033a-cung-tinh-Y2026', '03TNDN-annex033b-cung-tinh-Y2026', '03TNDN-annex033b-khac-tinh-Y2026', '03TNDN-annex033c-lao-dong-nu-Y2026', '03TNDN-annex033c-khac-tinh-Y2026', '03TNDN-annex033d-chuyen-giao-khcn-Y2026', '03TNDN-annex033d-khac-tinh-Y2026', '03TNDN-annex033a-khac-tinh-Y2026', '03TNDN-annex038-two-sites-Y2026', '03TNDN-annex038-head-office-Y2026', '03TNDN-annex038-rounding-Y2026', '03TNDN-annex034-one-country-Y2026', '03TNDN-annex034-two-countries-Y2026', '03TNDN-annex034-capped-Y2026', '05QTT-dissolution-M06-2026', '03TNDN-profit20-Y2026', '03TNDN-rate15-Y2026', 'BCTC133-B01a-basic-Y2026', 'BCTC200-LT-basic-Y2026', '05QTT-two-employees-Y2026', 'BCTC99-LT-basic-Y2026', 'BCTC99-LT-direct-Y2026', 'BCTC99-LT-capital-Y2026', 'BCTC99-KLT-basic-Y2026', 'BCTC99-KLT-direct-Y2026', 'BCTC99-KLT-capital-Y2026', '01GTGT-TT89-pl012-M10-2026', '01GTGT-TT89-pl018-xk-M10-2026', '01GTGT-TT89-pl018-gt-M10-2026', '01GTGT-TT89-pl018-5pct-M10-2026', '01GTGT-TT89-other-province-M10-2026', '05KK-TT89-withheld-Q4-2026', '03TNDN-rate15-Y2025', '03TNDN-rate17-Y2025', '05KK-PBT-two-provinces-Q3-2026', '05KK-TT89-PBT-two-provinces-Q4-2026', '02QTT-refund-transfer-Y2025', '02QTT-dependants-Y2026', '02QTT-refund-transfer-Y2026', '01TTS-individual-one-contract-Y2025', '01TTS-individual-two-contracts-Y2025', '01TTS-organization-two-individuals-Q3-2026', '01TTS-organization-monthly-M10-2026', '01TTS-declared-changed-Y2025', '01TTS-organization-declared-M10-2026', '01TTS-partial-months-Y2025', '01TTS-organization-partial-month-M10-2026', '01TTS-mixed-declared-first-Y2025', '01TTS-organization-declared-Q4-2026', '01TTS-organization-partial-months-Q4-2026', '04GTGT-TT80-one-group-M09-2026', '04GTGT-TT80-quarter-Q3-2026', '04GTGT-TT80-four-groups-rounding-M08-2026', '04GTGT-TT80-reduction-annex-Q2-2026', '04GTGT-TT89-one-group-M10-2026', '04GTGT-TT89-quarter-Q4-2026', '04GTGT-TT89-four-groups-rounding-M10-2026', '04GTGT-TT89-reduction-annex-M10-2026', '01GTGT-TT89-zero-M10-2026', '01GTGT-TT89-sale10-M10-2026', '01GTGT-TT89-quarter-Q4-2026', '01GTGT-TT89-no-activity-M11-2026', '01GTGT-TT89-full-M12-2026', '01GTGT-TT89-nq204-M12-2026', '01GTGT-TT89-full-M10-2026', '01GTGT-TT89-nq204-M10-2026', '02NTNN-TT89-two-annexes-to-07-10-2026', '04NTNN-TT89-one-subcontractor-to-07-10-2026', '01NTNN-NCCNN-entry-part-II1-M10-2026', '01NTNN-NCCNN-entry-part-II2-M10-2026', '02NTNN-TT80-two-annexes-to-06-10-2026', '04NTNN-TT80-one-subcontractor-to-06-10-2026', '02NTNN-TT89-two-annexes-from-01-06-2026', '04NTNN-TT89-one-subcontractor-from-01-06-2026', '01TCKT-310-hop-tac-kd-two-individuals-Q4-2026', '01TCKT-310-bds-three-lessors-M10-2026', '01TCKT-310-bds-occurrence-D15-10-2026', '01TCKT-310-pl-nq43-hop-tac-kd-Q4-2026', '01TCKT-310-bds-other-province-M10-2026', '01TCKT-310-rates-midpoint-Q4-2026', '01TCKT-310-rate-half-percent-Q4-2026', '01NTNN-NCCNN-entry-future-contract-M10-2026', '01GTGT-TT89-pl016-cssx-M10-2026', '01GTGT-TT89-pl016-cssx-ratio-M10-2026', '01GTGT-TT89-pl016-dtvt-M10-2026'}))
+        self.assertEqual(d.MANIFEST_HTKK_VERSION_CASES, frozenset({'01GTGT-TT89-pl018-5pct-tables-M10-2026', '01GTGT-TT89-pl018-xk-tables-M10-2026', '01GTGT-TT89-pl018-gt-offset-M10-2026', '01GTGT-TT89-pl017-M10-2026', '01GTGT-TT89-pl017-dvvt-M10-2026', '01GTGT-TT89-pl017-one-branch-M10-2026', '03TNDN-annex033a-cung-tinh-Y2026', '03TNDN-annex033b-cung-tinh-Y2026', '03TNDN-annex033b-khac-tinh-Y2026', '03TNDN-annex033c-lao-dong-nu-Y2026', '03TNDN-annex033c-khac-tinh-Y2026', '03TNDN-annex033d-chuyen-giao-khcn-Y2026', '03TNDN-annex033d-khac-tinh-Y2026', '03TNDN-annex033a-khac-tinh-Y2026', '03TNDN-annex038-two-sites-Y2026', '03TNDN-annex038-head-office-Y2026', '03TNDN-annex038-rounding-Y2026', '03TNDN-annex034-one-country-Y2026', '03TNDN-annex034-two-countries-Y2026', '03TNDN-annex034-capped-Y2026', '05QTT-dissolution-M06-2026', '03TNDN-profit20-Y2026', '03TNDN-rate15-Y2026', 'BCTC133-B01a-basic-Y2026', 'BCTC200-LT-basic-Y2026', '05QTT-two-employees-Y2026', 'BCTC99-LT-basic-Y2026', 'BCTC99-LT-direct-Y2026', 'BCTC99-LT-capital-Y2026', 'BCTC99-KLT-basic-Y2026', 'BCTC99-KLT-direct-Y2026', 'BCTC99-KLT-capital-Y2026', '01GTGT-TT89-pl012-M10-2026', '01GTGT-TT89-pl018-xk-M10-2026', '01GTGT-TT89-pl018-gt-M10-2026', '01GTGT-TT89-pl018-5pct-M10-2026', '01GTGT-TT89-other-province-M10-2026', '05KK-TT89-withheld-Q4-2026', '03TNDN-rate15-Y2025', '03TNDN-rate17-Y2025', '05KK-PBT-two-provinces-Q3-2026', '05KK-TT89-PBT-two-provinces-Q4-2026', '02QTT-refund-transfer-Y2025', '02QTT-dependants-Y2026', '02QTT-refund-transfer-Y2026', '01TTS-individual-one-contract-Y2025', '01TTS-individual-two-contracts-Y2025', '01TTS-organization-two-individuals-Q3-2026', '01TTS-organization-monthly-M10-2026', '01TTS-declared-changed-Y2025', '01TTS-organization-declared-M10-2026', '01TTS-partial-months-Y2025', '01TTS-organization-partial-month-M10-2026', '01TTS-mixed-declared-first-Y2025', '01TTS-organization-declared-Q4-2026', '01TTS-organization-partial-months-Q4-2026', '04GTGT-TT80-one-group-M09-2026', '04GTGT-TT80-quarter-Q3-2026', '04GTGT-TT80-four-groups-rounding-M08-2026', '04GTGT-TT80-reduction-annex-Q2-2026', '04GTGT-TT89-one-group-M10-2026', '04GTGT-TT89-quarter-Q4-2026', '04GTGT-TT89-four-groups-rounding-M10-2026', '04GTGT-TT89-reduction-annex-M10-2026', '01GTGT-TT89-zero-M10-2026', '01GTGT-TT89-sale10-M10-2026', '01GTGT-TT89-quarter-Q4-2026', '01GTGT-TT89-no-activity-M11-2026', '01GTGT-TT89-full-M12-2026', '01GTGT-TT89-nq204-M12-2026', '01GTGT-TT89-full-M10-2026', '01GTGT-TT89-nq204-M10-2026', '02NTNN-TT89-two-annexes-to-07-10-2026', '04NTNN-TT89-one-subcontractor-to-07-10-2026', '01NTNN-NCCNN-entry-part-II1-M10-2026', '01NTNN-NCCNN-entry-part-II2-M10-2026', '02NTNN-TT80-two-annexes-to-06-10-2026', '04NTNN-TT80-one-subcontractor-to-06-10-2026', '02NTNN-TT89-two-annexes-from-01-06-2026', '04NTNN-TT89-one-subcontractor-from-01-06-2026', '01TCKT-310-hop-tac-kd-two-individuals-Q4-2026', '01TCKT-310-bds-three-lessors-M10-2026', '01TCKT-310-bds-occurrence-D15-10-2026', '01TCKT-310-pl-nq43-hop-tac-kd-Q4-2026', '01TCKT-310-bds-other-province-M10-2026', '01TCKT-310-rates-midpoint-Q4-2026', '01TCKT-310-rate-half-percent-Q4-2026', '01NTNN-NCCNN-entry-future-contract-M10-2026', '01GTGT-TT89-pl016-cssx-M10-2026', '01GTGT-TT89-pl016-cssx-ratio-M10-2026', '01GTGT-TT89-pl016-dtvt-M10-2026', '05DKTH-TT90-register-two-residents', '05DKTH-TT90-register-foreigner', '05DKTH-TT90-change-two'}))
         # HTKK 5.8.3 observation cases (X9/Y1 to 07/10/2026, Y8 one part II table) name 5.8.3; every other one 5.8.2.
         for case in d.MANIFEST_HTKK_VERSION_CASES:
             if case in ('01GTGT-TT89-pl018-5pct-M10-2026', '01GTGT-TT89-pl018-xk-M10-2026', '01GTGT-TT89-pl018-gt-M10-2026', '01GTGT-TT89-pl018-5pct-tables-M10-2026', '01GTGT-TT89-pl018-xk-tables-M10-2026', '01GTGT-TT89-pl018-gt-offset-M10-2026'):  # Z5 PL 01-8/GTGT: htkk_web applies the 5.8.5 Header
@@ -356,6 +364,8 @@ class InputPrivacy(unittest.TestCase):
                 self.assertEqual(registry.htkk_version(case), '5.8.5'); continue
             if case.startswith('01GTGT-TT89-'):  # 01/GTGT TT89 (Z5) exists only in HTKK 5.8.4
                 self.assertEqual(registry.htkk_version(case), '5.8.4'); continue
+            if case.startswith('05DKTH-TT90-'):  # B2 05-ĐK-TH-TCT (TT90/2026) is read from the HTKK 5.8.5 sources
+                self.assertEqual(registry.htkk_version(case), '5.8.5'); continue
             if case == '01NTNN-NCCNN-entry-future-contract-M10-2026':  # Y8 contract date after the run day: HTKK 5.8.5 rule
                 self.assertEqual(registry.htkk_version(case), '5.8.5'); continue
             if case.startswith('BCTC99-'):  # U9 BCTC TT99/2025: sources the same in 5.8.1 to 5.8.5, the cases run on 5.8.5
@@ -654,7 +664,7 @@ class NativeOutput(unittest.TestCase):
             web = dfx.declaration_fixture(case); native = native_of(web, case)
             self.assertTrue(out.validate_native(native, case, TODAY)['nativeServiceIdentityVerified'])
             self.assertTrue(d.compare_tree(web, native)['allTaxValuesMatched'])
-            for body, code in ((web.replace((d.COMMENT + '\n').encode(), b''), 'NATIVE_IDENTITY'), (web if d.COMMENT.encode() in web else web + b'<!-- x -->', 'XML_DECLARATION'), (native_of(web, case, '2026-10-01'), 'NATIVE_DATE'), (native.replace(b'<pad0>0', b'<pad0>PRIVATE CUSTOMER', 1), 'XML_PRIVACY')):
+            for body, code in ((web.replace((d.COMMENT + '\n').encode(), b''), 'NATIVE_IDENTITY'), (web if d.COMMENT.encode() in web else web + b'<!-- x -->', 'XML_DECLARATION'), *(() if d.CASES[case]['family'] == 'dkthue' else ((native_of(web, case, '2026-10-01'), 'NATIVE_DATE'),)), (native.replace(b'<pad0>0', b'<pad0>PRIVATE CUSTOMER', 1), 'XML_PRIVACY')):
                 with self.subTest(case=case, code=code), self.assertRaises(out.OutputError) as error:
                     out.validate_native(body, case, TODAY)
                 self.assertEqual(error.exception.code, code)

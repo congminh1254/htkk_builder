@@ -3647,7 +3647,10 @@
         "01GTGT-TT89-pl018-xk-tables-M10-2026",
         "01GTGT-TT89-pl018-gt-offset-M10-2026",
         "01GTGT-TT89-khbs-pl018-tables-M10-2026",
-        "01GTGT-TT89-pl017-one-branch-M10-2026"
+        "01GTGT-TT89-pl017-one-branch-M10-2026",
+        "05DKTH-TT90-register-two-residents",
+        "05DKTH-TT90-register-foreigner",
+        "05DKTH-TT90-change-two"
       ]
     },
     "webCaseEditCount": {
