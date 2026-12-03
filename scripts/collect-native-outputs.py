@@ -44,6 +44,7 @@ FORMATS={'gtgt-web-import-inspect':'htkk-web-native-output-publication-status-v1
 INDEX_BRANCH='htkk-native-output-cohort'
 INDEX='index.json'
 COHORT='cohort'
+NO_LOG=frozenset(('cancelled','skipped')) # Readiness job conclusions that leave no log to read.
 POLL=180 # Seconds between run listings (builder requests only).
 ROUND_CASES=49 # Output commits per round: with the previous anchor, at most 50 parents on one index commit.
 ROUND_SECONDS=1800 # A round is also written once the oldest unwritten output has waited this long.
@@ -200,6 +201,9 @@ def read(case,run,source,input_commit,get):
  if ready[0].get('status')!='completed':return None,None
  conclusion=run.get('conclusion');check(isinstance(conclusion,str),'RUN')
  entry={'caseId':case,'runId':str(run['id']),'runAttempt':attempt,'conclusion':conclusion,'retained':False}
+ # A cancelled or skipped readiness job has no log (GitHub answers 404 for good; run 47190829313) and so no verifiable
+ # 'committed' record: its result alone is recorded, as for any run without an output. It is final: nothing reruns it.
+ if ready[0].get('conclusion') in NO_LOG:return 'none',entry
  records=[r for r in evidence.records(get(BUILDER,'actions/jobs/'+str(ready[0]['id'])+'/logs')) if r.get('format')==FORMATS[registry.driver(case)]]
  # A collected job never writes a ref itself: a 'published' record is a direct run (another release, or manual).
  if any(r.get('status')=='published' for r in records):return 'foreign',None
