@@ -339,7 +339,7 @@ class CollectorRun(unittest.TestCase):
   modes=[]
   with patch.object(c.preflight,'classify',lambda jobs,records,version=None,collected=False:modes.append(collected) or 'gui-pre-export-timeout'),patch('builtins.print'):
    result=c.preflight.recover({'state':'failure','description':'input:'+INPUT,'target_url':'https://github.com/'+c.BUILDER+'/actions/runs/700'},registry.status_context(CANDIDATES[0]),SOURCE,BUILDER_SHA,INPUT,
-    lambda repo,path:run if path=='actions/runs/700' else {'total_count':1,'jobs':[{'name':'readiness','id':1}]} if path.endswith('/jobs?per_page=100') else '',lambda log:[],lambda *a:sent.append(a),'actions-token',None,set(),report=False)
+    lambda repo,path:run if path=='actions/runs/700' else {'total_count':1,'jobs':[{'name':'readiness','id':1,'conclusion':'failure'}]} if path.endswith('/jobs?per_page=100') else '',lambda log:[],lambda *a:sent.append(a),'actions-token',None,set(),report=False)
   self.assertIs(result,True);self.assertEqual([a[0] for a in sent],['https://api.github.com/repos/'+c.BUILDER+'/actions/runs/700/rerun-failed-jobs'])
   self.assertEqual(modes,[True])
   # Unchanged default: a status token is still required, and the per-case pending status is still posted.
@@ -367,6 +367,39 @@ class CollectorRun(unittest.TestCase):
   index=json.loads(web.git.trees[web.commits[result['anchor']]['tree']]['index.json'])
   self.assertEqual([(e['caseId'],e['conclusion'],e['retained']) for e in index['cases']],[(case,'failure',False),(other,'success',True)])
   self.assertEqual(statuses[-1]['state'],'failure')
+ def test_a_cancelled_or_skipped_readiness_job_is_recorded_without_reading_its_log(self):
+  # Release 47184518768: run 47190829313 was cancelled; its readiness job (completed/cancelled) has no log and the
+  # log endpoint answered 404 for good, which stopped the collector (HTTP 404, stage read, request job-log). Such a
+  # run is final and recorded with its conclusion, never retained, and its log is never requested. Synthetic data.
+  cases=CANDIDATES[:3]
+  class NoLog(Builder):
+   def __call__(self,repo,path):
+    match=re.fullmatch(r'actions/jobs/(\d+)/logs',path)
+    if match and int(match[1])//10 in (950,951):self.requests.append(path);raise http_error(404)
+    value=super().__call__(repo,path)
+    if path=='actions/runs/951/attempts/1/jobs?per_page=100':value['jobs'][0]['conclusion']='skipped'
+    return value
+  builder=NoLog();web=Web()
+  builder.add(cases[0],950,[],conclusion='cancelled');builder.add(cases[1],951,[],conclusion='failure');builder.add(cases[2],952,[record(cases[2],out(1))])
+  logs=[]
+  result,statuses,reruns=run_collect(web,builder,cases=cases,logs=logs)
+  self.assertEqual(reruns,[]);self.assertEqual(result['retained'],1)
+  self.assertNotIn('actions/jobs/9500/logs',builder.requests);self.assertNotIn('actions/jobs/9510/logs',builder.requests)
+  index=json.loads(web.git.trees[web.commits[result['anchor']]['tree']]['index.json'])
+  self.assertEqual([(e['caseId'],e['conclusion'],e['retained']) for e in index['cases']],[(cases[0],'cancelled',False),(cases[1],'failure',False),(cases[2],'success',True)])
+  self.assertEqual(statuses[-1]['state'],'failure')
+  # The retry classifier's recover() never fetches the log of a readiness job that did not fail.
+  run={'id':953,'repository':{'full_name':c.BUILDER},'path':d.PROBE,'event':'workflow_dispatch','head_branch':'main','head_sha':BUILDER_SHA,'run_attempt':1,'status':'completed','conclusion':'failure'}
+  for conclusion in ('cancelled','skipped'):
+   reads=[]
+   def get(repo,path):
+    reads.append(path)
+    if path=='actions/runs/953':return run
+    if path.endswith('/jobs?per_page=100'):return {'total_count':2,'jobs':[{'name':'readiness','id':9530,'conclusion':conclusion,'steps':[]},{'name':'report_failure','id':9531,'conclusion':'failure','steps':[]}]}
+    raise http_error(404)
+   with self.subTest(conclusion=conclusion):
+    self.assertIs(c.preflight.recover({'state':'failure','description':'input:'+INPUT,'target_url':'https://github.com/'+c.BUILDER+'/actions/runs/953'},registry.status_context(cases[0]),SOURCE,BUILDER_SHA,INPUT,get,c.evidence.records,lambda *a:self.fail('rerun requested'),'actions-token',None,set(),report=False),False)
+    self.assertFalse([p for p in reads if p.endswith('/logs')])
  def test_a_moved_main_ends_collection_without_refs_or_status(self):
   cases=CANDIDATES[:2];builder=Builder();web=Web(main='b'*40)
   for i,case in enumerate(cases):builder.add(case,800+i,[record(case,out(i))])

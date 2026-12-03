@@ -584,7 +584,8 @@ def recover(status,case,source,builder,input_commit,get,records,send,actions_tok
  jobs=get(BUILDER,'actions/runs/'+rid+'/attempts/1/jobs?per_page=100')
  if jobs.get('total_count')!=len(jobs.get('jobs',[])):return False
  ready=[j for j in jobs.get('jobs',[])if j.get('name')=='readiness']
- if len(ready)!=1:return False
+ # Only a failed readiness job can be classified (classify); a cancelled or skipped one has no log to fetch.
+ if len(ready)!=1 or ready[0].get('conclusion')!='failure':return False
  # The context suffix names the run's oracle (CONTEXT admits only reviewed suffixes).
  version=next((v for v in oracle.VERSIONS if v!=oracle.DEFAULT and case.endswith(oracle.status_context('',v))),oracle.DEFAULT)
  reason=classify(jobs,records(get(BUILDER,'actions/jobs/'+str(ready[0]['id'])+'/logs')),version,collected=not report)
