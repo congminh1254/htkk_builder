@@ -21,6 +21,10 @@ PLAN_Y2026_FILE = ROOT / 'htkk-workbook-native-cases-y2026.json'
 # and _xml_ templates and the class IL are the same in HTKK 5.8.1 to 5.8.5. The workbook names its sheets 01_1..01_3 (Menu.xml
 # 01-1..01-3, same order); the plan selects workbook sheets, the registry unit names Menu.xml sheets.
 PLAN_TT99_FILE = ROOT / 'htkk-workbook-native-cases-tt99.json'
+# Pinned copy of htkk_web data/htkk-workbook-native-cases-tt99-klt.json (W16): the same U9 set for a doanh nghiệp KHÔNG đáp ứng giả định
+# hoạt động liên tục (DoanhNghiepHoatDongLienTuc "KL", the period dialog's chkQTNamDau_KhongHoatDongLienTuc), non-gating on the HTKK
+# 5.8.5 oracle. Each case carries goingConcern "KL"; sheet 01 inputs are in the B 01 - DNKLT rows 260-372 and the signature rows only.
+PLAN_TT99_KLT_FILE = ROOT / 'htkk-workbook-native-cases-tt99-klt.json'
 # Pinned copy of htkk_web data/htkk-workbook-native-cases-w9.json (W9): 03/TNDN năm 2026 with the dynamic annex 03-4/TNDN (thuế đã
 # nộp ở nước ngoài), non-gating on the HTKK 5.8.5 oracle. Each case also carries `rows`, the 03-4 table rows (column → value): the
 # tên/địa chỉ texts are marked giả lập, Q a Catalogue_Quoc_Gia_full code, R/U/AL whole amounts, AE a rate with at most 2 decimals.
@@ -99,6 +103,10 @@ W12B = {'header': W9['header'], 'createdDate': W9['createdDate'], 'caseIds': ('0
         'optional': {'O', 'P', 'U', 'V', 'W', 'X', 'Y', 'Z', 'AA', 'AB', 'AF', 'AG', 'AL'},
         'places': W9C['places'], 'dieuKien': W9C['dieuKien'], 'tieuChi': {'01', '02', '03'}, 'linhVuc': W9C['linhVuc'], 'tyLeGiam': W9C['tyLeGiam']}
 SYNTHETIC_TT99 = {**SYNTHETIC, 'signDate': '25/11/2026'}
+# The KL plan: its case ids, and the rows of sheet 01 it may fill (BctcTt99Nckt305 rowStart_HDKLL_Tk 260 .. rowEnd_Tk 372, signatures
+# 383/385). ExportXML_0 (else branch) writes hoatDongLienTuc false and hoatDongKhongLienTuc true.
+TT99_KLT = {'caseIds': ('BCTC99-KLT-basic-Y2026', 'BCTC99-KLT-direct-Y2026', 'BCTC99-KLT-capital-Y2026'), 'rows': set(range(260, 373)) | {383, 385},
+            'flags': {'HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/hoatDongLienTuc': 'false', 'HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/hoatDongKhongLienTuc': 'true'}}
 
 def check(value, reason='WORKBOOK_CASE_POLICY'):
     if not value: raise ValueError(reason)
@@ -114,8 +122,8 @@ def validate(raw: bytes, version='5.8.1', kind=None):
     # carry a C7 rate case too.
     # Without a kind the 5.8.5 plan is the TT99 one.
     kind = 'tt99' if kind is None and version == '5.8.5' else kind
-    check(kind in (None, 'tt99', 'y2026', 'w9', 'w9b', 'w9c', 'w12', 'w12b') and (kind is None) == (version != '5.8.5'))
-    w12b = kind == 'w12b'; w12 = kind == 'w12' or w12b; tt99 = kind == 'tt99'; w9c = kind == 'w9c'; w9b = kind == 'w9b' or w9c or w12; w9 = kind == 'w9'; y2026 = kind == 'y2026' or w9 or w9b
+    check(kind in (None, 'tt99', 'tt99klt', 'y2026', 'w9', 'w9b', 'w9c', 'w12', 'w12b') and (kind is None) == (version != '5.8.5'))
+    klt = kind == 'tt99klt'; w12b = kind == 'w12b'; w12 = kind == 'w12' or w12b; tt99 = kind == 'tt99' or klt; w9c = kind == 'w9c'; w9b = kind == 'w9b' or w9c or w12; w9 = kind == 'w9'; y2026 = kind == 'y2026' or w9 or w9b
     units = UNITS_TT99 if tt99 else UNITS
     plan = json.loads(raw.decode('utf-8'), object_pairs_hook=no_duplicate_keys)
     check(set(plan) == {'format', 'htkkVersion', 'nativeQualified', 'filingEnabled', 'driverImplemented', 'scope', 'header', 'createdDate', 'cases'})
@@ -126,7 +134,7 @@ def validate(raw: bytes, version='5.8.1', kind=None):
     cases = plan['cases']; check(type(cases) is list and 0 < len(cases) <= 32)
     seen = set()
     for case in cases:
-        check(set(case) == {'caseId', 'menuId', 'xmlVersion', 'period', 'selected', 'overrides', 'expected'} | ({'rows'} if w9 else {'rows', 'blocks'} if w9c else {'rows', 'blocks'} if w12b else ({'blocks', 'rows'} if case.get('selected', [None, None])[-1] == '03-3D' else {'blocks'}) if w12 else {'rows'} if w9b else set()))
+        check(set(case) == {'caseId', 'menuId', 'xmlVersion', 'period', 'selected', 'overrides', 'expected'} | ({'goingConcern'} if klt else {'rows'} if w9 else {'rows', 'blocks'} if w9c else {'rows', 'blocks'} if w12b else ({'blocks', 'rows'} if case.get('selected', [None, None])[-1] == '03-3D' else {'blocks'}) if w12 else {'rows'} if w9b else set()))
         check(re.fullmatch(r'[A-Za-z0-9-]{1,80}', case['caseId']) and case['caseId'] not in seen); seen.add(case['caseId'])
         unit = units.get(case['menuId']); check(unit, 'WORKBOOK_CASE_MENU')
         check(case['xmlVersion'] == unit['xmlVersion'])
@@ -214,6 +222,10 @@ def validate(raw: bytes, version='5.8.1', kind=None):
         # CheckChonPlBctc (0475, 0395) and cmdExport_Click (0478) for U9: KQHĐKD and exactly one LCTT.
         if case['menuId'] == 'U9': check('01_1' in case['selected'] and len({'01_2', '01_3'} & set(case['selected'])) == 1, 'WORKBOOK_CASE_0478')
         check(type(case['overrides']) is dict)
+        if klt:
+            check(case['goingConcern'] == 'KL', 'WORKBOOK_CASE_BRANCH')
+            check(all(int(re.fullmatch(r'[A-Z]{1,3}([1-9][0-9]{0,4})', cell)[1]) in TT99_KLT['rows'] for cell in case['overrides'].get('01', {})), 'WORKBOOK_CASE_BRANCH')
+            check(all(case['expected'].get(path) == value for path, value in TT99_KLT['flags'].items()), 'WORKBOOK_CASE_BRANCH')
         for sheet, cells in case['overrides'].items():
             check(re.fullmatch(r'[0-9A-Z-]{1,16}', sheet) or (tt99 and sheet in ('01', *TT99_SHEETS)), 'WORKBOOK_CASE_SHEET')
             check(type(cells) is dict and 0 < len(cells) <= 64)
@@ -231,7 +243,7 @@ def validate(raw: bytes, version='5.8.1', kind=None):
             code = case['overrides'].get('03', {}).get('C66')
             check(case['menuId'] == 'N8' and code in RATE_NAMES, 'WORKBOOK_CASE_RATE')
             check(case['expected'].get(RATE_PATH + 'thueSuat') == code and case['expected'].get(RATE_PATH + 'tenThueSuat') == RATE_NAMES[code], 'WORKBOOK_CASE_RATE')
-    if tt99: check({c['menuId'] for c in cases} == {'U9'} and {s for c in cases for s in c['selected']} == set(TT99_SHEETS), 'WORKBOOK_CASE_COVERAGE')
+    if tt99: check({c['menuId'] for c in cases} == {'U9'} and {s for c in cases for s in c['selected']} == set(TT99_SHEETS) and (not klt or tuple(c['caseId'] for c in cases) == TT99_KLT['caseIds']), 'WORKBOOK_CASE_COVERAGE')
     elif w9: check(tuple(c['caseId'] for c in cases) == W9['caseIds'], 'WORKBOOK_CASE_COVERAGE')
     elif w9c: check(tuple(c['caseId'] for c in cases) == W9C['caseIds'], 'WORKBOOK_CASE_COVERAGE')
     elif w12b: check(tuple(c['caseId'] for c in cases) == W12B['caseIds'], 'WORKBOOK_CASE_COVERAGE')
@@ -251,6 +263,7 @@ PLAN = validate(PLAN_FILE.read_bytes())
 PLAN_582 = validate(PLAN_582_FILE.read_bytes(), '5.8.2')
 PLAN_Y2026 = validate(PLAN_Y2026_FILE.read_bytes(), '5.8.5', 'y2026')
 PLAN_TT99 = validate(PLAN_TT99_FILE.read_bytes(), '5.8.5', 'tt99')
+PLAN_TT99_KLT = validate(PLAN_TT99_KLT_FILE.read_bytes(), '5.8.5', 'tt99klt')
 PLAN_W9 = validate(PLAN_W9_FILE.read_bytes(), '5.8.5', 'w9')
 PLAN_W9B = validate(PLAN_W9B_FILE.read_bytes(), '5.8.5', 'w9b')
 PLAN_W9C = validate(PLAN_W9C_FILE.read_bytes(), '5.8.5', 'w9c')

@@ -13,6 +13,7 @@ release/Pages/cohort/scoped evidence vẫn chỉ chờ 13 ca gate D1.
 | `BCTC133-B01a-basic-Y2025` | `101 → 101_6 → A2` (B01a-DNN 2.3.2) | 26 | năm 2025 | 01-1 (BCKQHĐKD), 01-4 (BCĐTK, `PL_CDTK`; HTKK 0485 cần cả hai) | 971 |
 | `BCTC200-LT-basic-Y2025` | `101 → 101_6 → 78` (TT200 2.2.6) | 26 | năm 2025, hoạt động liên tục | 01-1 (KQHĐSXKD), 01-3 (LCTTGT; HTKK 0478 cần đúng một LCTT) | 566 |
 | `BCTC99-LT-basic-Y2026`, `BCTC99-LT-direct-Y2026`, `BCTC99-LT-capital-Y2026` | `101 → 101_6 → U9` (BCTC TT99/2025 **3.0.5**, oracle **HTKK 5.8.5**) | 26 | năm 2026, hoạt động liên tục | 01-1 (KQHĐKD) và đúng một LCTT: 01-3 (LCTTGT) / 01-2 (LCTTTT) / 01-3 | 810 / 780 / 810 |
+| `BCTC99-KLT-basic-Y2026`, `BCTC99-KLT-direct-Y2026`, `BCTC99-KLT-capital-Y2026` | `101 → 101_6 → U9` (BCTC TT99/2025 **3.0.5**, oracle **HTKK 5.8.5**) | 26 | năm 2026, **không** đáp ứng giả định hoạt động liên tục | 01-1 (KQHĐKD) và đúng một LCTT: 01-3 / 01-2 / 01-3 | 810 / 780 / 810 |
 | `05KK-withheld-Q3-2026` | `101 → 101_11 → L7` (05/KK 2.9.3) | 19 | quý 3/2026 (tháng bị HTKK từ chối từ 4/2026, 0682) | — | 52 |
 | `05QTT-two-employees-Y2025` | `101 → 101_11 → B9` (05/QTT 2.9.3) | 12 | năm 2025 | 05-1, 05-3 | 145 |
 | `01CNKD-TT50-revenue-two-groups-Q3-2026` | `101 → 101_37 → U5` (01/CNKD 2.9.8) | 21 | quý 3/2026 | — | 257 |
@@ -60,6 +61,22 @@ V68 ([26]) đều khớp. Dãy token BIFF của V69 là `V56 V60 + V61 + V62 V64
 của Thông tư 99/2025/TT-BTC: HTKK tính 1.000.000.000 − 300.000.000 = **700.000.000**. Số 1.300.000.000 của web đến từ xlrd 2.0.2, vốn bỏ
 ngoặc của toán hạng phải cùng bậc của `-` khi dựng lại chuỗi công thức (`V56+V60+V61-V62+V64+V68`). htkk_web sửa cách dựng lại
 (`scripts/htkk_xlrd_paren.py`) cho mọi importer; ô kiểm `01-1|V69` và lá ct30, ct60 nay chờ 700.000.000 (ct50 cũng 700.000.000).
+
+U9 BCTC năm TT99/2025, nhánh doanh nghiệp không đáp ứng giả định hoạt động liên tục (`BCTC99-KLT-basic-Y2026`,
+`BCTC99-KLT-direct-Y2026`, `BCTC99-KLT-capital-Y2026`, non-gating, `htkkVersion` 5.8.5; adapter như ca LT; producer htkk_web
+`bctc99-klt-*-y2026`, plan `scripts/htkk-workbook-native-cases-tt99-klt.json` = bản ghim của htkk_web
+`data/htkk-workbook-native-cases-tt99-klt.json`, sha256 `76fb7eb6…`). Đọc tĩnh HTKK 5.8.5 (không chạy): không có menu, workbook,
+sheet hay XML riêng cho DNKLT. Cùng U9, cùng bốn sheet, cùng `99_BCTC_305.xsd`. Hộp kỳ có hai ô loại trừ nhau
+(`chkQTNamDau_LienTuc` mặc định tích, `chkQTNamDau_KhongHoatDongLienTuc`), ô thứ hai cho `DoanhNghiepHoatDongLienTuc` = `KL`.
+`AutoBindData_0` nhánh else: AD9 = `0` (nhãn B10 thành "không đáp ứng"), hiện dòng 260–372 (B 01 - DNKLT) và ẩn dòng 50–259.
+HTKK vẫn kết xuất mọi ô tĩnh. `ExportXML_0` nhánh else ghi `hoatDongLienTuc` false, `hoatDongKhongLienTuc` true, không chép hay
+xóa gì. `CellChange_0`: V354/W354 := 355 + 356 (ô mở, XLS không có công thức). Khi nhập XML (0278), `ConvertToBool(hoatDongLienTuc)`
+(Boolean.TryParse) phải khớp lựa chọn của hộp kỳ. Không có B 02/B 03/B 09 - DNKLT riêng: KQHĐKD và LCTT vẫn là sheet 01_1..01_3,
+và CheckChonPlBctc / 0478 vẫn cần KQHĐKD cùng đúng một LCTT. Plan chỉ nhập ở dòng 260–372 và dòng chữ ký 383/385 của sheet 01, và mỗi
+ca chờ hai cờ false/true (`htkk_workbook_native_cases.TT99_KLT`). Driver (`HtkkDeclarationWebImport.cs`) tích
+`chkQTNamDau_KhongHoatDongLienTuc` cho ca có `NotGoingConcern` và đòi ô đó hiện, đã tích, ô LT không tích. Chỉ lần chạy native mới
+trả lời được: HTKK có nhận nhập với ô KL tích không; V354 sau nhập (lệnh nhập không chạy `CellChange_0`) giữ số của tệp hay không;
+HTKK có ghi đúng cả hai báo cáo cùng cờ false/true không. Chưa chạy trên Windows.
 
 N8 thuế suất C7 15% / 17% (`03TNDN-rate15-Y2025`, `03TNDN-rate17-Y2025`, non-gating, `htkkVersion` 5.8.2, adapter
 `03-tndn-2.9.4` như ca profit20; producer htkk_web `tndn03-rate15-y2025` / `tndn03-rate17-y2025`, plan

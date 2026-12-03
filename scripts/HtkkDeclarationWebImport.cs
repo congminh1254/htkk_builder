@@ -374,7 +374,10 @@ public sealed partial class HtkkGuiReferenceAutomation {
   if(DeclarationKhbsMode()&&declarationKhbsRound>0)periodFirstMatched=ConfigureDeclarationKhbsPeriod(period);
   if(VisibleNamed(period,"mskTuThang"))declarationPeriodShapeMask|=4096;if(VisibleNamed(period,"mskDenThang"))declarationPeriodShapeMask|=8192;
   bool continuous=true;
-  if(plan.ContinuousOperation){Control going=ReadableNamed(period,"chkQTTungNam_HoatDongLienTuc");if(going.Enabled&&!CheckValue(going))SetCheck(going,true);continuous=CheckValue(going)&&(!VisibleNamed(period,"chkQTNamDau_KhongHoatDongLienTuc")||!CheckValue(ReadableNamed(period,"chkQTNamDau_KhongHoatDongLienTuc")));}
+  // U9 KL cases (W16): the second box, "Doanh nghiệp không đáp ứng giả định hoạt động liên tục" (GetPeriodInfo "KL"); ticking it clears
+  // the first (CheckedQTChanged → ResetpnVT1_1CheckBox). The import is refused (0278) unless the file's hoatDongLienTuc is that choice.
+  if(plan.ContinuousOperation&&HtkkDeclarationCasePlans.NotGoingConcern(plan.CaseId)){Control other=ReadableNamed(period,"chkQTNamDau_KhongHoatDongLienTuc");if(other.Enabled&&!CheckValue(other))SetCheck(other,true);continuous=VisibleNamed(period,"chkQTNamDau_KhongHoatDongLienTuc")&&CheckValue(other)&&!CheckValue(ReadableNamed(period,"chkQTTungNam_HoatDongLienTuc"));}
+  else if(plan.ContinuousOperation){Control going=ReadableNamed(period,"chkQTTungNam_HoatDongLienTuc");if(going.Enabled&&!CheckValue(going))SetCheck(going,true);continuous=CheckValue(going)&&(!VisibleNamed(period,"chkQTNamDau_KhongHoatDongLienTuc")||!CheckValue(ReadableNamed(period,"chkQTNamDau_KhongHoatDongLienTuc")));}
   // KieuKy 22: the year box is hidden (GetPeriodInfo takes Nam from mskDenNgay), so only the two VISIBLE date boxes count.
   // Lần phát sinh: chkTKLanPS ticked (Tháng not), the three visible boxes hold the day, from/to boxes hidden.
   if(plan.PeriodKind=="day")periodDateMatched=CheckValue(ReadableNamed(period,"chkTKLanPS"))&&!CheckValue(ReadableNamed(period,"chkTkhaiThang"))
