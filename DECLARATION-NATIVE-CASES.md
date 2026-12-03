@@ -1316,3 +1316,11 @@ và `CreationDateValid` nhận cây không có lá này. Oracle `_dkthue`: ô t�
 Chỉ lần chạy native quyết định: `dangKyThue`/`thayDoiTTin` ghi `1`/`0` hay `true`/`false`; các lá nil (`ngayNhanTKhai`,
 `nhanKQQuaBuuDien`, `mstDLyThue`, `ngayKyHDDLyThue`); `ngayKy` mặc định; `maCQTQuanLy` lấy từ hồ sơ; `ct13` chép số định danh;
 dòng bảng có thuộc tính `id` hay không; và hộp chọn kỳ KieuKy 8 có đúng như IL đã đọc.
+
+Release 47184518768 (web 77959312c, builder 45f174c): cả ba ca dừng ở `declaration-sheet-contract-not-matched` (runs 47191082542,
+47191086947, 47191091118). Hộp chọn kỳ khớp (`declarationPeriodMatched` true, chỉ ô năm hiện), tờ khai mở (3 sheet, nguồn ghim
+khớp), chỉ `declarationIdentityMatched` false. Nguyên nhân: plan ghi lớp `Tncn05DkThTct` (thuộc tính Class của Menu.xml), còn HTKK
+tạo lớp Class + `Nckt` + số phiên bản XML, như mọi plan khác (D1 `Gtgt01TT80` → `Gtgt01TT80Nckt283`); lớp thật là
+`Tncn05DkThTctNckt308` (IL web đã đọc). Sửa: ba plan B2 ghi `Tncn05DkThTctNckt308`; test kiểm mọi plan có dạng
+`<Class>Nckt<số phiên bản>`. Driver ghi thêm `declarationIdentityMask` (1 thiếu đối tượng, 2 MenuID, 4 VersionXML, 8 lớp, 16 các lá
+TTPeriodInfo), để lần sau biết phần nào lệch. M6 (20-ĐK-TH-TCT, 2.8.3) cần `Tncn20DkThTctNckt283`.

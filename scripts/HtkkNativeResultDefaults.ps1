@@ -307,6 +307,7 @@ function New-HtkkNativeResultDefaults {
   declarationAnnexListActions=0
   declarationPeriodShapeMask=0
   declarationPeriodGeographyMask=0
+  declarationIdentityMask=0
   controlKinds=[ordered]@{form=0;button=0;combo=0;text=0;spread=0;other=0}
   realTaxpayerDataUsed=$false
   runtimeRoundTrip=$false

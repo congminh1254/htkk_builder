@@ -1997,6 +1997,7 @@
     "declarationAnnexListActions",
     "declarationPeriodShapeMask",
     "declarationPeriodGeographyMask",
+    "declarationIdentityMask",
     "controlKinds",
     "realTaxpayerDataUsed",
     "runtimeRoundTrip",
@@ -4614,6 +4615,16 @@
       "default": 0,
       "minimum": 0,
       "maximum": 65535,
+      "activeModes": [
+        "declaration-web-import-inspect",
+        "declaration-amendment-khbs-inspect"
+      ]
+    },
+    "declarationIdentityMask": {
+      "kind": "integer",
+      "default": 0,
+      "minimum": 0,
+      "maximum": 31,
       "activeModes": [
         "declaration-web-import-inspect",
         "declaration-amendment-khbs-inspect"

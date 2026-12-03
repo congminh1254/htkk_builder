@@ -125,6 +125,18 @@ class CompiledPlans(unittest.TestCase):
             kind = {'month': 'month', 'quarter': 'quarter', 'year': 'year', 'range': 'range', 'day': 'day', 'none': 'none'}[unit['periodType']]
             self.assertIn('"' + kind + '"', block)
 
+    def test_business_class_is_the_runtime_type_menu_class_nckt_version(self):
+        # DeclarationIdentity compares InstanceClass.GetType().FullName with TAX.HTKK.Business.<plan class>. HTKK creates the
+        # Menu.xml Class with the suffix Nckt + VersionXML digits (D1 Gtgt01TT80 -> Gtgt01TT80Nckt283). The B2 plans named the bare
+        # Menu.xml Class Tncn05DkThTct, and runs 47191082542, 47191086947, 47191091118 stopped at
+        # declaration-sheet-contract-not-matched; the runtime type (IL read by htkk_web) is Tncn05DkThTctNckt308.
+        plans = re.findall(r'new HtkkDeclarationCasePlan\(caseId,"([^"]+)","([0-9.]+)","[^"]*","([^"]+)"', PLANS)
+        self.assertGreater(len(plans), 100)
+        for menu, version, business in plans:
+            with self.subTest(menu=menu, version=version):
+                self.assertRegex(business, r'^[A-Za-z0-9]+Nckt' + version.replace('.', '') + '$')
+        self.assertEqual({b for m, _, b in plans if m == 'B2'}, {'Tncn05DkThTctNckt308'})
+
     def test_menu_chain_kieuky_and_annexes_follow_menu_xml_design_units(self):
         units = load('declaration_workbook_units', 'htkk_workbook_native_cases.py').UNITS
         chains = {'N8': units['N8']['menuChain'], 'A2': units['A2']['menuChain'], '78': units['78']['menuChain'], 'U9': ['101', '101_6', 'U9'], 'L7': ['101', '101_11', 'L7'], 'Z8': ['101', '101_11', 'Z8'], 'B9': ['101', '101_11', 'B9'], 'U5': ['101', '101_37', 'U5'], 'B8': ['101', '101_11', 'B8'], 'I9': ['101', '101_8', 'I9'], 'Y8': ['101', '101_8', 'Y8'], 'J1': ['101', '101_8', 'J1'], 'D6': ['101', '101_8', 'D6'], 'Y1': ['101', '101_8', 'Y1'], 'X9': ['101', '101_8', 'X9'], 'C9': ['101', '101_8', 'C9'], 'G7': ['101', '101_15', 'G7'], 'D4': ['101', '101_1', 'D4'], 'Z3': ['101', '101_1', 'Z3'], 'Z5': ['101', '101_1', 'Z5'], 'Y7': ['101', '101_37', 'Y7'], 'B2': ['101', '101_11', 'B2']}
