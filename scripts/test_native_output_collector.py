@@ -344,6 +344,29 @@ class CollectorRun(unittest.TestCase):
   self.assertEqual(modes,[True])
   # Unchanged default: a status token is still required, and the per-case pending status is still posted.
   self.assertIs(c.preflight.recover({'state':'failure'},'htkk-native/x',SOURCE,BUILDER_SHA,INPUT,None,None,None,'actions-token',None,set()),False)
+ def test_a_null_reference_host_result_declines_the_retry_and_records_the_failure(self):
+  # Release 47091671109: a collected declaration case's probe failed before the x86 reference host started, so its
+  # supplier report kept referenceHostResult (and syntheticLogin) null. The real classifier raised AttributeError on
+  # it and stopped the collector (INTERNAL, stage read, request job-log). It is no classified pre-tax failure: no
+  # rerun is requested and the case is recorded with its conclusion, nothing retained. Synthetic records only.
+  case=next(x for x in CANDIDATES if registry.driver(x)==c.preflight.DECLARATION_MODE);other=next(x for x in CANDIDATES if x!=case)
+  supplier={'version':registry.htkk_version(case),'stage':'blocked','blockedReason':'X86_REFERENCE_HOST_PREPARATION_FAILED','guiReferenceAutomationMode':c.preflight.DECLARATION_MODE,
+   'referenceHostResult':None,'syntheticLogin':None,'guiAutomationPermitBoundary':dict.fromkeys(c.preflight.PERMIT_KEYS,True),
+   'supplierProcessBoundary':{'cleanupVerified':True,'supplierStopped':True,'rootStopped':True,'jobEmpty':True},'taxDataUsed':False,'runtimeRoundTrip':False}
+  class Failed(Builder):
+   def __call__(self,repo,path):
+    value=super().__call__(repo,path)
+    if path=='actions/runs/900/attempts/1/jobs?per_page=100':
+     value['jobs'][0]['steps']=[{'number':1,'name':c.preflight.PROBE,'status':'completed','conclusion':'failure'},{'number':2,'name':c.preflight.DECLARATION_RETAIN,'status':'completed','conclusion':'success'}]
+     value['jobs'].append({'id':9001,'name':'report_failure','status':'completed','conclusion':'skipped','steps':[]});value['total_count']=2
+    return value
+  builder=Failed();web=Web();builder.add(case,900,[supplier],conclusion='failure');builder.add(other,901,[record(other,out(1))])
+  self.assertIsNone(c.preflight.classify(builder(c.BUILDER,'actions/runs/900/attempts/1/jobs?per_page=100'),[supplier],registry.htkk_version(case),collected=True))
+  result,statuses,reruns=run_collect(web,builder,cases=(case,other))
+  self.assertEqual(reruns,[]);self.assertEqual(result['retained'],1)
+  index=json.loads(web.git.trees[web.commits[result['anchor']]['tree']]['index.json'])
+  self.assertEqual([(e['caseId'],e['conclusion'],e['retained']) for e in index['cases']],[(case,'failure',False),(other,'success',True)])
+  self.assertEqual(statuses[-1]['state'],'failure')
  def test_a_moved_main_ends_collection_without_refs_or_status(self):
   cases=CANDIDATES[:2];builder=Builder();web=Web(main='b'*40)
   for i,case in enumerate(cases):builder.add(case,800+i,[record(case,out(i))])

@@ -69,9 +69,12 @@ def _export_selector_not_observed(gui):
   if type(v)not in (bool,int,str)or not any(type(v)is type(u)and v==u for u in UNPROGRESSED):return False
  return True
 def _supplier_boundary(r,modes=('gtgt-web-import-inspect',)):
- boundary=r.get('supplierProcessBoundary',{})
+ # The probe report initialises these to null (probe-htkk-windows.ps1); a null or absent one is never this boundary
+ # (release 47091671109: X86_REFERENCE_HOST_PREPARATION_FAILED left referenceHostResult null).
+ boundary=r.get('supplierProcessBoundary');host=r.get('referenceHostResult')
+ if type(boundary)is not dict or type(host)is not dict:return False
  if r.get('guiReferenceAutomationMode')not in modes or r.get('stage')!='blocked':return False
- if r.get('referenceHostResult',{}).get('status')!='original-starting':return False
+ if host.get('status')!='original-starting':return False
  if any(r.get(k)is not True for k in ('sourceHashesVerified','originalSourcesUnmodified','officialDistributionFilesVerified','msiAuthenticodeValid','nativeHelperJobsStopped','hostOutboundBlocked','originalOutboundBlocked')):return False
  if any(boundary.get(k)is not True for k in ('cleanupVerified','supplierStopped','rootStopped','jobEmpty')):return False
  return r.get('taxDataUsed')is False and r.get('runtimeRoundTrip')is False
