@@ -153,9 +153,11 @@ public sealed partial class HtkkGuiReferenceAutomation {
   // An expected-refusal case stages the app's refusal record of the period, never a declaration (htkk_period_refusal_cases.py).
   if(HtkkDeclarationCasePlans.PeriodRefusal(plan)){if(DeclarationKhbsMode())throw new InvalidOperationException();VerifyPeriodRefusalRecord(plan);webInputVerified=true;Record();return;}
   XmlDocument document=ReadBoundedOriginalXml(webInputPath);if(Hash(webInputPath)!=webImportInputSha256)throw new InvalidOperationException();
-  if(FixedWebLeaf(document,"TTinChung/TTinTKhaiThue/NNT/mst")!=Mst||FixedWebLeaf(document,"TTinChung/TTinTKhaiThue/NNT/tenNNT")!=FakeName||FixedWebLeaf(document,"TTinChung/TTinTKhaiThue/TKhaiThue/nguoiKy")!=FakeSigner)throw new InvalidOperationException();
+  // TKhaiDkyThue (B2): the same leaves directly under TTinTKhaiThue (HtkkDeclarationCasePlans.FlatHeader).
+  string nnt=HtkkDeclarationCasePlans.FlatHeader(plan)?"TTinChung/TTinTKhaiThue/":"TTinChung/TTinTKhaiThue/NNT/",tk=HtkkDeclarationCasePlans.FlatHeader(plan)?"TTinChung/TTinTKhaiThue/":"TTinChung/TTinTKhaiThue/TKhaiThue/";
+  if(FixedWebLeaf(document,nnt+"mst")!=Mst||FixedWebLeaf(document,nnt+"tenNNT")!=FakeName||FixedWebLeaf(document,tk+"nguoiKy")!=FakeSigner)throw new InvalidOperationException();
   if(FixedWebLeaf(document,"TTinChung/TTinDVu/maDVu")!="CCKK"||FixedWebLeaf(document,"TTinChung/TTinDVu/tenDVu")!=plan.WebServiceName||FixedWebLeaf(document,"TTinChung/TTinDVu/ttinNhaCCapDVu")!="hotrokekhai.net — Công cụ Kê khai, công cụ độc lập"||!Regex.IsMatch(FixedWebLeaf(document,"TTinChung/TTinDVu/pbanDVu"),"^[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}$"))throw new InvalidOperationException();
-  if(FixedWebLeaf(document,"TTinChung/TTinTKhaiThue/TKhaiThue/maTKhai")!=plan.MaTKhai||FixedWebLeaf(document,"TTinChung/TTinTKhaiThue/TKhaiThue/pbanTKhaiXML")!=plan.VersionXml)throw new InvalidOperationException();
+  if(FixedWebLeaf(document,tk+"maTKhai")!=plan.MaTKhai||FixedWebLeaf(document,tk+"pbanTKhaiXML")!=plan.VersionXml)throw new InvalidOperationException();
   // Kê khai bổ sung mode: the KHBS case ids only (HtkkDeclarationKhbs.cs), never a lần-đầu declaration case, and back.
   if((HtkkDeclarationCasePlans.KhbsSoLan(id)>0)!=DeclarationKhbsMode())throw new InvalidOperationException();
   if(DeclarationKhbsMode())VerifyDeclarationKhbsInputs(host);
@@ -383,6 +385,8 @@ public sealed partial class HtkkGuiReferenceAutomation {
   if(plan.PeriodKind=="day")periodDateMatched=CheckValue(ReadableNamed(period,"chkTKLanPS"))&&!CheckValue(ReadableNamed(period,"chkTkhaiThang"))
    &&VisibleNamed(period,"mskDay")&&VisibleNamed(period,"mskMonth")&&VisibleNamed(period,"mskYear")&&!VisibleNamed(period,"mskTuNgay")&&!VisibleNamed(period,"mskDenNgay")
    &&ReadableNamed(period,"mskDay").Text==plan.FromDate.Substring(0,2)&&ReadableNamed(period,"mskMonth").Text==plan.FromDate.Substring(3,2)&&ReadableNamed(period,"mskYear").Text==plan.Year&&continuous;
+  // KieuKy 8 (B2): only the year box is shown (SetLayoutToKhaiNamNone: pnNam, no from/to dates).
+  else if(plan.PeriodKind=="none")periodDateMatched=VisibleNamed(period,"mskYear")&&ReadableNamed(period,"mskYear").Text==plan.Year&&!VisibleNamed(period,"mskTuNgay")&&!VisibleNamed(period,"mskDenNgay")&&continuous;
   else if(plan.PeriodKind=="range")periodDateMatched=VisibleNamed(period,"mskTuNgay")&&VisibleNamed(period,"mskDenNgay")&&ReadableNamed(period,"mskTuNgay").Text==plan.FromDate&&ReadableNamed(period,"mskDenNgay").Text==plan.ToDate&&continuous;
   else periodDateMatched=ReadableNamed(period,"mskYear").Text==plan.Year&&(plan.PeriodKind!="month"||(ReadableNamed(period,"mskMonth").Text==plan.PeriodNumber&&CheckValue(ReadableNamed(period,"chkTkhaiThang"))))&&(plan.PeriodKind!="quarter"||(plan.KieuKy=="14"?(!VisibleNamed(period,"chkTKQuy")||CheckValue(ReadableNamed(period,"chkTKQuy")))&&(!VisibleNamed(period,"chkTkhaiThang")||!CheckValue(ReadableNamed(period,"chkTkhaiThang"))):CheckValue(ReadableNamed(period,"chkTKQuy"))))
    &&((plan.KieuKy!="11"&&plan.KieuKy!="26")||(MaskedTextMatches(period,"mskTuNgay",plan.FromDate)&&MaskedTextMatches(period,"mskDenNgay",plan.ToDate)))&&continuous;
@@ -437,7 +441,8 @@ public sealed partial class HtkkGuiReferenceAutomation {
   HtkkDeclarationCasePlan plan=declarationPlan;object business=Global("InstanceClass"),info=Global("ToKhaiInfo"),period=Global("TTPeriodInfo");
   if(business==null||info==null||period==null)return false;
   bool menu=Convert.ToString(Global("MenuID"),CultureInfo.InvariantCulture)==plan.MenuId&&Convert.ToString(Get(info,"VersionXML"),CultureInfo.InvariantCulture)==plan.VersionXml&&business.GetType().FullName=="TAX.HTKK.Business."+plan.BusinessClass;
-  string kind=plan.PeriodKind=="month"?"M":plan.PeriodKind=="quarter"?"Q":plan.PeriodKind=="range"?"D_D":plan.PeriodKind=="day"?"D":"Y";
+  // KieuKy 8 (period 'none'): GetPeriodInfo index 14 sets KieuKy D and Nam from mskYear; its day and month come from hidden boxes, unchecked.
+  string kind=plan.PeriodKind=="month"?"M":plan.PeriodKind=="quarter"?"Q":plan.PeriodKind=="range"?"D_D":plan.PeriodKind=="day"?"D":plan.PeriodKind=="none"?"D":"Y";
   bool periodMatched=Convert.ToString(Get(period,"KieuKy"),CultureInfo.InvariantCulture)==kind&&Convert.ToString(Get(period,"Nam"),CultureInfo.InvariantCulture)==plan.Year&&Convert.ToString(Get(period,"LoaiToKhai"),CultureInfo.InvariantCulture)==(DeclarationKhbsMode()&&declarationKhbsRound>0?"B":"C")&&(!DeclarationKhbsMode()||declarationKhbsRound==0||Convert.ToString(Get(period,"SoLan"),CultureInfo.InvariantCulture)==declarationKhbsRound.ToString(CultureInfo.InvariantCulture))
    &&(plan.PeriodKind!="month"||Convert.ToString(Get(period,"Thang"),CultureInfo.InvariantCulture)==plan.PeriodNumber)&&(plan.PeriodKind!="quarter"||Convert.ToString(Get(period,"Quy"),CultureInfo.InvariantCulture)==plan.PeriodNumber)
    &&(plan.PeriodKind!="range"||(Convert.ToString(Get(period,"TuNgay"),CultureInfo.InvariantCulture)==plan.FromDate&&Convert.ToString(Get(period,"DenNgay"),CultureInfo.InvariantCulture)==plan.ToDate))

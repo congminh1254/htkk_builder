@@ -1294,3 +1294,25 @@ chọn xã đổi cboCQTChiCuc sang CQT của xã, và `cboCQTChiCuc_SelectedInd
 nên bỏ tích 02/BK-KTBĐS. Sửa: sau lần chọn địa bàn thứ hai, tích lại phụ lục (tích 02/BK đặt CQT theo cùng xã, không đổi gì). `01CNKD-PL03-khbs-Q3-2026` (46510016105): tệp B HTKK kết xuất sau nhập và gõ L291 không có PLuc (PL 03) và
 ct17 nhóm 04 thiếu 300.000 của PL 03 (3.750.000 so với 4.050.000 của web); nguyên nhân chưa xác định, cờ PL 03 giữ false.
 
+
+## 05-ĐK-TH-TCT TT90/2026 (B2, 3.0.8) — ba ca không chặn phát hành, nguồn HTKK 5.8.5 (`htkkVersion` 5.8.5, chưa chạy)
+
+Tờ khai đăng ký thuế tổng hợp qua cơ quan chi trả (Class `Tncn05DkThTct`, MaToKhai 1135, KieuKy 8). Mục B2 và XLS, control, XSD
+của 5.8.5 trùng byte với 5.8.1, nên adapter `05-dk-th-tct-3.0.8` mang `htkkVersion` 5.8.1; các ca chạy trên 5.8.5. Nhà sản xuất
+`htkk_web` (`scripts/generate-htkk-declaration-reference.mjs`, họ `dkthue`, bản nháp `lib/htkk-dk-th-tct05-cases.ts`). Mọi tên,
+MST, số định danh là giả lập: người nộp 9999999997, số định danh 12 chữ số bắt đầu 999, không có số điện thoại.
+
+| Ca | Kỳ | Kiểm tra chính |
+|---|---|---|
+| `05DKTH-TT90-register-two-residents` | không kỳ, năm 2026 | Đăng ký, hai dòng quốc tịch VN; ô C43/Q43/C44/Q44; 99 lá |
+| `05DKTH-TT90-register-foreigner` | không kỳ, năm 2026 | Đăng ký, một dòng quốc tịch JP, hộ chiếu (T43), hộ khẩu ở nước ngoài; XML `ct13`, `ct11_ma`; 63 lá |
+| `05DKTH-TT90-change-two` | không kỳ, năm 2026 | Thay đổi thông tin, hai MST (D43/D44); 99 lá |
+
+KieuKy 8 (`SetLayoutToKhaiNamNone`): hộp chọn kỳ chỉ hiện ô năm (`mskYear`), không có Lần đầu/Bổ sung; GetPeriodInfo đặt KieuKy
+`D`. Đơn vị kỳ mới `none` (giá trị 2026); driver chỉ gõ ô năm và kiểm ô từ/đến ẩn. Header phẳng (`TKhaiDkyThue`): không có
+`KyKKhaiThue`, không có `ngayLapTKhai`, nên đầu ra native không có quy tắc ngày lập (`creationDateRule` `no-creation-date-leaf`)
+và `CreationDateValid` nhận cây không có lá này. Oracle `_dkthue`: ô tích Đăng ký/Thay đổi, số dòng, các lá có giá trị của từng dòng.
+
+Chỉ lần chạy native quyết định: `dangKyThue`/`thayDoiTTin` ghi `1`/`0` hay `true`/`false`; các lá nil (`ngayNhanTKhai`,
+`nhanKQQuaBuuDien`, `mstDLyThue`, `ngayKyHDDLyThue`); `ngayKy` mặc định; `maCQTQuanLy` lấy từ hồ sơ; `ct13` chép số định danh;
+dòng bảng có thuộc tính `id` hay không; và hộp chọn kỳ KieuKy 8 có đúng như IL đã đọc.

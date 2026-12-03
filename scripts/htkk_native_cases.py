@@ -263,6 +263,10 @@ TRUSTED_ADAPTERS={
  # (its Y7 branches are those of 5.8.1); the third annex row PL 01-3 "PL NQ 43/2026/QH16" goes with either bảng kê.
  '01-tckt-tt89-3.1.0-bk1':{**_declaration('Y7','3.1.0',{'quarter':('4/2026',)},['01-1']),'htkkVersion':'5.8.2'},
  '01-tckt-tt89-3.1.0-bk2':{**_declaration('Y7','3.1.0',{'month':('10/2026',),'day':('15/10/2026',)},['01-2']),'htkkVersion':'5.8.2'},
+ # 05-ĐK-TH-TCT (B2 3.0.8, Tncn05DkThTct; W20, htkk_web DK_TH_TCT05_RELEASED): KieuKy 8, frmHTKKPeriod.SetLayoutToKhaiNamNone shows only the
+ # year box (pnNam) and no Lần đầu/Bổ sung panel; GetPeriodInfo (KieuKy table index 14) builds a KieuKy D period from the day/month/year
+ # boxes, and the XML has no KyKKhaiThue. Period 'none': the year typed, nothing else (sources identical in 5.8.1 to 5.8.5).
+ '05-dk-th-tct-3.0.8':_declaration('B2','3.0.8',{'none':('2026',)},[]),
  # The same on HTKK 5.8.5, whose period dialog sets the CQT nơi nộp from the property's xã (web TCKT01_PROPERTY_TAX_OFFICE_RELEASED;
  # registry periodLocation of the case; the Y7 workbook of 5.8.5 is pinned per release in htkk-oracle-baselines.json).
  '01-tckt-tt89-3.1.0-bk2-585':{**_declaration('Y7','3.1.0',{'month':('10/2026',)},['01-2']),'htkkVersion':'5.8.5'},

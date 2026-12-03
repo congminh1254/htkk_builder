@@ -23,7 +23,10 @@ public static class HtkkDeclarationTreeComparison {
   string provider=LeafText(output,ServicePath+"ttinNhaCCapDVu");
   return LeafText(output,ServicePath+"maDVu")=="HTKK"&&LeafText(output,ServicePath+"tenDVu")=="HỖ TRỢ KÊ KHAI THUẾ"&&LeafText(output,ServicePath+"pbanDVu")==NativeServiceVersion&&provider!=null&&Regex.IsMatch(provider,"^[A-F0-9]{32}$");
  }
- public static bool CreationDateValid(XmlDocument output){string date=LeafText(output,DatePath);return date!=null&&Regex.IsMatch(date,"^[0-9]{4}-[0-9]{2}-[0-9]{2}$");}
+ // TKhaiDkyThue (B2 05-ĐK-TH-TCT) has a flat TTinTKhaiThue (mst directly under it, no TKhaiThue) and no creation-date leaf at all: there
+ // the absence of ngayLapTKhai is the valid shape.
+ private const string FlatMstPath="HSoThueDTu/HSoKhaiThue/TTinChung/TTinTKhaiThue/mst",HeaderPath="HSoThueDTu/HSoKhaiThue/TTinChung/TTinTKhaiThue/TKhaiThue";
+ public static bool CreationDateValid(XmlDocument output){string date=LeafText(output,DatePath);if(date==null&&Leaf(output,FlatMstPath)!=null&&Leaf(output,HeaderPath)==null)return true;return date!=null&&Regex.IsMatch(date,"^[0-9]{4}-[0-9]{2}-[0-9]{2}$");}
  public static int Section(string path){
   string probe=path+"/";
   if(probe.IndexOf("/TTinDVu/",StringComparison.Ordinal)>=0)return 1;

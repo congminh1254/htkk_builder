@@ -3651,7 +3651,10 @@
         "01GTGT-TT89-pl018-5pct-tables-rows-M10-2026",
         "01GTGT-TT89-pl018-xk-tables-rows-M10-2026",
         "01GTGT-TT89-pl018-gt-offset-rows-M10-2026",
-        "01GTGT-TT89-khbs-pl018-tables-rows-M10-2026"
+        "01GTGT-TT89-khbs-pl018-tables-rows-M10-2026",
+        "05DKTH-TT90-register-two-residents",
+        "05DKTH-TT90-register-foreigner",
+        "05DKTH-TT90-change-two"
       ]
     },
     "webCaseEditCount": {

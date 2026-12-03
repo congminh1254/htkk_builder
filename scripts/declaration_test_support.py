@@ -46,7 +46,25 @@ def _tree(case_id, native=False, created=None):
     values = (*d.NATIVE_SERVICE, 'A' * 32) if native else spec['webService']
     for name, value in zip(d.SERVICE_NAMES, values):
         _add(service, name, value)
-    tt = _add(common, 'TTinTKhaiThue'); tk = _add(tt, 'TKhaiThue')
+    tt = _add(common, 'TTinTKhaiThue')
+    if spec['family'] == 'dkthue':  # B2 TKhaiDkyThue: flat header, no KyKKhaiThue or ngayLapTKhai; the reviewed rows of the oracle
+        for name, value in (('maTKhai', spec['maTKhai']), ('tenTKhai', d.DK05_NAME), ('moTaBMau', d.DK05_TEMPLATE), ('pbanTKhaiXML', spec['xmlVersion']),
+                            ('mst', d.MST), ('tenNNT', d.NAME), ('maCQTQuanLy', '10129'), ('tenCQTQuanLy', 'Thuế cơ sở 16 Thành phố Hà Nội'),
+                            ('ngayKy', spec['ngayKy']), ('nguoiKy', d.SIGNER)):
+            _add(tt, name, value)
+        main = _add(hs, 'CTieuTKhaiChinh')
+        dang_ky, thay_doi, rows = d.DK05_ROWS[case_id]
+        _add(main, 'dangKyThue', dang_ky); _add(main, 'thayDoiTTin', thay_doi)
+        for row in rows:
+            node = _add(main, 'DSachCNDangkyMST')
+            for path, value in row.items():
+                _path(node, 'x/' + path).text = value
+        count = len(d.leaves(root))
+        filler = _add(main, 'Filler')  # as in the other families: pad leaves inside CTieuTKhaiChinh (section bit 8)
+        for index in range(spec['leafCount'] - count):
+            _add(filler, 'pad%d' % index, '0')
+        return root
+    tk = _add(tt, 'TKhaiThue')
     for name, value in (('maTKhai', spec['maTKhai']), ('pbanTKhaiXML', spec['xmlVersion']), ('loaiTKhai', 'C'), ('soLan', '0')):
         _add(tk, name, value)
     period = _add(tk, 'KyKKhaiThue')
