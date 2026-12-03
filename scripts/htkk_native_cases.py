@@ -336,6 +336,13 @@ TRUSTED_ADAPTERS={
  '04-gtgt-tt89-3.0.9-khbs-lan2':{'producer':GTGT04_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':[],'driver':NTNN_KHBS_DRIVER,'menuId':'Z3','xmlVersion':'3.0.9','periods':{'month':('10/2026',)},'amendmentOrder':2,'htkkVersion':'5.8.5'},
  '04-gtgt-tt89-3.0.9-khbs-pl011':{'producer':GTGT04_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':['01-1'],'driver':NTNN_KHBS_DRIVER,'menuId':'Z3','xmlVersion':'3.0.9','periods':{'month':('10/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.5','tick':True},
  '04-gtgt-tt80-2.7.4-khbs':{'producer':GTGT04_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':[],'driver':NTNN_KHBS_DRIVER,'menuId':'D4','xmlVersion':'2.7.4','periods':{'month':('09/2026',),'quarter':('3/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.5'},
+ # W23 (htkk_web gates GTGT04_TT80_KHBS_LATER_RELEASED, GTGT04_TT80_KHBS_ANNEX_RELEASED, GTGT04_TT89_KHBS_ANNEX_ADD_RELEASED, all off):
+ # D4 lần 2 (the previous bổ sung imported, summarised and saved before round 2); D4 with PL 01-3/GTGT (Menu sheet 01-3) on both
+ # versions, ticked in every round, plain import (04GTGT-TT80-reduction-annex-Q2-2026 matched without one); Z3 adding PL 01-1/GTGT:
+ # round 0 without it (KhbsAnnexAddedCaseIds), round 1 ticked and completed by the thuế suất choices (KhbsImportTick).
+ '04-gtgt-tt80-2.7.4-khbs-lan2':{'producer':GTGT04_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':[],'driver':NTNN_KHBS_DRIVER,'menuId':'D4','xmlVersion':'2.7.4','periods':{'month':('09/2026',)},'amendmentOrder':2,'htkkVersion':'5.8.5'},
+ '04-gtgt-tt80-2.7.4-khbs-pl013':{'producer':GTGT04_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':['01-3'],'driver':NTNN_KHBS_DRIVER,'menuId':'D4','xmlVersion':'2.7.4','periods':{'quarter':('3/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.5'},
+ '04-gtgt-tt89-3.0.9-khbs-add-pl011':{'producer':GTGT04_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':['01-1'],'driver':NTNN_KHBS_DRIVER,'menuId':'Z3','xmlVersion':'3.0.9','periods':{'month':('10/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.5','tick':True},
  '01-gtgt-tt89-3.0.9-nq204':{**_declaration('Z5','3.0.9',{'month':('10/2026','12/2026')},['01_11']),'htkkVersion':'5.8.4'},
  # With PL 01-6/GTGT (CSSX: Menu sheet 01_6, ĐTVT: 01_6_2, ticked in the period dialog; XML PLuc/Pluc_01_6_GTGT_CSSX / _DVVT): XML
  # import → re-export (FinishImportXML runs TinhTongTheoTinhPl01_3 / TinhCot_17_21_Pl_01_6CSSX / TinhTongTheoTinhPl01_4). Column H

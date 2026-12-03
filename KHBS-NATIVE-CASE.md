@@ -1191,7 +1191,7 @@ to 5.8.1), (13) is `IF(… − BH < 0, 0, …)`, and Header rows 28 / 38 / 39 re
 01/GTGT TT80 (D1) from tháng 01/2027 gets no case: HTKK 5.8.4 refuses it in the period dialog, and the native framework has no
 expected-refusal mode (every driver ends with an export to compare). `notBefore` only defers a case that is expected to export.
 
-## 04/GTGT (D4 TT80 2.7.4, Z3 TT89 3.0.9) on HTKK 5.8.5: seven observation cases (`htkk_gtgt04_khbs_web_cases.py`)
+## 04/GTGT (D4 TT80 2.7.4, Z3 TT89 3.0.9) on HTKK 5.8.5: ten observation cases (`htkk_gtgt04_khbs_web_cases.py`)
 
 htkk_web reads the rules statically from HTKK 5.8.5 (`scripts/import-htkk-gtgt04-khbs-rules.py`, `data/htkk-04-gtgt-khbs-rules.json`
 there; the 04/GTGT control files, KHBS workbooks KHBS_TT80_274.xls / _309.xls, KHBS controls, output templates and KHBS schemas are
@@ -1236,6 +1236,37 @@ step stopped with `{"status":"rejected","code":"PROVENANCE"}`. probe-htkk-window
 htkk_gtgt04_khbs_web_cases.py declared `khbs-web-xml-import-reexport` for all seven cases, and validate_provenance compares the two
 exactly. The case now declares the tick mode; test_gtgt04_khbs_web_cases.py checks that every KHBS case's contract mode is the one the
 harness records for it.
+
+### W23: D4 lần 2, D4 with PL 01-3/GTGT, Z3 adding PL 01-1/GTGT (three observation cases)
+
+Three more non-gating cases on the same driver and oracle, one per htkk_web gate (all off): `GTGT04_TT80_KHBS_LATER_RELEASED`,
+`GTGT04_TT80_KHBS_ANNEX_RELEASED`, `GTGT04_TT89_KHBS_ANNEX_ADD_RELEASED`. htkk_web's importer now also pins
+`InterfaceTemplates/xml/04_3_MGT_GTGT_TT80_274.xml` (byte-identical in 5.8.2, 5.8.4, 5.8.5) and the name-resolved IL of
+UpdateCtForDoiTac, FormatValueDieuChinh, FormatValueLanTruoc, FormatCol4567, GetTableByKeyBody, GetRowValueInTable, ListToString,
+CheckInListEmpty, ReplaceFromStart, BindDataToPhuLucSpread and GetPhuLucDaKeKhai (the same in the three releases).
+
+- D4 lần 2: WinFnProcess.ReadSheet_LanTruoc finds the saved lần trước of D4 by GetFileNameLoadKhbs (D4 is not in its
+  "N7~M1~…~Z3~…" list, which takes GetFileNameLoadKhbsNew), the path of D1, whose lần 2 matched.
+- D4 with PL 01-3 on both versions: MapMCT D4 SheetIndex 3 has the dynamic items (3) giaTriHHDV, (4) thueSuatTheoQuyDinh (combobox
+  DC_124), (5) thueSuatSauGiam, (6) thueGTGTDuocGiam of table PL_NQ142_GTGT/HH_DV_BanRaTrongKy/BangKeTenHHDV, TCTPath
+  pathStt###tenHHDV (pathStt is the STT column B, the row number, with no XML leaf), then the static [09] PL_NQ142_GTGT/ChenhLech/ct9.
+  CollectionDynamic01_1_KHBS (two passes) and UpdateCtForDoiTac (LoaiChiTieu 4: ct3_ten = caption without "(n) - ", ct3_2_ten = the key)
+  give a second group, ma_HSo 002903, ten_HSo "PL 142/2024/QH15-174/2024/QH15-204/2025/QH15", after the tờ khai group. Only giá trị
+  changes, so (4) and (5) give no row. Plain import in every round: 04GTGT-TT80-reduction-annex-Q2-2026 matched without a tick.
+- Z3 adding PL 01-1: no 01-1/KHBS row of its own (no MapMCT item). Round 0 without the annex (`KhbsAnnexAddedCaseIds`), round 1 ticked
+  and completed by the thuế suất choices of 04GTGT-TT89-reduction-annex-M10-2026 (`KhbsImportTick(caseId, round)`). Removing a phụ lục
+  is not tried: WinSpreadProcess.BindDataToPhuLucSpread ticks and locks every phụ lục the saved lần trước declared, whatever the menu
+  (release 46824387088 showed it for D1 01-2/GTGT).
+
+| Case | Adapter | Lần đầu | Bổ sung | Web B (bytes, leaves) |
+|---|---|---|---|---|
+| `04GTGT-TT80-khbs-lan2-increase-M09-2026` | `04-gtgt-tt80-2.7.4-khbs-lan2` | 04GTGT-TT80-one-group-M09-2026; prior = the D4 increase B | [22] 260tr → 280tr; 1701 +200.000; 24 days, ct3b 1.440 | 6472, 205 (209) |
+| `04GTGT-TT80-khbs-annex-Q3-2026` | `04-gtgt-tt80-2.7.4-khbs-pl013` | the five 01-3 rows of 04GTGT-TT80-reduction-annex-Q2-2026, quý 3/2026 | row A 123.456.750 → 150.000.000; group 002903: (3), (6) of "1 - HANG HOA A - GIẢ LẬP", [09]; 1701 +212.347; 14 days, ct3b 892 | 9380, 279 (283) |
+| `04GTGT-TT89-khbs-add-annex-M10-2026` | `04-gtgt-tt89-3.0.9-khbs-add-pl011` (tick) | no phụ lục, each group's doanh thu as the annex totals it | adds PL 01-1 with the five rows; [23], [25], [27], [29], [31]; 1701 −1.258.028 | 8583, 249 (253) |
+
+What only these runs decide: whether (4), a combobox, gives a row when unchanged and which text it would carry; whether the key is
+"STT - tên" (the STT the saved lần trước keeps); whether D4 lần 2 reads its lần trước; whether round 1 of the Z3 add case needs the
+rate choices. Not dispatched.
 
 ## W13: Z5 kê khai bổ sung with PL 01-7/GTGT (observation case, work/w13)
 

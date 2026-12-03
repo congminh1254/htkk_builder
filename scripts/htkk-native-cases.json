@@ -1182,6 +1182,36 @@
       "profilePolicy": "synthetic-9999999997-v1"
     },
     {
+      "adapterId": "04-gtgt-tt80-2.7.4-khbs-lan2",
+      "htkkVersion": "5.8.5",
+      "menuId": "D4",
+      "xmlVersion": "2.7.4",
+      "producer": "scripts/generate-htkk-web-gtgt04-khbs-reference.mjs",
+      "driver": "declaration-amendment-khbs-inspect",
+      "privacyValidator": "ntnn-khbs-v1",
+      "profilePolicy": "synthetic-9999999997-v1"
+    },
+    {
+      "adapterId": "04-gtgt-tt80-2.7.4-khbs-pl013",
+      "htkkVersion": "5.8.5",
+      "menuId": "D4",
+      "xmlVersion": "2.7.4",
+      "producer": "scripts/generate-htkk-web-gtgt04-khbs-reference.mjs",
+      "driver": "declaration-amendment-khbs-inspect",
+      "privacyValidator": "ntnn-khbs-v1",
+      "profilePolicy": "synthetic-9999999997-v1"
+    },
+    {
+      "adapterId": "04-gtgt-tt89-3.0.9-khbs-add-pl011",
+      "htkkVersion": "5.8.5",
+      "menuId": "Z3",
+      "xmlVersion": "3.0.9",
+      "producer": "scripts/generate-htkk-web-gtgt04-khbs-reference.mjs",
+      "driver": "declaration-amendment-khbs-inspect",
+      "privacyValidator": "ntnn-khbs-v1",
+      "profilePolicy": "synthetic-9999999997-v1"
+    },
+    {
       "adapterId": "01-gtgt-tt89-3.0.9-pl017",
       "htkkVersion": "5.8.5",
       "menuId": "Z5",
@@ -5851,6 +5881,69 @@
         "periodValue": "3/2026",
         "activityCode": "00",
         "annexes": [],
+        "amendmentOrder": 1
+      }
+    },
+    {
+      "caseId": "04GTGT-TT80-khbs-lan2-increase-M09-2026",
+      "producerCase": "gtgt04-tt80-khbs-lan2-increase-m09-2026",
+      "adapterId": "04-gtgt-tt80-2.7.4-khbs-lan2",
+      "htkkVersion": "5.8.5",
+      "format": "htkk-web-gtgt04-tt80-khbs-lan2-increase-m09-2026-input-v1",
+      "stagingDirectory": "htkk-web-reference-gtgt04-tt80-khbs-lan2-increase-m09-2026-input",
+      "inputBranch": "declaration-web-reference-gtgt04-tt80-khbs-lan2-increase-m09-2026-input",
+      "outputBranch": "declaration-web-native-gtgt04-tt80-khbs-lan2-increase-m09-2026-output",
+      "statusContext": "htkk-native/gtgt04-tt80-khbs-lan2-increase-m09-2026",
+      "releaseGate": false,
+      "unit": {
+        "menuId": "D4",
+        "adapterVersion": "2.7.4",
+        "periodType": "month",
+        "periodValue": "09/2026",
+        "activityCode": "00",
+        "annexes": [],
+        "amendmentOrder": 2
+      }
+    },
+    {
+      "caseId": "04GTGT-TT80-khbs-annex-Q3-2026",
+      "producerCase": "gtgt04-tt80-khbs-annex-q3-2026",
+      "adapterId": "04-gtgt-tt80-2.7.4-khbs-pl013",
+      "htkkVersion": "5.8.5",
+      "format": "htkk-web-gtgt04-tt80-khbs-annex-q3-2026-input-v1",
+      "stagingDirectory": "htkk-web-reference-gtgt04-tt80-khbs-annex-q3-2026-input",
+      "inputBranch": "declaration-web-reference-gtgt04-tt80-khbs-annex-q3-2026-input",
+      "outputBranch": "declaration-web-native-gtgt04-tt80-khbs-annex-q3-2026-output",
+      "statusContext": "htkk-native/gtgt04-tt80-khbs-annex-q3-2026",
+      "releaseGate": false,
+      "unit": {
+        "menuId": "D4",
+        "adapterVersion": "2.7.4",
+        "periodType": "quarter",
+        "periodValue": "3/2026",
+        "activityCode": "00",
+        "annexes": ["01-3"],
+        "amendmentOrder": 1
+      }
+    },
+    {
+      "caseId": "04GTGT-TT89-khbs-add-annex-M10-2026",
+      "producerCase": "gtgt04-tt89-khbs-add-annex-m10-2026",
+      "adapterId": "04-gtgt-tt89-3.0.9-khbs-add-pl011",
+      "htkkVersion": "5.8.5",
+      "format": "htkk-web-gtgt04-tt89-khbs-add-annex-m10-2026-input-v1",
+      "stagingDirectory": "htkk-web-reference-gtgt04-tt89-khbs-add-annex-m10-2026-input",
+      "inputBranch": "declaration-web-reference-gtgt04-tt89-khbs-add-annex-m10-2026-input",
+      "outputBranch": "declaration-web-native-gtgt04-tt89-khbs-add-annex-m10-2026-output",
+      "statusContext": "htkk-native/gtgt04-tt89-khbs-add-annex-m10-2026",
+      "releaseGate": false,
+      "unit": {
+        "menuId": "Z3",
+        "adapterVersion": "3.0.9",
+        "periodType": "month",
+        "periodValue": "10/2026",
+        "activityCode": "00",
+        "annexes": ["01-1"],
         "amendmentOrder": 1
       }
     },
