@@ -1249,6 +1249,19 @@ SheetIndex 5, so, as with 01-8/GTGT, 01-1/KHBS keeps the tờ khai group only an
 
 Not dispatched from this branch.
 
+## W14: Z5 kê khai bổ sung with the PL 01-8/GTGT tables (observation case, work/w14)
+
+One non-gating case on the same driver, htkk_web gate `GTGT01_TT89_KHBS_PL018_TABLES_RELEASED` (off), adapter `-khbs-pl018-5pct` (Menu
+01_9, ticked in every round). The lần đầu is the input of `01GTGT-TT89-pl018-5pct-tables-M10-2026` (one row in each danh sách tờ khai list
+and one bù trừ row; not yet run natively either). As in W10, MapMCT Z5 has no item of the 01-8 sheets, so 01-1/KHBS keeps the tờ khai
+group only.
+
+| Case | Leaves (web B + 4) | Reading (htkk_web, static, HTKK 5.8.4) |
+|---|---|---|
+| `01GTGT-TT89-khbs-pl018-tables-M10-2026` | 450 | The W10 5% change ([26], [34] rows), with the tables carried as imported: N359 290.000.000, `CTietDsTKTangGiam`, `CTietDsTKCoBS`, `CTietBuTru` unchanged in the B file. |
+
+Not dispatched from this branch.
+
 ## W11b: rerun 46961102253 (web c6271a0bc, builder 511aa61, collector 46968189878)
 
 - 01-2: HTKK 5.8.4 still exported the default Muc_I.2 group, now with tongCong_ct11 0 and ct3a_1 empty (the web file carried the

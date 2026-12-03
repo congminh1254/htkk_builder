@@ -971,6 +971,9 @@ tiểu mục 1701) và CQT quản lý (0611 từ chối CQT khác với hoạt �
 | `01GTGT-TT89-pl012-M10-2026` | tháng 10/2026 | kèm PL 01-2/GTGT (adapter `01-gtgt-tt89-3.0.9-pl012`, sheet Menu 01_2 = sheet XLS 01_2, `PLuc/PLuc_01_2_GTGT`; HTKK 5.8.5): [32] 2.000.000.000, [33] 200.000.000, [40] 200.000.000; nhà máy 1 [10] 100.000.001, hai dòng 50% / 50% (Hà Nội loại 01, Hải Phòng loại 02) nên [12] 50.000.001 hai dòng; nhà máy 2 [10] 30.000.000, 33,33% / 66,67% (Thái Nguyên, Hải Phòng với CQT cấp cục 10300): 9.999.000 / 20.001.000; [13] 130.000.001, [14] 130.000.002; 174 lá |
 | `01GTGT-TT89-pl017-M10-2026` | tháng 10/2026 | kèm PL 01-7/GTGT (adapter `01-gtgt-tt89-3.0.9-pl017`, sheet Menu 01_7 = sheet XLS 01_7, `PLuc/Pluc_01_7_GTGT`; HTKK 5.8.5): [32] 2.000.000.000; [08a] 1.000.000.002, [08b] 100.000.001; trụ sở chính [12] 200.000.000, hai chi nhánh 100.000.000; [13] 500.000.001 / 250.000.001 / 250.000.001 (nửa xa số 0), [17] 1.000.000.003; [14] 50.000.001 / 25.000.000 / 25.000.000, [18] 100.000.001; 127 lá |
 | `01GTGT-TT89-pl017-dvvt-M10-2026` | tháng 10/2026 | kèm PL 01-6/GTGT (ĐTVT) của `01GTGT-TT89-pl016-dtvt-M10-2026` và PL 01-7/GTGT như ca trên (adapter `01-gtgt-tt89-3.0.9-pl017-dvvt`; HTKK 5.8.5): [32] 300.000.000 < Σ [15] 350.000.175, nên B58 chỉ im khi T19 = 1; 188 lá |
+| `01GTGT-TT89-pl018-5pct-tables-M10-2026` | tháng 10/2026 | như `01GTGT-TT89-pl018-5pct-M10-2026` (adapter `01-gtgt-tt89-3.0.9-pl018-5pct`; HTKK 5.8.5), thêm một dòng danh sách tờ khai điều chỉnh (`DsTKTangGiam`), một dòng tờ khai có bổ sung (`DsTKCoBS`, ngày CQT tiếp nhận) và một dòng bù trừ (`BuTruChoKhoanPNop`, tiểu mục 1701, [7] 10.000.000): AL357 10.000.000, N359 290.000.000; 337 lá |
+| `01GTGT-TT89-pl018-xk-tables-M10-2026` | tháng 10/2026 | như `01GTGT-TT89-pl018-xk-M10-2026` (adapter `01-gtgt-tt89-3.0.9-pl018-xk`; HTKK 5.8.5), thêm hai danh sách (kiểu kỳ "Quý") và một dòng bù trừ loại kỳ Q, [7] 50.000.000, [8] 5.000.000: N359 245.000.000; 397 lá |
+| `01GTGT-TT89-pl018-gt-offset-M10-2026` | tháng 10/2026 | như `01GTGT-TT89-pl018-gt-M10-2026` (adapter `01-gtgt-tt89-3.0.9-pl018-gt`; HTKK 5.8.5), thêm một dòng bù trừ loại kỳ D (15/09/2026), [7] 20.000.000, [8] 5.000.000: N359 275.000.000 (01-8/3 không có danh sách tờ khai); 248 lá |
 
 Hai ca tháng 12/2026 có `notBefore` 2026-12-01: `frmHTKKPeriod.CheckPeriod` (HTKK.exe 5.8.4) từ chối năm lớn hơn
 `DateTime.Today.Year` hoặc tháng lớn hơn `DateTime.Today.Month` (0044 "Kỳ tính thuế không được lớn hơn kỳ hiện tại"), nên tháng
@@ -1035,6 +1038,16 @@ mẫu. Kiểm ô: 01 T19 = 1, J58, L58, L80; 01_7 H38, E59, G59, H59 (dòng trê
 kiểm thêm 01 S19 = 1 và N35, N36 của sheet ĐTVT. Câu hỏi: kết xuất lại có giữ [13] 250.000.001 và [17] 1.000.000.003 > [08a] không; với
 T19 = 1 HTKK có bỏ B58 (Σ [15] > [27]) như htkk_web đọc không. Hộp kỳ tích "01-7/GTGT" (hồ sơ MST 10 chữ số; MST khác 10 ký tự thì HTKK
 khóa dòng này).
+
+Ca bảng danh sách tờ khai và bù trừ của PL 01-8/GTGT (W14; htkk_web `lib/htkk-gtgt01-tt89-annex18-tables.ts`, nguồn ghim
+`data/htkk-01-gtgt-tt89-annex18-tables-contract.json`; cổng `GTGT01_TT89_PL018_LISTS_RELEASED`, `GTGT01_TT89_PL018_OFFSET_RELEASED` tắt):
+01_8_2 có #6 `DsTKTangGiam` (dòng 301, tổng Q303/W303), #7 `DsTKCoBS` (dòng 316, tổng W318/Z318), #8 bù trừ (dòng 355, tổng AL357/AO357);
+01_8_1 có #13/#14 và #15; 01_8_3 chỉ có #13 bù trừ. N359 = AF47 − AL357 − AO357 là `soTienHoan`. Oracle độc lập `GTGT01_TT89_PL018`
+(bảng `PL018_TABLES`) đưa thêm các lá danh sách, `tong_ct4_TKTangGiam`/`tong_ct5_TKTangGiam`, `tong_ct5_TKCoBS`/`tong_ct6_TKCoBS`,
+`CTietBuTru`, `tongCot7`/`tongCot8`. Kiểm ô: Q303, W303, W318, Z318, AL357, AO357, N359. Mỗi bảng chỉ một dòng: htkk_web chưa dời ô tĩnh
+dưới một bảng động 01-8 khi bảng có nhiều dòng (lỗi có sẵn, ghi ở NGHIEP-VU). Câu hỏi chỉ ca native trả lời: HTKK có giữ ct1_tenKieuKy
+gõ tay và để ct1_maKieuKy rỗng không; ngày tiếp nhận (ct4) ghi yyyy-MM-dd; mã/tên tỉnh, xã, CQT, tiểu mục của bù trừ và BF:BI rỗng khi
+kết xuất lại; kỳ theo mặt nạ của loại kỳ; checkPL_8_2 (E_233) có im không.
 
 Ca hoạt động khác tỉnh (htkk_web `lib/htkk-gtgt01-tt89-other-province.ts`, nguồn ghim ở `data/htkk-01-gtgt-tt89-other-province-contract.json`):
 `Gtgt01TT89Nckt309.AutoBindData_0` gọi `GeneralFunctions.ThayDoiTinhTheoCQT2Cap`; khi `maTinhNNT` của hồ sơ (`GetHeaderInfo`, HEADER.xml)
