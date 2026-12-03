@@ -309,6 +309,9 @@ TRUSTED_ADAPTERS={
  # (Menu 01_6_2), ticked in every round (round 0 of the add case excepted: KhbsAnnexAddedCaseIds).
  '01-gtgt-tt89-3.0.9-khbs-pl016-cssx':{'producer':GTGT01_TT89_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':['01_6'],'driver':NTNN_KHBS_DRIVER,'menuId':'Z5','xmlVersion':'3.0.9','periods':{'month':('10/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.4'},
  '01-gtgt-tt89-3.0.9-khbs-pl016-dtvt':{'producer':GTGT01_TT89_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':['01_6_2'],'driver':NTNN_KHBS_DRIVER,'menuId':'Z5','xmlVersion':'3.0.9','periods':{'month':('10/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.4'},
+ # W13 observation case (htkk_web gate GTGT01_TT89_KHBS_PL017_RELEASED, off), HTKK 5.8.4: Z5 with PL 01-7/GTGT (Menu 01_7) ticked in
+ # every round; MapMCT has no item of the sheet, so 01-1/KHBS keeps the tờ khai group only.
+ '01-gtgt-tt89-3.0.9-khbs-pl017':{'producer':GTGT01_TT89_KHBS_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':['01_7'],'driver':NTNN_KHBS_DRIVER,'menuId':'Z5','xmlVersion':'3.0.9','periods':{'month':('10/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.4'},
  # D1 with phụ lục 01-10/GTGT (Menu sheet 01_10) on the declaration KHBS driver, HTKK 5.8.2: on both versions, or added.
  '01-gtgt-2.8.3-khbs-annex10-decl':{'producer':GTGT01_KHBS_ANNEX10_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':['01_10'],'driver':NTNN_KHBS_DRIVER,'menuId':'D1','xmlVersion':'2.8.3','periods':{'month':('10/2026',),'quarter':('3/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.2'},
  '01-gtgt-2.8.3-khbs-annex10-decl-add':{'producer':GTGT01_KHBS_ANNEX10_PRODUCER,'privacyValidator':'ntnn-khbs-v1','annexes':['01_10'],'driver':NTNN_KHBS_DRIVER,'menuId':'D1','xmlVersion':'2.8.3','periods':{'month':('10/2026',)},'amendmentOrder':1,'htkkVersion':'5.8.2'},
@@ -345,6 +348,11 @@ TRUSTED_ADAPTERS={
  # With PL 01-2/GTGT (Menu sheet 01_2, XML PLuc/PLuc_01_2_GTGT, ticked in the period dialog): the routines of the sheet are the same
  # in HTKK 5.8.4 and 5.8.5; the case runs on 5.8.5. htkk_web gtgt01-tt89-pl012-m10-2026.
  '01-gtgt-tt89-3.0.9-pl012':{**_declaration('Z5','3.0.9',{'month':('10/2026',)},['01_2']),'htkkVersion':'5.8.5'},
+ # With PL 01-7/GTGT (Menu sheet 01_7 = workbook 01_7, XML PLuc/Pluc_01_7_GTGT, ticked "01-7/GTGT"), alone or with 01-6/GTGT (ĐTVT)
+ # (Menu 01_6_2): the sheet has no routine of its own (SetCoPhuLucHayKhong, T19 = 1); same in 5.8.4 and 5.8.5, run on 5.8.5. htkk_web
+ # gtgt01-tt89-pl017-m10-2026 and gtgt01-tt89-pl017-dvvt-m10-2026.
+ '01-gtgt-tt89-3.0.9-pl017':{**_declaration('Z5','3.0.9',{'month':('10/2026',)},['01_7']),'htkkVersion':'5.8.5'},
+ '01-gtgt-tt89-3.0.9-pl017-dvvt':{**_declaration('Z5','3.0.9',{'month':('10/2026',)},['01_6_2','01_7']),'htkkVersion':'5.8.5'},
  # Expected refusals on HTKK 5.8.5 (REFUSAL_MODE, htkk_period_refusal_cases.py). D1 01/GTGT TT80 (KieuKy 19, NopTheoTinhCQT 3: the
  # period dialog's place and activity as Z5's) after its Menu.xml EndDate 31/12/2026: tháng 01/2027 and quý 1/2027, refused by
  # GeneralFunctions.CheckToKhaiHetHieuLuc before CheckPeriod (so before 0044). C9 to 07/10/2026 (0719) and Y1 to 06/10/2026

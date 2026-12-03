@@ -192,6 +192,14 @@ CASES = {
     # CSSX ADDED by the bổ sung (round 0 without it): every static item (ct04 "0"), the dynamic rows against 0; ct11 50.000.000.
     '01GTGT-TT89-khbs-pl016-add-annex-M10-2026': {'producerCase': 'gtgt01-tt89-khbs-pl016-add-annex-m10-2026', 'menuId': 'Z5', 'soLan': 1, 'web': (16506, '34522f9c70cccff06b27099de29d4f1e3c262bfeaf359c0abb4427e6c23950b3'), 'original': (3279, '265e99af4d4c0d450b2da152d83255f1793e16ac8c360d7010516715e865fb68'), 'prior': None, 'leafTarget': 484,
         'annexParts': ('Pluc_01_6_GTGT_CSSX',), 'originalAnnexParts': (), 'expected': {"rows": [], "pl016Groups": [["002603", ["[06]", "[07]", "[20]", "[24]", "[14]", "[14]", "[15]", "[15]", "[16]", "[16]", "[16]", "[17]", "[17]", "[17]"], [["9999999997", "10129087", "41999995"], ["9999999997-001", "10309019", "5000002"], ["9999999997-002", "21501001", "3000002"], ["9999999997-003", "10309019", "1"]]]], "ct11": "50000000", "tongCong7": "50000000", "ct3a_1": "2026-11-13", "subitems": [], "tongCong8": "0", "ct10": "0", "ct3a_2": "0", "ct3b": "0"}},
+    # ---- W13 observation case (htkk_web gtgt01Tt89KhbsW13ReferenceCases; gate GTGT01_TT89_KHBS_PL017_RELEASED, off), not yet run. The lần đầu
+    # is the input of 01GTGT-TT89-pl017-M10-2026 (PL 01-7/GTGT, not yet run natively either). htkk_web reading of HTKK 5.8.4 / 5.8.5
+    # (docs/NGHIEP-VU-01-GTGT-TT89.md "PL 01-7/GTGT"): MapMCT Z5 has no item of SheetIndex 5, so, as with 01-8/GTGT, 01-1/KHBS keeps the
+    # tờ khai group only and 01/KHBS no Muc_I.2 row of the annex; the bổ sung carries the annex with its current values. Tờ khai [32]
+    # 2.000.000.000 -> 2.100.000.000, [33] 200.000.000 -> 210.000.000 (the nine increase rows, [40] +10.000.000) and [08a] 1.000.000.002 ->
+    # 1.200.000.000 (no row anywhere).
+    '01GTGT-TT89-khbs-pl017-M10-2026': {'producerCase': 'gtgt01-tt89-khbs-pl017-m10-2026', 'menuId': 'Z5', 'soLan': 1, 'web': (9391, '9918ea2bc680d609f8482734a3fff8516372b52b59582ad42f4ec87f6303d12c'), 'original': (4050, 'e395639b815fe91048d2b74f9333e4619d0af2377abe5b0a582235cc10a22fe8'), 'prior': None, 'leafTarget': 327,
+        'annexParts': ('Pluc_01_7_GTGT',), 'expected': {"rows": ["[27]", "[28]", "[32]", "[33]", "[34]", "[35]", "[36]", "[40a]", "[40]"], "subitems": [], "tongCong7": "10000000", "tongCong8": "0", "ct10": "0", "ct3a_1": "", "ct3a_2": "0", "ct3b": "0"}},
 }
 # Public HTKK catalogue texts of Z5: Menu.xml sheet name and MaHoSo of the tờ khai, the MapMCT Z5 MauToKhai, the MCT codes and
 # captions of its 30 main-sheet items (as written there), and the DM_MaTM names of tiểu mục 1701 and 7551.

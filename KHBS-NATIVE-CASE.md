@@ -1237,6 +1237,18 @@ htkk_gtgt04_khbs_web_cases.py declared `khbs-web-xml-import-reexport` for all se
 exactly. The case now declares the tick mode; test_gtgt04_khbs_web_cases.py checks that every KHBS case's contract mode is the one the
 harness records for it.
 
+## W13: Z5 kê khai bổ sung with PL 01-7/GTGT (observation case, work/w13)
+
+One non-gating case on the same driver, htkk_web gate `GTGT01_TT89_KHBS_PL017_RELEASED` (off), adapter `-khbs-pl017` (Menu 01_7, ticked
+in every round). The lần đầu is the input of `01GTGT-TT89-pl017-M10-2026` (not yet run natively either). MapMCT Z5 has no item of
+SheetIndex 5, so, as with 01-8/GTGT, 01-1/KHBS keeps the tờ khai group only and 01/KHBS has no Muc_I.2 row of the annex.
+
+| Case | Leaves (web B + 4) | Reading (htkk_web, static, HTKK 5.8.4 / 5.8.5) |
+|---|---|---|
+| `01GTGT-TT89-khbs-pl017-M10-2026` | 331 | [32] 2.000.000.000 -> 2.100.000.000 and [08a] 1.000.000.002 -> 1.200.000.000: the nine increase rows of the tờ khai, tongCong_7 10.000.000, no annex row; the B file carries Pluc_01_7_GTGT with its current values. |
+
+Not dispatched from this branch.
+
 ## W11b: rerun 46961102253 (web c6271a0bc, builder 511aa61, collector 46968189878)
 
 - 01-2: HTKK 5.8.4 still exported the default Muc_I.2 group, now with tongCong_ct11 0 and ct3a_1 empty (the web file carried the

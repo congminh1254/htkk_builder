@@ -48,7 +48,9 @@ W10_PL012 = ('01GTGT-TT89-khbs-pl012-only-M10-2026', '01GTGT-TT89-khbs-pl012-inc
 W10 = W10_PL018 + W10_PL012
 # W11 observation cases (htkk_web gate GTGT01_TT89_KHBS_PL016_RELEASED, off): PL 01-6/GTGT CSSX / ĐTVT on both versions or added.
 W11 = ('01GTGT-TT89-khbs-pl016-cssx-M10-2026', '01GTGT-TT89-khbs-pl016-cssx-row-M10-2026', '01GTGT-TT89-khbs-pl016-cssx-ratio-M10-2026', '01GTGT-TT89-khbs-pl016-dtvt-M10-2026', '01GTGT-TT89-khbs-pl016-add-annex-M10-2026')
-ALL = CASES + NEW + NQ204 + W2 + W10 + W11
+# W13 observation case (htkk_web gate GTGT01_TT89_KHBS_PL017_RELEASED, off): PL 01-7/GTGT on both versions with the tờ khai raised.
+W13 = ('01GTGT-TT89-khbs-pl017-M10-2026',)
+ALL = CASES + NEW + NQ204 + W2 + W10 + W11 + W13
 Q4 = ('Q', '4/2026', '01/10/2026', '31/12/2026')
 
 
@@ -341,6 +343,28 @@ class Gtgt01Tt89KhbsDriverWiring(unittest.TestCase):
             self.assertIn(str(m.tax_leaf_count(case_id) + 4), body)
         self.assertRegex(plans, r'KhbsAnnexAddedCaseIds=new string\[\]\{[^}]*"01GTGT-TT89-khbs-pl016-add-annex-M10-2026"')
         self.assertIn('w10Annex=dtvt?"01-6/GTGT (ĐTVT)":"01-6/GTGT (CSSX)";w10Sheet=(dtvt?"01_6_GTGT_DVVT|":"01_6_GTGT_CSSX|")+w10Annex;', body)
+
+    def test_w13_observation_case(self):
+        # PL 01-7/GTGT: MapMCT Z5 has no item of SheetIndex 5, so 01-1/KHBS keeps the tờ khai group only (no annex group, no Muc_I.2
+        # row); the plan ticks 01-7/GTGT in every round and takes the web B leaf count + 4.
+        plans = (ROOT / 'HtkkDeclarationCasePlans.cs').read_text(encoding='utf-8')
+        body = plans[plans.index('private static HtkkDeclarationCasePlan Gtgt01Tt89KhbsPlan('):]
+        body = body[:body.index('\n }\n')]
+        for case_id in W13:
+            c, row = m.CASES[case_id], registry.CASES[case_id]
+            self.assertEqual((m.producer(case_id), m.manifest_fields(case_id)['htkkVersion'], m.input_mode(case_id)), ('scripts/generate-htkk-web-gtgt01-tt89-khbs-reference.mjs', '5.8.4', 'khbs-web-xml-import-reexport'))
+            self.assertEqual(m.validate_manifest(manifest(case_id, m))['caseId'], case_id)
+            self.assertIs(row['releaseGate'], False)
+            self.assertEqual((registry.htkk_version(case_id), registry.driver(case_id), c['soLan'], row['unit']['amendmentOrder']), ('5.8.4', 'declaration-amendment-khbs-inspect', 1, 1))
+            self.assertEqual((row['adapterId'], row['unit']['annexes'], c['annexParts']), ('01-gtgt-tt89-3.0.9-khbs-pl017', ['01_7'], ('Pluc_01_7_GTGT',)))
+            self.assertNotIn('originalAnnexParts', c)
+            self.assertEqual(c['expected']['rows'], ['[27]', '[28]', '[32]', '[33]', '[34]', '[35]', '[36]', '[40a]', '[40]'])
+            self.assertFalse({'pl012Rows', 'pl016Groups', 'allocation', 'annexRows'} & set(c['expected']))
+            self.assertEqual(c['expected']['tongCong7'], '10000000')
+            self.assertIn('case "%s":' % case_id, plans)
+            self.assertIn('leaves=%d;' % (m.tax_leaf_count(case_id) + 4), body)
+        self.assertNotRegex(plans, r'KhbsAnnexAddedCaseIds=new string\[\]\{[^}]*pl017')
+        self.assertIn('w10Annex="01-7/GTGT";w10Sheet="01_7|01-7/GTGT";', body)
 
     def test_probe_lists(self):
         formats = (ROOT / 'HtkkNativeCaseFormats.ps1').read_text(encoding='utf-8')

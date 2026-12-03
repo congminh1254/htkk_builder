@@ -969,6 +969,8 @@ tiểu mục 1701) và CQT quản lý (0611 từ chối CQT khác với hoạt �
 | `01GTGT-TT89-pl018-xk-M10-2026` | tháng 10/2026 | kèm PL 01-8/GTGT (Xuất khẩu) (adapter `01-gtgt-tt89-3.0.9-pl018-xk`, sheet Menu 01_8 = sheet XLS 01_8_1, `PLuc/Pluc_01_8_1_GTGT`; HTKK 5.8.5): [29] 3.000.000.000, [42] 300.000.000 với U19 = 1; trường hợp 010103; bảng 2.3 không có tờ khai hải quan (D161), loại hình 03, ngành nghề 4610, nước nhập khẩu JP; mục 3 W252 100, W284 = W288 300.000.000; 397 lá |
 | `01GTGT-TT89-pl018-gt-M10-2026` | tháng 10/2026 | kèm PL 01-8/GTGT (Giải thể, phá sản) (adapter `01-gtgt-tt89-3.0.9-pl018-gt`, sheet Menu 01_10 = sheet XLS 01_8_3, `PLuc/Pluc_01_8_3_GTGT`; HTKK 5.8.5): [42] 300.000.000 với X19 = 1; [5] AF47 = 01!L82; quyết định giải thể số/ngày 20/10/2026; trường hợp 010601; bảng 2.3 như bản xuất khẩu; 248 lá |
 | `01GTGT-TT89-pl012-M10-2026` | tháng 10/2026 | kèm PL 01-2/GTGT (adapter `01-gtgt-tt89-3.0.9-pl012`, sheet Menu 01_2 = sheet XLS 01_2, `PLuc/PLuc_01_2_GTGT`; HTKK 5.8.5): [32] 2.000.000.000, [33] 200.000.000, [40] 200.000.000; nhà máy 1 [10] 100.000.001, hai dòng 50% / 50% (Hà Nội loại 01, Hải Phòng loại 02) nên [12] 50.000.001 hai dòng; nhà máy 2 [10] 30.000.000, 33,33% / 66,67% (Thái Nguyên, Hải Phòng với CQT cấp cục 10300): 9.999.000 / 20.001.000; [13] 130.000.001, [14] 130.000.002; 174 lá |
+| `01GTGT-TT89-pl017-M10-2026` | tháng 10/2026 | kèm PL 01-7/GTGT (adapter `01-gtgt-tt89-3.0.9-pl017`, sheet Menu 01_7 = sheet XLS 01_7, `PLuc/Pluc_01_7_GTGT`; HTKK 5.8.5): [32] 2.000.000.000; [08a] 1.000.000.002, [08b] 100.000.001; trụ sở chính [12] 200.000.000, hai chi nhánh 100.000.000; [13] 500.000.001 / 250.000.001 / 250.000.001 (nửa xa số 0), [17] 1.000.000.003; [14] 50.000.001 / 25.000.000 / 25.000.000, [18] 100.000.001; 127 lá |
+| `01GTGT-TT89-pl017-dvvt-M10-2026` | tháng 10/2026 | kèm PL 01-6/GTGT (ĐTVT) của `01GTGT-TT89-pl016-dtvt-M10-2026` và PL 01-7/GTGT như ca trên (adapter `01-gtgt-tt89-3.0.9-pl017-dvvt`; HTKK 5.8.5): [32] 300.000.000 < Σ [15] 350.000.175, nên B58 chỉ im khi T19 = 1; 188 lá |
 
 Hai ca tháng 12/2026 có `notBefore` 2026-12-01: `frmHTKKPeriod.CheckPeriod` (HTKK.exe 5.8.4) từ chối năm lớn hơn
 `DateTime.Today.Year` hoặc tháng lớn hơn `DateTime.Today.Month` (0044 "Kỳ tính thuế không được lớn hơn kỳ hiện tại"), nên tháng
@@ -1024,6 +1026,15 @@ còn AJ7 và P20 không trỏ tới chúng (bit 32, 64 tắt) và vẫn 0. Mặt
 [13]/[14] đúng (CellChange_1, nhánh T) nhưng ba ô công thức vẫn 0. Vậy khi nhập, HTKK chèn dòng mà không dời tham chiếu của AJ7/P20: kế
 hoạch kiểm 0 ở ba ô đó như HTKK, còn [13]/[14] do so cả cây bản kết xuất lại (lá ct13, ct14) quyết định. HTKK không áp B66/B78 cho
 01-2 vừa nhập; ứng dụng vẫn áp như khi nhập phụ lục trên HTKK.
+
+Ca PL 01-7/GTGT (htkk_web `lib/htkk-gtgt01-tt89-annex17.ts`, nguồn ghim `data/htkk-01-gtgt-tt89-annex17-contract.json`; cổng
+`GTGT01_TT89_PL017_RELEASED` tắt): sheet không có hàm riêng (`ClearData_5`, `Refresh_5` chỉ gọi `SetCoPhuLucHayKhong`, 01!T19 = 1); [13]
+G = IF(E65 = 0, 0, ROUND($H$38 × E / E65, 0)), [14] H với $H$40, [16]–[18] là tổng cột. Oracle độc lập `GTGT01_TT89_PL017` /
+`gtgt01_tt89_pl017_expected` (Decimal, nửa xa số 0): [08a], [08b], `TruSoChinh`, `ChiNhanh/ChiTietChiNhanh` (id ID_n), [16]–[18] theo thứ tự
+mẫu. Kiểm ô: 01 T19 = 1, J58, L58, L80; 01_7 H38, E59, G59, H59 (dòng trên bảng chi nhánh, không đổi chỗ khi thêm dòng). Ca kèm 01-6 ĐTVT
+kiểm thêm 01 S19 = 1 và N35, N36 của sheet ĐTVT. Câu hỏi: kết xuất lại có giữ [13] 250.000.001 và [17] 1.000.000.003 > [08a] không; với
+T19 = 1 HTKK có bỏ B58 (Σ [15] > [27]) như htkk_web đọc không. Hộp kỳ tích "01-7/GTGT" (hồ sơ MST 10 chữ số; MST khác 10 ký tự thì HTKK
+khóa dòng này).
 
 Ca hoạt động khác tỉnh (htkk_web `lib/htkk-gtgt01-tt89-other-province.ts`, nguồn ghim ở `data/htkk-01-gtgt-tt89-other-province-contract.json`):
 `Gtgt01TT89Nckt309.AutoBindData_0` gọi `GeneralFunctions.ThayDoiTinhTheoCQT2Cap`; khi `maTinhNNT` của hồ sơ (`GetHeaderInfo`, HEADER.xml)

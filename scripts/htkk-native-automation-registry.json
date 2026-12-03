@@ -3632,7 +3632,10 @@
         "03TNDN-khbs-annex-values-Y2026",
         "03TNDN-khbs-rate-change-Y2026",
         "03TNDN-khbs-header-industry-Y2026",
-        "03TNDN-khbs-annex034-Y2026"
+        "03TNDN-khbs-annex034-Y2026",
+        "01GTGT-TT89-pl017-M10-2026",
+        "01GTGT-TT89-pl017-dvvt-M10-2026",
+        "01GTGT-TT89-khbs-pl017-M10-2026"
       ]
     },
     "webCaseEditCount": {

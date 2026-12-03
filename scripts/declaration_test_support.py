@@ -145,6 +145,21 @@ def _tree(case_id, native=False, created=None):
                         _add(group, leaf, leaves[leaf])
                 _add(node, 'ct13', ct13); _add(node, 'ct14', ct14)
                 continue
+            if annex == 'Pluc_01_7_GTGT':  # 01/GTGT TT89 PL 01-7/GTGT: [08a], [08b], trụ sở chính, chi nhánh rows, [16]-[18] of the oracle
+                head, first, rows_, totals = d.gtgt01_tt89_pl017_expected(case_id)
+                for leaf, value in head.items():
+                    _add(node, leaf, value)
+                unit = _add(node, 'TruSoChinh')
+                for leaf, value in first.items():
+                    _add(unit, leaf, value)
+                table = _add(node, 'ChiNhanh')
+                for index, row in enumerate(rows_):
+                    row_ = _add(table, 'ChiTietChiNhanh', attrib={'id': 'ID_%d' % (index + 1)})
+                    for leaf, value in row.items():
+                        _add(row_, leaf, value)
+                for leaf, value in totals.items():
+                    _add(node, leaf, value)
+                continue
             if case_id in d.GTGT01_TT89_PL018:  # 01/GTGT TT89 PL 01-8/GTGT (5%): every oracle leaf, rows with their id attribute
                 for path, value in d.gtgt01_tt89_pl018_expected(case_id):
                     parent = node
