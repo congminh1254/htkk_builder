@@ -1317,10 +1317,17 @@ Chỉ lần chạy native quyết định: `dangKyThue`/`thayDoiTTin` ghi `1`/`0
 `nhanKQQuaBuuDien`, `mstDLyThue`, `ngayKyHDDLyThue`); `ngayKy` mặc định; `maCQTQuanLy` lấy từ hồ sơ; `ct13` chép số định danh;
 dòng bảng có thuộc tính `id` hay không; và hộp chọn kỳ KieuKy 8 có đúng như IL đã đọc.
 
+Release 47184518768 (web 77959312c, builder 45f174c): cả ba ca dừng ở `declaration-sheet-contract-not-matched` (runs 47191082542,
+47191086947, 47191091118). Hộp chọn kỳ khớp (`declarationPeriodMatched` true, chỉ ô năm hiện), tờ khai mở (3 sheet, nguồn ghim
+khớp), chỉ `declarationIdentityMatched` false. Nguyên nhân: plan ghi lớp `Tncn05DkThTct` (thuộc tính Class của Menu.xml), còn HTKK
+tạo lớp Class + `Nckt` + số phiên bản XML, như mọi plan khác (D1 `Gtgt01TT80` → `Gtgt01TT80Nckt283`); lớp thật là
+`Tncn05DkThTctNckt308` (IL web đã đọc). Sửa: ba plan B2 ghi `Tncn05DkThTctNckt308`; test kiểm mọi plan có dạng
+`<Class>Nckt<số phiên bản>`. Driver ghi thêm `declarationIdentityMask` (1 thiếu đối tượng, 2 MenuID, 4 VersionXML, 8 lớp, 16 các lá
+TTPeriodInfo), để lần sau biết phần nào lệch. M6 (20-ĐK-TH-TCT, 2.8.3) cần `Tncn20DkThTctNckt283`.
 
 ## 20-ĐK-TH-TCT TT86/2024 (M6, 2.8.3) — ba ca không chặn phát hành, nguồn HTKK 5.8.5 (`htkkVersion` 5.8.5, chưa chạy)
 
-Tờ khai đăng ký thuế tổng hợp người phụ thuộc của cá nhân có thu nhập từ tiền lương, tiền công (Class `Tncn20DkThTct`, MaToKhai
+Tờ khai đăng ký thuế tổng hợp người phụ thuộc của cá nhân có thu nhập từ tiền lương, tiền công (Class `Tncn20DkThTct`, lớp HTKK `Tncn20DkThTctNckt283`, MaToKhai
 1137, KieuKy 8). Adapter `20-dk-th-tct-2.8.3` mang `htkkVersion` 5.8.1 như B2; các ca chạy trên 5.8.5. Nhà sản xuất `htkk_web`
 (`scripts/generate-htkk-declaration-reference.mjs`, họ `dkthue`, bản nháp `lib/htkk-dk-th-tct20-cases.ts`, hợp đồng
 `data/htkk-20-dk-th-tct-contract.json`). Mọi tên, MST, số định danh là giả lập: người nộp 9999999997, số định danh 12 chữ số bắt

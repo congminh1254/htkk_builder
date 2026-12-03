@@ -76,8 +76,8 @@ public sealed partial class HtkkGuiReferenceAutomation {
  private bool declarationAnnexListFailed=false;
  private string DeclarationAnnexListJson(){
   string q=((char)34).ToString();StringBuilder json=new StringBuilder();
-  string[] names=new string[]{"declarationAnnexListMask","declarationAnnexListRows","declarationAnnexListTickedBefore","declarationAnnexListLockedBefore","declarationAnnexListTickedAfter","declarationAnnexListActions","declarationPeriodShapeMask","declarationPeriodGeographyMask"};
-  int[] counts=new int[]{declarationAnnexListMask,declarationAnnexListRows,declarationAnnexListTickedBefore,declarationAnnexListLockedBefore,declarationAnnexListTickedAfter,declarationAnnexListActions,declarationPeriodShapeMask,declarationPeriodGeographyMask};
+  string[] names=new string[]{"declarationAnnexListMask","declarationAnnexListRows","declarationAnnexListTickedBefore","declarationAnnexListLockedBefore","declarationAnnexListTickedAfter","declarationAnnexListActions","declarationPeriodShapeMask","declarationPeriodGeographyMask","declarationIdentityMask"};
+  int[] counts=new int[]{declarationAnnexListMask,declarationAnnexListRows,declarationAnnexListTickedBefore,declarationAnnexListLockedBefore,declarationAnnexListTickedAfter,declarationAnnexListActions,declarationPeriodShapeMask,declarationPeriodGeographyMask,declarationIdentityMask};
   for(int index=0;index<names.Length;index++)json.Append(","+q+names[index]+q+":"+counts[index].ToString(CultureInfo.InvariantCulture));
   return json.ToString();
  }
@@ -437,10 +437,17 @@ public sealed partial class HtkkGuiReferenceAutomation {
   // A later release may re-pin the workbook (reviewed, per version): HtkkOracleBaseline.Workbook.
   return Hash(Path.Combine(root,plan.WorkbookFile))==HtkkOracleBaseline.Workbook(plan.WorkbookFile,plan.WorkbookSha256)&&Hash(Path.Combine(root,plan.LayoutFile))==plan.LayoutSha256&&Hash(Path.Combine(root,"InterfaceTemplates/"+plan.SchemaFile))==plan.SchemaSha256&&Hash(Path.Combine(root,"InterfaceTemplates/"+plan.BaseSchemaFile))==plan.BaseSchemaSha256&&Hash(Path.Combine(root,"InterfaceTemplates/xmldsig-core-schema.xsd"))==HtkkDeclarationCasePlans.XmldsigSha256;
  }
+ // declarationIdentityMask: one bit per part of DeclarationIdentity that did NOT match (0 when all match): 1 InstanceClass,
+ // ToKhaiInfo or TTPeriodInfo missing; 2 MenuID; 4 VersionXML; 8 InstanceClass type (TAX.HTKK.Business.<plan class>); 16 the
+ // TTPeriodInfo leaves (KieuKy, Nam, LoaiToKhai, SoLan and the period-kind leaves). Runs 47191082542, 47191086947, 47191091118
+ // (B2) stopped at declaration-sheet-contract-not-matched with only declarationIdentityMatched false and no way to tell which
+ // part; the cause was the plan class (Menu.xml Class Tncn05DkThTct; the runtime type is Tncn05DkThTctNckt308).
+ private int declarationIdentityMask=0;
  private bool DeclarationIdentity(){
   HtkkDeclarationCasePlan plan=declarationPlan;object business=Global("InstanceClass"),info=Global("ToKhaiInfo"),period=Global("TTPeriodInfo");
-  if(business==null||info==null||period==null)return false;
-  bool menu=Convert.ToString(Global("MenuID"),CultureInfo.InvariantCulture)==plan.MenuId&&Convert.ToString(Get(info,"VersionXML"),CultureInfo.InvariantCulture)==plan.VersionXml&&business.GetType().FullName=="TAX.HTKK.Business."+plan.BusinessClass;
+  if(business==null||info==null||period==null){declarationIdentityMask=1;return false;}
+  bool menuId=Convert.ToString(Global("MenuID"),CultureInfo.InvariantCulture)==plan.MenuId,versionXml=Convert.ToString(Get(info,"VersionXML"),CultureInfo.InvariantCulture)==plan.VersionXml,businessClass=business.GetType().FullName=="TAX.HTKK.Business."+plan.BusinessClass;
+  bool menu=menuId&&versionXml&&businessClass;
   // KieuKy 8 (period 'none'): GetPeriodInfo index 14 sets KieuKy D and Nam from mskYear; its day and month come from hidden boxes, unchecked.
   string kind=plan.PeriodKind=="month"?"M":plan.PeriodKind=="quarter"?"Q":plan.PeriodKind=="range"?"D_D":plan.PeriodKind=="day"?"D":plan.PeriodKind=="none"?"D":"Y";
   bool periodMatched=Convert.ToString(Get(period,"KieuKy"),CultureInfo.InvariantCulture)==kind&&Convert.ToString(Get(period,"Nam"),CultureInfo.InvariantCulture)==plan.Year&&Convert.ToString(Get(period,"LoaiToKhai"),CultureInfo.InvariantCulture)==(DeclarationKhbsMode()&&declarationKhbsRound>0?"B":"C")&&(!DeclarationKhbsMode()||declarationKhbsRound==0||Convert.ToString(Get(period,"SoLan"),CultureInfo.InvariantCulture)==declarationKhbsRound.ToString(CultureInfo.InvariantCulture))
@@ -449,6 +456,7 @@ public sealed partial class HtkkGuiReferenceAutomation {
    // KieuKy D (GetPeriodInfo chkTKLanPS branch): the same day in TuNgay, DenNgay and kyKKhai; Ngay/Thang padded.
    &&(plan.PeriodKind!="day"||(Convert.ToString(Get(period,"TuNgay"),CultureInfo.InvariantCulture)==plan.FromDate&&Convert.ToString(Get(period,"DenNgay"),CultureInfo.InvariantCulture)==plan.ToDate
     &&Convert.ToString(Get(period,"kyKKhai"),CultureInfo.InvariantCulture)==plan.FromDate&&Convert.ToString(Get(period,"Ngay"),CultureInfo.InvariantCulture)==plan.FromDate.Substring(0,2)&&Convert.ToString(Get(period,"Thang"),CultureInfo.InvariantCulture)==plan.FromDate.Substring(3,2)));
+  declarationIdentityMask=(menuId?0:2)|(versionXml?0:4)|(businessClass?0:8)|(periodMatched?0:16);
   return menu&&periodMatched;
  }
  private void InspectDeclarationSheetCore(){

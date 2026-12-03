@@ -1707,41 +1707,41 @@ internal static class HtkkDeclarationCasePlans {
    // only. Sheet 01 data rows from 43 (C họ tên, D MST, Q số định danh, T số hộ chiếu); 22 header leaves + 38 per row + 2 check boxes.
    // The native run decides what the import keeps: the static check boxes (web 1/0), ngày ký, the nil leaves and the row ids. Every plan
    // also checks the flat header's synthetic MST and the mẫu; sources of HTKK 5.8.5 (same bytes since 5.8.1).
-   case "05DKTH-TT90-register-two-residents":return new HtkkDeclarationCasePlan(caseId,"B2","3.0.8","1135","Tncn05DkThTct",new string[]{"101","101_11","B2"},"none","8","2026","","","",false,
+   case "05DKTH-TT90-register-two-residents":return new HtkkDeclarationCasePlan(caseId,"B2","3.0.8","1135","Tncn05DkThTctNckt308",new string[]{"101","101_11","B2"},"none","8","2026","","","",false,
     new string[0],new string[]{"01|Tờ khai"},
     "InterfaceTemplates/excel/05_DK_TH_TCT_TT86_308.xls","e46aad4591a79db5b4977febc8d902766b5ee24bcf8a217c66b6ad84c06f136e","InterfaceTemplates/xml/05_DK_TH_TCT_TT86_308.xml","42579f8ae1e9866aefa29bc4546df390a4a1aa2b3db73f104b329bbe1429b340",
     "Validate/05_DK_TH_TCT_TT86_308.xsd","8f6956510c56a91ae43c18241afda674e8deb95d3b376ce7c4598c08bc0ff336","TKhaiDkyThue.xsd","b6653d9fca2ad6356d0ebcc56000acff2b4a06cb255d3904779aa2560f6e95f7",WorkbookService,99,
     new string[]{"01|C43|NGUOI LAO DONG GIA LAP A","01|Q43|999099000001","01|C44|NGUOI LAO DONG GIA LAP B","01|Q44|999085000002"},
     new string[]{"HSoThueDTu/HSoKhaiThue/TTinChung/TTinTKhaiThue/mst|9999999997","HSoThueDTu/HSoKhaiThue/TTinChung/TTinTKhaiThue/maTKhai|1135"});
-   case "05DKTH-TT90-register-foreigner":return new HtkkDeclarationCasePlan(caseId,"B2","3.0.8","1135","Tncn05DkThTct",new string[]{"101","101_11","B2"},"none","8","2026","","","",false,
+   case "05DKTH-TT90-register-foreigner":return new HtkkDeclarationCasePlan(caseId,"B2","3.0.8","1135","Tncn05DkThTctNckt308",new string[]{"101","101_11","B2"},"none","8","2026","","","",false,
     new string[0],new string[]{"01|Tờ khai"},
     "InterfaceTemplates/excel/05_DK_TH_TCT_TT86_308.xls","e46aad4591a79db5b4977febc8d902766b5ee24bcf8a217c66b6ad84c06f136e","InterfaceTemplates/xml/05_DK_TH_TCT_TT86_308.xml","42579f8ae1e9866aefa29bc4546df390a4a1aa2b3db73f104b329bbe1429b340",
     "Validate/05_DK_TH_TCT_TT86_308.xsd","8f6956510c56a91ae43c18241afda674e8deb95d3b376ce7c4598c08bc0ff336","TKhaiDkyThue.xsd","b6653d9fca2ad6356d0ebcc56000acff2b4a06cb255d3904779aa2560f6e95f7",WorkbookService,63,
     new string[]{"01|C43|NGUOI NUOC NGOAI GIA LAP","01|T43|TZ0000001"},
     new string[]{"HSoThueDTu/HSoKhaiThue/TTinChung/TTinTKhaiThue/mst|9999999997","HSoThueDTu/HSoKhaiThue/TTinChung/TTinTKhaiThue/maTKhai|1135",Main+"DSachCNDangkyMST/ct13|TZ0000001",Main+"DSachCNDangkyMST/ct11_ma|JP"});
-   case "05DKTH-TT90-change-two":return new HtkkDeclarationCasePlan(caseId,"B2","3.0.8","1135","Tncn05DkThTct",new string[]{"101","101_11","B2"},"none","8","2026","","","",false,
+   case "05DKTH-TT90-change-two":return new HtkkDeclarationCasePlan(caseId,"B2","3.0.8","1135","Tncn05DkThTctNckt308",new string[]{"101","101_11","B2"},"none","8","2026","","","",false,
     new string[0],new string[]{"01|Tờ khai"},
     "InterfaceTemplates/excel/05_DK_TH_TCT_TT86_308.xls","e46aad4591a79db5b4977febc8d902766b5ee24bcf8a217c66b6ad84c06f136e","InterfaceTemplates/xml/05_DK_TH_TCT_TT86_308.xml","42579f8ae1e9866aefa29bc4546df390a4a1aa2b3db73f104b329bbe1429b340",
     "Validate/05_DK_TH_TCT_TT86_308.xsd","8f6956510c56a91ae43c18241afda674e8deb95d3b376ce7c4598c08bc0ff336","TKhaiDkyThue.xsd","b6653d9fca2ad6356d0ebcc56000acff2b4a06cb255d3904779aa2560f6e95f7",WorkbookService,99,
     new string[]{"01|D43|9999999901","01|D44|9999999919"},
     new string[]{"HSoThueDTu/HSoKhaiThue/TTinChung/TTinTKhaiThue/mst|9999999997","HSoThueDTu/HSoKhaiThue/TTinChung/TTinTKhaiThue/maTKhai|1135"});
-   // W22 20-ĐK-TH-TCT (M6 2.8.3, Tncn20DkThTct; htkk_web DK_TH_TCT20_RELEASED, off; non-gating, HTKK 5.8.5, not run): KieuKy 8, the
+   // W22 20-ĐK-TH-TCT (M6 2.8.3, Menu.xml Class Tncn20DkThTct, runtime class Tncn20DkThTctNckt283; htkk_web DK_TH_TCT20_RELEASED, off; non-gating, HTKK 5.8.5, not run): KieuKy 8, the
    // year only. Sheet 01 mục I data rows from 40 (C họ tên, D MST, K số định danh, M số hộ chiếu); mục II is hidden. 22 header leaves +
    // 2 check boxes + 35 per mục I row + the empty mục II row of 20. The native run decides what the import keeps (check boxes, ngày ký,
    // nil leaves, row ids, the empty mục II row). Sources of HTKK 5.8.5 (data/htkk-20-dk-th-tct-contract.json in htkk_web).
-   case "20DKTH-TT86-register-two-dependants":return new HtkkDeclarationCasePlan(caseId,"M6","2.8.3","1137","Tncn20DkThTct",new string[]{"101","101_11","M6"},"none","8","2026","","","",false,
+   case "20DKTH-TT86-register-two-dependants":return new HtkkDeclarationCasePlan(caseId,"M6","2.8.3","1137","Tncn20DkThTctNckt283",new string[]{"101","101_11","M6"},"none","8","2026","","","",false,
     new string[0],new string[]{"01|Tờ khai"},
     "InterfaceTemplates/excel/20_TH_DK_TCT_TT86_283.xls","5cd3e055129930006a7d7688584ebdea847c279947fcd70847d92e1a00e4fad1","InterfaceTemplates/xml/20_TH_DK_TCT_TT86_283.xml","162a5094144c8d939a516bdea728fbbc95cb5eea057770581a74dece7afe443c",
     "Validate/20_TH_DK_TCT_TT86_283.xsd","d4add75377dc6e59fa320bbe56409c4fde8ec61eb8f3776836ec74f4027d6f44","TKhaiDkyThue.xsd","b6653d9fca2ad6356d0ebcc56000acff2b4a06cb255d3904779aa2560f6e95f7",WorkbookService,117,
     new string[]{"01|C40|NGUOI PHU THUOC GIA LAP A","01|K40|999015000001","01|C41|NGUOI PHU THUOC GIA LAP B","01|K41|999088000002"},
     new string[]{"HSoThueDTu/HSoKhaiThue/TTinChung/TTinTKhaiThue/mst|9999999997","HSoThueDTu/HSoKhaiThue/TTinChung/TTinTKhaiThue/maTKhai|1137"});
-   case "20DKTH-TT86-register-foreign-dependant":return new HtkkDeclarationCasePlan(caseId,"M6","2.8.3","1137","Tncn20DkThTct",new string[]{"101","101_11","M6"},"none","8","2026","","","",false,
+   case "20DKTH-TT86-register-foreign-dependant":return new HtkkDeclarationCasePlan(caseId,"M6","2.8.3","1137","Tncn20DkThTctNckt283",new string[]{"101","101_11","M6"},"none","8","2026","","","",false,
     new string[0],new string[]{"01|Tờ khai"},
     "InterfaceTemplates/excel/20_TH_DK_TCT_TT86_283.xls","5cd3e055129930006a7d7688584ebdea847c279947fcd70847d92e1a00e4fad1","InterfaceTemplates/xml/20_TH_DK_TCT_TT86_283.xml","162a5094144c8d939a516bdea728fbbc95cb5eea057770581a74dece7afe443c",
     "Validate/20_TH_DK_TCT_TT86_283.xsd","d4add75377dc6e59fa320bbe56409c4fde8ec61eb8f3776836ec74f4027d6f44","TKhaiDkyThue.xsd","b6653d9fca2ad6356d0ebcc56000acff2b4a06cb255d3904779aa2560f6e95f7",WorkbookService,82,
     new string[]{"01|C40|NGUOI PHU THUOC NUOC NGOAI GIA LAP","01|M40|TZ0000002"},
     new string[]{"HSoThueDTu/HSoKhaiThue/TTinChung/TTinTKhaiThue/mst|9999999997","HSoThueDTu/HSoKhaiThue/TTinChung/TTinTKhaiThue/maTKhai|1137",Main+"DSachNPTDaCoMST/CT6/ct6_soGiayTo|TZ0000002",Main+"DSachNPTDaCoMST/ct5_ma|JP"});
-   case "20DKTH-TT86-change-one":return new HtkkDeclarationCasePlan(caseId,"M6","2.8.3","1137","Tncn20DkThTct",new string[]{"101","101_11","M6"},"none","8","2026","","","",false,
+   case "20DKTH-TT86-change-one":return new HtkkDeclarationCasePlan(caseId,"M6","2.8.3","1137","Tncn20DkThTctNckt283",new string[]{"101","101_11","M6"},"none","8","2026","","","",false,
     new string[0],new string[]{"01|Tờ khai"},
     "InterfaceTemplates/excel/20_TH_DK_TCT_TT86_283.xls","5cd3e055129930006a7d7688584ebdea847c279947fcd70847d92e1a00e4fad1","InterfaceTemplates/xml/20_TH_DK_TCT_TT86_283.xml","162a5094144c8d939a516bdea728fbbc95cb5eea057770581a74dece7afe443c",
     "Validate/20_TH_DK_TCT_TT86_283.xsd","d4add75377dc6e59fa320bbe56409c4fde8ec61eb8f3776836ec74f4027d6f44","TKhaiDkyThue.xsd","b6653d9fca2ad6356d0ebcc56000acff2b4a06cb255d3904779aa2560f6e95f7",WorkbookService,82,
