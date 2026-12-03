@@ -437,6 +437,56 @@ def _dk05_case(producer, leaves, case_id):
     return _case(producer, 'B2', '1135', '3.0.8', DK05_SCHEMA, ('', '', '', ''), None, '2026-12-03', '2026-12-03', leaves, [], WORKBOOK_SERVICE, _dk05_texts(case_id))
 
 
+# 20-ĐK-TH-TCT (M6, TKhaiDkyThue.xsd 2.8.3, Tncn20DkThTct, MaToKhai 1137, KieuKy 8; W22, HTKK 5.8.5 oracle, non-gating; htkk_web
+# DK_TH_TCT20_RELEASED off): the same flat header as B2 and the table CTieuTKhaiChinh/DSachNPTDaCoMST (mục I, người phụ thuộc đã có
+# MST hoặc số định danh). Mục II (DSachNPTChuaCoMST) is hidden in HTKK 5.8.5; the web writes it as one row with no value, and the
+# oracle accepts mục II rows only when no leaf but recordID carries a value (the native run decides how many such rows HTKK writes).
+DK20_NAME = 'Tờ khai đăng ký thuế tổng hợp NPT của CN có thu nhập từ tiền lương, tiền công'
+DK20_TEMPLATE = '(Kèm theo Thông tư số 86/2024/TT-BTC ngày 23/12/2024 của Bộ Trưởng Bộ Tài chính)'
+DK20_SCHEMA = 'Validate/20_TH_DK_TCT_TT86_283.xsd'
+# Synthetic dependants: 'GIA LAP' names and streets, MSTs 99999999xx with the HTKK check digit, số định danh 999… (no province code
+# 999), passport TZ0000002; catalogue names of HTKK 5.8.5 (Catalogue_Quoc_Gia_full, Dia_Ban_*_Moi, the M6 QHNNT relation list).
+_DK20_A = {'recordID': '1', 'ct2': 'NGUOI PHU THUOC GIA LAP A', 'ct3': '2015-04-15', 'ct5_ma': 'VN', 'ct5': 'Việt Nam', 'songNuocNgoai': 'false',
+           'cmndKeKhaiSai': 'false', 'soDinhDanh': '999015000001', 'CT6/ct6_soGiayTo': '999015000001',
+           'DCThuongTru/ct25': 'SO 1 DUONG GIA LAP', 'DCThuongTru/ct26_ma': '101', 'DCThuongTru/ct26': 'Thành phố Hà Nội', 'DCThuongTru/ct28_ma': '10129087',
+           'DCThuongTru/ct28': 'Phường Sơn Tây', 'DCHienTai/ct29': 'SO 1 DUONG GIA LAP', 'DCHienTai/ct30_ma': '101', 'DCHienTai/ct30': 'Thành phố Hà Nội',
+           'DCHienTai/ct32_ma': '10129087', 'DCHienTai/ct32': 'Phường Sơn Tây', 'ct7_ma': '01', 'ct7': 'Con', 'ct8': 'NGUOI LAO DONG GIA LAP A',
+           'ct9': '9999999901', 'tuThangGiamTru': '01/2026'}
+_DK20_B = {'recordID': '2', 'ct2': 'NGUOI PHU THUOC GIA LAP B', 'ct3': '1988-01-01', 'ct5_ma': 'VN', 'ct5': 'Việt Nam', 'songNuocNgoai': 'false',
+           'cmndKeKhaiSai': 'false', 'soDinhDanh': '999088000002', 'CT6/ct6_soGiayTo': '999088000002',
+           'DCThuongTru/ct25': 'SO 2 DUONG GIA LAP', 'DCThuongTru/ct26_ma': '103', 'DCThuongTru/ct26': 'Thành phố Hải Phòng', 'DCThuongTru/ct28_ma': '10309019',
+           'DCThuongTru/ct28': 'Phường Đồ Sơn', 'DCHienTai/ct29': 'SO 3 DUONG GIA LAP', 'DCHienTai/ct30_ma': '101', 'DCHienTai/ct30': 'Thành phố Hà Nội',
+           'DCHienTai/ct32_ma': '10129088', 'DCHienTai/ct32': 'Phường Tùng Thiện', 'ct7_ma': '02', 'ct7': 'Vợ/chồng', 'ct8': 'NGUOI LAO DONG GIA LAP A',
+           'ct9': '9999999901', 'tuThangGiamTru': '03/2026', 'denThangGiamTru': '12/2026'}
+_DK20_JP = {'recordID': '1', 'ct2': 'NGUOI PHU THUOC NUOC NGOAI GIA LAP', 'ct3': '1960-06-20', 'ct5_ma': 'JP', 'ct5': 'Nhật', 'songNuocNgoai': 'false',
+            'cmndKeKhaiSai': 'false', 'CT6/ct6_soGiayTo': 'TZ0000002', 'CT6/ct6_ngayCap': '2020-02-01', 'CT6/ct6_noiCap_ma': 'JP', 'CT6/ct6_noiCap_ten': 'Nhật',
+            'DCThuongTru/ct25': 'SO 4 DUONG GIA LAP', 'DCThuongTru/ct26_ma': '101', 'DCThuongTru/ct26': 'Thành phố Hà Nội', 'DCThuongTru/ct28_ma': '10129089',
+            'DCThuongTru/ct28': 'Xã Đoài Phương', 'DCHienTai/ct29': 'SO 4 DUONG GIA LAP', 'DCHienTai/ct30_ma': '101', 'DCHienTai/ct30': 'Thành phố Hà Nội',
+            'DCHienTai/ct32_ma': '10129089', 'DCHienTai/ct32': 'Xã Đoài Phương', 'ct7_ma': '03', 'ct7': 'Cha/mẹ', 'ct8': 'NGUOI LAO DONG GIA LAP B',
+            'ct9': '9999999919', 'tuThangGiamTru': '06/2026'}
+_DK20_C = {'recordID': '1', 'ct3': '2015-04-15', 'ct4': '9999999926', 'ct5_ma': 'VN', 'ct5': 'Việt Nam', 'songNuocNgoai': 'false', 'cmndKeKhaiSai': 'false',
+           'soDinhDanh': '999015000001', 'CT6/ct6_soGiayTo': '999015000001', 'DCHienTai/ct29': 'SO 5 DUONG GIA LAP', 'DCHienTai/ct30_ma': '101',
+           'DCHienTai/ct30': 'Thành phố Hà Nội', 'DCHienTai/ct32_ma': '10131090', 'DCHienTai/ct32': 'Xã Phúc Thọ', 'ct9': '9999999901', 'denThangGiamTru': '12/2026'}
+# case -> (dangKyThue, thayDoiTTin, rows), as DK05_ROWS.
+DK20_ROWS = {
+    '20DKTH-TT86-register-two-dependants': ('1', '0', (_DK20_A, _DK20_B)),
+    '20DKTH-TT86-register-foreign-dependant': ('1', '0', (_DK20_JP,)),
+    '20DKTH-TT86-change-one': ('0', '1', (_DK20_C,)),
+}
+# The dkthue family: menu, main-table element and reviewed rows of each case (B2 and M6 share the flat TKhaiDkyThue header).
+DKTHUE_TABLES = {**{_id: ('DSachCNDangkyMST', None) for _id in DK05_ROWS}, **{_id: ('DSachNPTDaCoMST', 'DSachNPTChuaCoMST') for _id in DK20_ROWS}}
+DKTHUE_ROWS = {**DK05_ROWS, **DK20_ROWS}
+
+
+def _dk20_texts(case_id):
+    return [DK20_NAME, DK20_TEMPLATE, 'Thuế cơ sở 16 Thành phố Hà Nội'] + sorted({v for row in DK20_ROWS[case_id][2] for v in row.values()})
+
+
+def _dk20_case(producer, leaves, case_id):
+    # As _dk05_case: no KyKKhaiThue, no ngayLapTKhai; ngày ký 03/12/2026 (lib/htkk-dk-th-tct20-cases.ts).
+    return _case(producer, 'M6', '1137', '2.8.3', DK20_SCHEMA, ('', '', '', ''), None, '2026-12-03', '2026-12-03', leaves, [], WORKBOOK_SERVICE, _dk20_texts(case_id))
+
+
 CASES = {
     '03TNDN-profit20-Y2025': _case('tndn03-profit20-y2025', 'N8', '892', '2.9.4', 'Validate/03_TNDN_TT80_294.xsd', ('Y', '2025', '01/01/2025', '31/12/2025'), None, '2026-03-20', '2026-03-20', 147, ['PLuc_03_1A_TNDN'], WORKBOOK_SERVICE,
                                    # Period default settlement case (AutoBindData_0) and the reviewed industry code (Header B25/B26).
@@ -862,6 +912,12 @@ CASES = {
     '05DKTH-TT90-register-two-residents': _dk05_case('dk05-register-two-residents', 99, '05DKTH-TT90-register-two-residents'),
     '05DKTH-TT90-register-foreigner': _dk05_case('dk05-register-foreigner', 63, '05DKTH-TT90-register-foreigner'),
     '05DKTH-TT90-change-two': _dk05_case('dk05-change-two', 99, '05DKTH-TT90-change-two'),
+    # W22 20-ĐK-TH-TCT (M6, htkk_web DK_TH_TCT20_RELEASED off; non-gating, HTKK 5.8.5): Đăng ký for two Vietnamese dependants and for a
+    # dependant of foreign nationality, Thay đổi thông tin for one dependant with an MST. 22 header leaves + 2 check boxes + 1 or 2
+    # mục I rows of 35 leaves + the empty mục II row of 20 leaves.
+    '20DKTH-TT86-register-two-dependants': _dk20_case('dk20-register-two-dependants', 117, '20DKTH-TT86-register-two-dependants'),
+    '20DKTH-TT86-register-foreign-dependant': _dk20_case('dk20-register-foreign-dependant', 82, '20DKTH-TT86-register-foreign-dependant'),
+    '20DKTH-TT86-change-one': _dk20_case('dk20-change-one', 82, '20DKTH-TT86-change-one'),
 }
 _workbook_expected = {c['caseId']: c['expected'] for c in workbook_design.PLAN['cases'] + workbook_design.PLAN_582['cases'] + workbook_design.PLAN_TT99['cases'] + workbook_design.PLAN_TT99_KLT['cases'] + workbook_design.PLAN_Y2026['cases'] + workbook_design.PLAN_W9['cases'] + workbook_design.PLAN_W9B['cases'] + workbook_design.PLAN_W9C['cases'] + workbook_design.PLAN_W12['cases'] + workbook_design.PLAN_W12B['cases']}
 _descriptor_expected = {c['caseId']: (c['expectedLeaves'], c.get('expectedRows', {})) for c in descriptor_design.DESIGN['cases']}
@@ -878,14 +934,14 @@ EXPORT_DATES.update({_id: (TK + 'ngayKy',) for _id in ('BCTC99-KLT-basic-Y2026',
 for _id, _c in CASES.items():
     _c['caseId'] = _id
     _c['exportDates'] = EXPORT_DATES.get(_id, ())
-    _c['family'] = 'cnkd' if _id in hkd_design.CASES else 'descriptor' if _id in _descriptor_expected else 'dkthue' if _id in DK05_ROWS else 'workbook'
+    _c['family'] = 'cnkd' if _id in hkd_design.CASES else 'descriptor' if _id in _descriptor_expected else 'dkthue' if _id in DKTHUE_ROWS else 'workbook'
     if _c['family'] == 'workbook' and _id not in _workbook_expected:
         raise ValueError('DECLARATION_CASE_POLICY')
 
 
 # Cases whose web manifest names the HTKK oracle ('htkkVersion', htkk_web generate-htkk-declaration-reference.mjs writes
 # it only for a case whose spec carries it). The value must equal the registry case htkkVersion (fetch validate_manifest).
-MANIFEST_HTKK_VERSION_CASES = frozenset({'01GTGT-TT89-pl018-5pct-tables-rows-M10-2026', '01GTGT-TT89-pl018-xk-tables-rows-M10-2026', '01GTGT-TT89-pl018-gt-offset-rows-M10-2026', '05DKTH-TT90-register-two-residents', '05DKTH-TT90-register-foreigner', '05DKTH-TT90-change-two', '01GTGT-TT89-pl018-5pct-tables-M10-2026', '01GTGT-TT89-pl018-xk-tables-M10-2026', '01GTGT-TT89-pl018-gt-offset-M10-2026', '01GTGT-TT89-pl017-M10-2026', '01GTGT-TT89-pl017-dvvt-M10-2026', '01GTGT-TT89-pl017-one-branch-M10-2026', '05QTT-dissolution-M06-2026', '03TNDN-annex033b-cung-tinh-Y2026', '03TNDN-annex033b-khac-tinh-Y2026', '03TNDN-annex033c-lao-dong-nu-Y2026', '03TNDN-annex033c-khac-tinh-Y2026', '03TNDN-annex033d-chuyen-giao-khcn-Y2026', '03TNDN-annex033d-khac-tinh-Y2026', '03TNDN-annex033a-cung-tinh-Y2026', '03TNDN-annex033a-khac-tinh-Y2026', '03TNDN-annex038-two-sites-Y2026', '03TNDN-annex038-head-office-Y2026', '03TNDN-annex038-rounding-Y2026', '03TNDN-annex034-one-country-Y2026', '03TNDN-annex034-two-countries-Y2026', '03TNDN-annex034-capped-Y2026', '03TNDN-profit20-Y2026', '03TNDN-rate15-Y2026', 'BCTC133-B01a-basic-Y2026', 'BCTC200-LT-basic-Y2026', '05QTT-two-employees-Y2026', 'BCTC99-LT-basic-Y2026', 'BCTC99-LT-direct-Y2026', 'BCTC99-LT-capital-Y2026', 'BCTC99-KLT-basic-Y2026', 'BCTC99-KLT-direct-Y2026', 'BCTC99-KLT-capital-Y2026', '01GTGT-TT89-full-M10-2026', '01GTGT-TT89-pl012-M10-2026', '01GTGT-TT89-pl018-xk-M10-2026', '01GTGT-TT89-pl018-gt-M10-2026', '01GTGT-TT89-pl018-5pct-M10-2026', '01GTGT-TT89-other-province-M10-2026', '01GTGT-TT89-nq204-M10-2026', '01GTGT-TT89-pl016-cssx-M10-2026', '01GTGT-TT89-pl016-cssx-ratio-M10-2026', '01GTGT-TT89-pl016-dtvt-M10-2026', '01GTGT-TT89-nq204-M12-2026', '05KK-TT89-withheld-Q4-2026', '03TNDN-rate15-Y2025', '03TNDN-rate17-Y2025', '05KK-PBT-two-provinces-Q3-2026', '05KK-TT89-PBT-two-provinces-Q4-2026', '02QTT-refund-transfer-Y2025', '02QTT-dependants-Y2026', '02QTT-refund-transfer-Y2026', '01TTS-individual-one-contract-Y2025', '01TTS-individual-two-contracts-Y2025', '01TTS-organization-two-individuals-Q3-2026', '01TTS-organization-monthly-M10-2026', '01TTS-declared-changed-Y2025', '01TTS-organization-declared-M10-2026', '01TTS-partial-months-Y2025', '01TTS-organization-partial-month-M10-2026', '01TTS-mixed-declared-first-Y2025', '01TTS-organization-declared-Q4-2026', '01TTS-organization-partial-months-Q4-2026', '04GTGT-TT80-one-group-M09-2026', '04GTGT-TT80-quarter-Q3-2026', '04GTGT-TT80-four-groups-rounding-M08-2026', '04GTGT-TT80-reduction-annex-Q2-2026', '04GTGT-TT89-one-group-M10-2026', '04GTGT-TT89-quarter-Q4-2026', '04GTGT-TT89-four-groups-rounding-M10-2026', '04GTGT-TT89-reduction-annex-M10-2026', '01GTGT-TT89-zero-M10-2026', '01GTGT-TT89-sale10-M10-2026', '01GTGT-TT89-quarter-Q4-2026', '01GTGT-TT89-no-activity-M11-2026', '01GTGT-TT89-full-M12-2026', '02NTNN-TT89-two-annexes-to-07-10-2026', '04NTNN-TT89-one-subcontractor-to-07-10-2026', '01NTNN-NCCNN-entry-part-II1-M10-2026', '01NTNN-NCCNN-entry-part-II2-M10-2026', '01NTNN-NCCNN-entry-future-contract-M10-2026', '02NTNN-TT80-two-annexes-to-06-10-2026', '04NTNN-TT80-one-subcontractor-to-06-10-2026', '02NTNN-TT89-two-annexes-from-01-06-2026', '04NTNN-TT89-one-subcontractor-from-01-06-2026', '01TCKT-310-hop-tac-kd-two-individuals-Q4-2026', '01TCKT-310-bds-three-lessors-M10-2026', '01TCKT-310-bds-occurrence-D15-10-2026', '01TCKT-310-pl-nq43-hop-tac-kd-Q4-2026', '01TCKT-310-bds-other-province-M10-2026', '01TCKT-310-rates-midpoint-Q4-2026', '01TCKT-310-rate-half-percent-Q4-2026'})
+MANIFEST_HTKK_VERSION_CASES = frozenset({'20DKTH-TT86-register-two-dependants', '20DKTH-TT86-register-foreign-dependant', '20DKTH-TT86-change-one', '01GTGT-TT89-pl018-5pct-tables-rows-M10-2026', '01GTGT-TT89-pl018-xk-tables-rows-M10-2026', '01GTGT-TT89-pl018-gt-offset-rows-M10-2026', '05DKTH-TT90-register-two-residents', '05DKTH-TT90-register-foreigner', '05DKTH-TT90-change-two', '01GTGT-TT89-pl018-5pct-tables-M10-2026', '01GTGT-TT89-pl018-xk-tables-M10-2026', '01GTGT-TT89-pl018-gt-offset-M10-2026', '01GTGT-TT89-pl017-M10-2026', '01GTGT-TT89-pl017-dvvt-M10-2026', '01GTGT-TT89-pl017-one-branch-M10-2026', '05QTT-dissolution-M06-2026', '03TNDN-annex033b-cung-tinh-Y2026', '03TNDN-annex033b-khac-tinh-Y2026', '03TNDN-annex033c-lao-dong-nu-Y2026', '03TNDN-annex033c-khac-tinh-Y2026', '03TNDN-annex033d-chuyen-giao-khcn-Y2026', '03TNDN-annex033d-khac-tinh-Y2026', '03TNDN-annex033a-cung-tinh-Y2026', '03TNDN-annex033a-khac-tinh-Y2026', '03TNDN-annex038-two-sites-Y2026', '03TNDN-annex038-head-office-Y2026', '03TNDN-annex038-rounding-Y2026', '03TNDN-annex034-one-country-Y2026', '03TNDN-annex034-two-countries-Y2026', '03TNDN-annex034-capped-Y2026', '03TNDN-profit20-Y2026', '03TNDN-rate15-Y2026', 'BCTC133-B01a-basic-Y2026', 'BCTC200-LT-basic-Y2026', '05QTT-two-employees-Y2026', 'BCTC99-LT-basic-Y2026', 'BCTC99-LT-direct-Y2026', 'BCTC99-LT-capital-Y2026', 'BCTC99-KLT-basic-Y2026', 'BCTC99-KLT-direct-Y2026', 'BCTC99-KLT-capital-Y2026', '01GTGT-TT89-full-M10-2026', '01GTGT-TT89-pl012-M10-2026', '01GTGT-TT89-pl018-xk-M10-2026', '01GTGT-TT89-pl018-gt-M10-2026', '01GTGT-TT89-pl018-5pct-M10-2026', '01GTGT-TT89-other-province-M10-2026', '01GTGT-TT89-nq204-M10-2026', '01GTGT-TT89-pl016-cssx-M10-2026', '01GTGT-TT89-pl016-cssx-ratio-M10-2026', '01GTGT-TT89-pl016-dtvt-M10-2026', '01GTGT-TT89-nq204-M12-2026', '05KK-TT89-withheld-Q4-2026', '03TNDN-rate15-Y2025', '03TNDN-rate17-Y2025', '05KK-PBT-two-provinces-Q3-2026', '05KK-TT89-PBT-two-provinces-Q4-2026', '02QTT-refund-transfer-Y2025', '02QTT-dependants-Y2026', '02QTT-refund-transfer-Y2026', '01TTS-individual-one-contract-Y2025', '01TTS-individual-two-contracts-Y2025', '01TTS-organization-two-individuals-Q3-2026', '01TTS-organization-monthly-M10-2026', '01TTS-declared-changed-Y2025', '01TTS-organization-declared-M10-2026', '01TTS-partial-months-Y2025', '01TTS-organization-partial-month-M10-2026', '01TTS-mixed-declared-first-Y2025', '01TTS-organization-declared-Q4-2026', '01TTS-organization-partial-months-Q4-2026', '04GTGT-TT80-one-group-M09-2026', '04GTGT-TT80-quarter-Q3-2026', '04GTGT-TT80-four-groups-rounding-M08-2026', '04GTGT-TT80-reduction-annex-Q2-2026', '04GTGT-TT89-one-group-M10-2026', '04GTGT-TT89-quarter-Q4-2026', '04GTGT-TT89-four-groups-rounding-M10-2026', '04GTGT-TT89-reduction-annex-M10-2026', '01GTGT-TT89-zero-M10-2026', '01GTGT-TT89-sale10-M10-2026', '01GTGT-TT89-quarter-Q4-2026', '01GTGT-TT89-no-activity-M11-2026', '01GTGT-TT89-full-M12-2026', '02NTNN-TT89-two-annexes-to-07-10-2026', '04NTNN-TT89-one-subcontractor-to-07-10-2026', '01NTNN-NCCNN-entry-part-II1-M10-2026', '01NTNN-NCCNN-entry-part-II2-M10-2026', '01NTNN-NCCNN-entry-future-contract-M10-2026', '02NTNN-TT80-two-annexes-to-06-10-2026', '04NTNN-TT80-one-subcontractor-to-06-10-2026', '02NTNN-TT89-two-annexes-from-01-06-2026', '04NTNN-TT89-one-subcontractor-from-01-06-2026', '01TCKT-310-hop-tac-kd-two-individuals-Q4-2026', '01TCKT-310-bds-three-lessors-M10-2026', '01TCKT-310-bds-occurrence-D15-10-2026', '01TCKT-310-pl-nq43-hop-tac-kd-Q4-2026', '01TCKT-310-bds-other-province-M10-2026', '01TCKT-310-rates-midpoint-Q4-2026', '01TCKT-310-rate-half-percent-Q4-2026'})
 
 
 def is_case(case_id):
@@ -1024,7 +1080,7 @@ def _common(items, spec, created):
 
 
 def _common_dkthue(items, spec, created):
-    """The flat TKhaiDkyThue header of B2: identity, synthetic payer and signer; ngày ký for the web input only."""
+    """The flat TKhaiDkyThue header of B2 and M6: identity, synthetic payer and signer; ngày ký for the web input only."""
     for name, expected in (('maTKhai', spec['maTKhai']), ('pbanTKhaiXML', spec['xmlVersion'])):
         if _one(items, DK + name) != expected:
             reject('IDENTITY', _where(items, DK + name, _one(items, DK + name)))
@@ -1039,20 +1095,25 @@ def _common_dkthue(items, spec, created):
 
 
 def _dkthue(case_id, root):
-    """Every non-empty leaf of each DSachCNDangkyMST row and the two check boxes equal the reviewed synthetic case."""
-    dang_ky, thay_doi, rows = DK05_ROWS[case_id]
+    """Every non-empty leaf of each main-table row (B2 DSachCNDangkyMST, M6 DSachNPTDaCoMST) and the two check boxes equal the reviewed
+    synthetic case; M6 mục II rows (DSachNPTChuaCoMST, hidden in HTKK 5.8.5) carry no value but recordID."""
+    dang_ky, thay_doi, rows = DKTHUE_ROWS[case_id]
+    table, hidden = DKTHUE_TABLES[case_id]
     main = root.find('./{%s}HSoKhaiThue/{%s}CTieuTKhaiChinh' % (NS, NS))
     if main is None:
         reject('STRUCTURE')
     for name, value in (('dangKyThue', dang_ky), ('thayDoiTTin', thay_doi)):
         if [leaf_text(n) for n in main.findall('{%s}%s' % (NS, name))] != [value]:
             reject('VALUE')
-    found = main.findall('{%s}DSachCNDangkyMST' % NS)
+    found = main.findall('{%s}%s' % (NS, table))
     if len(found) != len(rows):
         reject('VALUE')
     for element, expected in zip(found, rows):
         values = {path.split('/', 1)[1]: value for path, value in leaves(element) if value != ''}
         if values != expected:
+            reject('VALUE')
+    for element in main.findall('{%s}%s' % (NS, hidden)) if hidden else ():
+        if any(value != '' and path.split('/', 1)[1] != 'recordID' for path, value in leaves(element)):
             reject('VALUE')
 
 
@@ -2191,7 +2252,7 @@ def validate_web_input(body, case_id, manifest=None):
     if tuple(_one(items, SERVICE_PATH + name) for name in SERVICE_NAMES) != spec['webService']:
         reject('SERVICE')
     _common(items, spec, True)
-    # B2 (dkthue) has no ngayLapTKhai; its ngày ký is checked in _common_dkthue.
+    # B2 and M6 (dkthue) have no ngayLapTKhai; their ngày ký is checked in _common_dkthue.
     if spec['family'] != 'dkthue' and _one(items, CREATION_PATH) != spec['createdDate']:
         reject('DATE')
     if tuple(_pluc(root)) != spec['annexElements']:

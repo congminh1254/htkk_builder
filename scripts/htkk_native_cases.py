@@ -267,6 +267,9 @@ TRUSTED_ADAPTERS={
  # year box (pnNam) and no Lần đầu/Bổ sung panel; GetPeriodInfo (KieuKy table index 14) builds a KieuKy D period from the day/month/year
  # boxes, and the XML has no KyKKhaiThue. Period 'none': the year typed, nothing else (sources identical in 5.8.1 to 5.8.5).
  '05-dk-th-tct-3.0.8':_declaration('B2','3.0.8',{'none':('2026',)},[]),
+ # 20-ĐK-TH-TCT (M6 2.8.3, Tncn20DkThTct, người phụ thuộc; W22, htkk_web DK_TH_TCT20_RELEASED): KieuKy 8 like B2 (SetLayoutToKhaiNamNone,
+ # year box only, no KyKKhaiThue); Menu.xml entry and resources identical in 5.8.1 to 5.8.5.
+ '20-dk-th-tct-2.8.3':_declaration('M6','2.8.3',{'none':('2026',)},[]),
  # The same on HTKK 5.8.5, whose period dialog sets the CQT nơi nộp from the property's xã (web TCKT01_PROPERTY_TAX_OFFICE_RELEASED;
  # registry periodLocation of the case; the Y7 workbook of 5.8.5 is pinned per release in htkk-oracle-baselines.json).
  '01-tckt-tt89-3.1.0-bk2-585':{**_declaration('Y7','3.1.0',{'month':('10/2026',)},['01-2']),'htkkVersion':'5.8.5'},

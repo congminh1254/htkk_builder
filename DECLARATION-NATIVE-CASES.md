@@ -1316,3 +1316,27 @@ và `CreationDateValid` nhận cây không có lá này. Oracle `_dkthue`: ô t�
 Chỉ lần chạy native quyết định: `dangKyThue`/`thayDoiTTin` ghi `1`/`0` hay `true`/`false`; các lá nil (`ngayNhanTKhai`,
 `nhanKQQuaBuuDien`, `mstDLyThue`, `ngayKyHDDLyThue`); `ngayKy` mặc định; `maCQTQuanLy` lấy từ hồ sơ; `ct13` chép số định danh;
 dòng bảng có thuộc tính `id` hay không; và hộp chọn kỳ KieuKy 8 có đúng như IL đã đọc.
+
+
+## 20-ĐK-TH-TCT TT86/2024 (M6, 2.8.3) — ba ca không chặn phát hành, nguồn HTKK 5.8.5 (`htkkVersion` 5.8.5, chưa chạy)
+
+Tờ khai đăng ký thuế tổng hợp người phụ thuộc của cá nhân có thu nhập từ tiền lương, tiền công (Class `Tncn20DkThTct`, MaToKhai
+1137, KieuKy 8). Adapter `20-dk-th-tct-2.8.3` mang `htkkVersion` 5.8.1 như B2; các ca chạy trên 5.8.5. Nhà sản xuất `htkk_web`
+(`scripts/generate-htkk-declaration-reference.mjs`, họ `dkthue`, bản nháp `lib/htkk-dk-th-tct20-cases.ts`, hợp đồng
+`data/htkk-20-dk-th-tct-contract.json`). Mọi tên, MST, số định danh là giả lập: người nộp 9999999997, số định danh 12 chữ số bắt
+đầu 999, hộ chiếu TZ0000002, không có số điện thoại.
+
+| Ca | Kỳ | Kiểm tra chính |
+|---|---|---|
+| `20DKTH-TT86-register-two-dependants` | không kỳ, năm 2026 | Đăng ký, hai người phụ thuộc quốc tịch VN (Con, Vợ/chồng); ô C40/K40/C41/K41; 117 lá |
+| `20DKTH-TT86-register-foreign-dependant` | không kỳ, năm 2026 | Đăng ký, một người phụ thuộc quốc tịch JP, hộ chiếu (M40); XML `CT6/ct6_soGiayTo`, `ct5_ma`; 82 lá |
+| `20DKTH-TT86-change-one` | không kỳ, năm 2026 | Thay đổi thông tin, một MST (D40), chỉ đổi địa chỉ hiện tại và tháng kết thúc; XML `ct4`; 82 lá |
+
+Cùng hộp chọn kỳ KieuKy 8 và header phẳng `TKhaiDkyThue` như B2 (`FlatHeader` nhận B2 và M6). Bảng mục I là
+`CTieuTKhaiChinh/DSachNPTDaCoMST`. Mục II (`DSachNPTChuaCoMST`) bị ẩn trong HTKK 5.8.5; web ghi một dòng rỗng như hàm kết xuất
+của ứng dụng, và oracle `_dkthue` chỉ nhận dòng mục II khi không lá nào ngoài `recordID` có giá trị. Oracle còn kiểm hai ô tích,
+số dòng mục I và mọi lá có giá trị của từng dòng (`DK20_ROWS`).
+
+Chỉ lần chạy native quyết định: `dangKyThue`/`thayDoiTTin` ghi `1`/`0` hay `true`/`false`; các lá nil; `ngayKy` mặc định;
+`maCQTQuanLy` lấy từ hồ sơ; dòng mục I có thuộc tính `id` (web ghi `ID_<n>` theo IL `ExportDataTableToTableNode`) hay không; HTKK
+ghi bao nhiêu dòng mục II rỗng và với lá nào; nhập XML có giữ `ct5`/`ct7` theo danh mục hay không; và hộp chọn kỳ KieuKy 8 của M6.
