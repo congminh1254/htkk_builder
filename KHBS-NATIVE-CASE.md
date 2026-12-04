@@ -1550,3 +1550,29 @@ Period_DefaultValue/Period_DefaultLock 1 and the plan with no annex matched. The
 (`HtkkDeclarationCasePlans.RoundPlan` → `WithCarriedAnnex12`); the row is locked, so it is matched, never clicked. For
 `01GTGT-khbs-annex12-remove-M10-2026` this means HTKK keeps 01-2 open in the bổ sung: what its import of a file without PLuc_01_2_GTGT
 then does to the carried 01-2 rows is what the next run shows.
+
+### W25: 02/NTNN, 04/NTNN quyết toán (C9, X9, D6, Y1), bổ sung lần 1 khi chỉ sửa tờ khai (htkk_web flags off)
+
+htkk_web reads the KHBS of the four quyết toán menus statically from HTKK 5.8.5 (scripts/import-htkk-ntnn-qt-khbs-rules.py there,
+lib/htkk-ntnn-qt-khbs.ts; the same Menu.xml / MapMCT / MapMCT_TieuMuc entries, control files, KHBS workbooks, templates and schemas in
+5.8.2 and 5.8.4, apart from the 5.8.3 Validity dates). KieuKHBS 3 with VersionKHBS = VersionXML, KieuKy 22 (PeriodInfo.KieuKy D_D); no
+DVT, DIA_BAN or "Z5,Z6," list, so the generic KHBS_01_TT80_xml.xml / KHBS_01_1_TT80_xml.xml; every tờ khai item static (LoaiChiTieu 2,
+CollectionStatic01_1_KHBS), LoaiThue 0 on (5a.5), (5b.5) (C9, X9) and (5.5) (D6, Y1), tiểu mục 1701 / 1052; one hồ sơ group 0070
+"02/NTNN" or 0071 "04/NTNN"; GetHanNopToKhai D_D = đến ngày + 45 days, Saturday +2, Sunday +1 (no DMNgayLe); xmlExportTTinChungKHBS
+writes kieuKy "Y" for these menus. Each htkk_web menu has its own flag (KHBS_02NTNN_TT80_RELEASED, KHBS_02NTNN_TT89_RELEASED,
+KHBS_04NTNN_TT80_RELEASED, KHBS_04NTNN_TT89_RELEASED). Four non-gating cases on HTKK 5.8.5 (htkk_ntnn_qt_khbs_web_cases.py, merged by
+htkk_ntnn_khbs_web_cases.py; NtnnQtKhbsPlan with the lần đầu plans' workbook, layout and phụ lục ticks and the menu's KHBS schema):
+
+| Case | Menu, kỳ | Change | Expected |
+|---|---|---|---|
+| `02NTNN-TT80-khbs-increase-to-31-08-2026` | C9, 01/01–31/08/2026, 02-1 and 02-2 | (5b.4) 40tr → 44tr | 6 rows; 1052 +4.000.000; hạn 15/10/2026, 29 days, ct3b 34.800 |
+| `02NTNN-TT89-khbs-decrease-to-07-10-2026` | X9, 01/07–07/10/2026, 02-1 and 02-2 | (5a.4) 90tr → 85tr | 7 rows, (5.5) / (5a.5) in parentheses; 1701 −5.000.000; hạn 23/11/2026, 0 days |
+| `04NTNN-TT80-khbs-increase-to-31-08-2026` | D6, 01/01–31/08/2026, 02-2 | (5.4) 100tr → 110tr | 3 rows; 1052 +10.000.000; 29 days, ct3b 87.000 |
+| `04NTNN-TT89-khbs-decrease-to-07-10-2026` | Y1, 01/07–07/10/2026, 02-2 | (5.4) 75tr → 70tr | 4 rows, (5.5) "(2.000.000)"; 1052 −5.000.000; 0 days |
+
+The lần đầu inputs are those of the matched 02NTNN-TT80-two-annexes-2026, 02NTNN-TT89-two-annexes-to-07-10-2026,
+04NTNN-TT80-one-subcontractor-2026 and 04NTNN-TT89-one-subcontractor-to-07-10-2026; the TT80 cases end on 31/08/2026 (HTKK 5.8.5 takes
+đến ngày up to 06/10/2026, 0719) so the D_D hạn nộp lies before the fixed ngày lập 13/11/2026. Both ranges are accepted today: no
+notBefore. What only these runs decide: that the unchanged phụ lục rows give no 01-1/KHBS row (their dynamic items include dates and
+an empty MST read back from the saved lần trước), the fragment Headers' kieuKy / kyKKhai, the D_D hạn nộp and the bổ sung period dialog
+of a KieuKy 22 menu on this driver.
