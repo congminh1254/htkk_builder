@@ -1354,3 +1354,11 @@ số dòng mục I và mọi lá có giá trị của từng dòng (`DK20_ROWS`)
 Chỉ lần chạy native quyết định: `dangKyThue`/`thayDoiTTin` ghi `1`/`0` hay `true`/`false`; các lá nil; `ngayKy` mặc định;
 `maCQTQuanLy` lấy từ hồ sơ; dòng mục I có thuộc tính `id` (web ghi `ID_<n>` theo IL `ExportDataTableToTableNode`) hay không; HTKK
 ghi bao nhiêu dòng mục II rỗng và với lá nào; nhập XML có giữ `ct5`/`ct7` theo danh mục hay không; và hộp chọn kỳ KieuKy 8 của M6.
+
+Release 47245010494 (web 355bd497c, builder 8e4a950, collector 47249899691): sáu ca B2/M6 qua kết xuất và dừng ở
+`declaration-export-not-matched`; collector không giữ tệp gốc nào (`retained` false) vì kiểm riêng tư từ chối lá chữ
+`ct12_ten` (B2, lá 40) và `CT6/ct6_ten` (M6, lá 39). Mã lệch của cây, đối chiếu với XML web: B2 `nhanKQQuaBuuDien` (nil, HTKK ghi
+một ký tự), thuộc tính `id` của dòng `DSachCNDangkyMST`, `ct12_ma`/`ct12_ten`; M6 `CT6/ct6_ma`/`ct6_ten` và `recordID` của dòng
+mục II. Nguồn: công thức ẩn R43/AT43 (B2) và AC40/AN40 (M6) của XLS ghim (số định danh → 2080 "Thẻ CCCD", hộ chiếu → 1020
+"Hộ chiếu"); mẫu XML `id="String"` của dòng B2; ô tích AS48; ProcessXMLNode đánh số cột STT. htkk_web sửa kết xuất; oracle ở đây
+thêm `ct12_*`/`ct6_*` vào dòng đã duyệt (nên chữ đó qua kiểm riêng tư) và fixture ghi `recordID` 1 cho mục II.

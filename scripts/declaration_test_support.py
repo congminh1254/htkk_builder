@@ -62,7 +62,7 @@ def _tree(case_id, native=False, created=None):
             for path, value in row.items():
                 _path(node, 'x/' + path).text = value
         if hidden:  # M6 mục II: the one empty DSachNPTChuaCoMST row the web writes
-            _add(_add(main, hidden), 'recordID', '')
+            _add(_add(main, hidden), 'recordID', '1')  # STT 1 (ProcessXMLNode numbers the iColumnSTT column)
         count = len(d.leaves(root))
         filler = _add(main, 'Filler')  # as in the other families: pad leaves inside CTieuTKhaiChinh (section bit 8)
         for index in range(spec['leafCount'] - count):

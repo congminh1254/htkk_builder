@@ -397,25 +397,28 @@ DK05_TEMPLATE = '(Kèm theo Thông tư số 90/2026/TT-BTC ngày 30 tháng 6 nă
 DK05_SCHEMA = 'Validate/05_DK_TH_TCT_TT86_308.xsd'
 # Synthetic individuals: 'GIA LAP' names and streets, MSTs 99999999xx with the HTKK check digit, số định danh 999… (no province code
 # 999), one example.invalid e-mail, passport TZ0000001; catalogue names of HTKK 5.8.5 (Catalogue_Quoc_Gia_full, Dia_Ban_*_Moi).
+# ct12_ma / ct12_ten are the hidden formulas R43 / AT43 of 05_DK_TH_TCT_TT86_308.xls: số định danh -> 2080 "Thẻ CCCD", else hộ chiếu
+# -> 1020 "Hộ chiếu". Release 47245010494 (runs 47249883422, 47249885831, 47249888472): HTKK 5.8.5 wrote text there; the web had
+# left both empty, and the privacy check rejected the native ct12_ten, so no native output was kept.
 _DK05_A = {'recordID': '1', 'ct08': 'NGUOI LAO DONG GIA LAP A', 'ct09': '1990-04-15', 'ct10_ma': '2', 'ct10': 'Nam', 'ct11_ma': 'VN', 'ct11': 'Việt Nam',
-           'songNuocNgoai': 'false', 'cmndKeKhaiSai': 'false', 'soDinhDanh': '999099000001', 'ct13': '999099000001',
+           'songNuocNgoai': 'false', 'cmndKeKhaiSai': 'false', 'soDinhDanh': '999099000001', 'ct12_ma': '2080', 'ct12_ten': 'Thẻ CCCD', 'ct13': '999099000001',
            'DChokhau/ct18': 'SO 1 DUONG GIA LAP', 'DChokhau/ct19_ma': '101', 'DChokhau/ct19': 'Thành phố Hà Nội', 'DChokhau/ct21_ma': '10129087',
            'DChokhau/ct21': 'Phường Sơn Tây', 'DChokhau/ct22_ma': 'VN', 'DChokhau/ct22': 'Việt Nam', 'DCcutru/ct23': 'SO 1 DUONG GIA LAP', 'DCcutru/ct24_ma': '101',
            'DCcutru/ct24': 'Thành phố Hà Nội', 'DCcutru/ct26_ma': '10129087', 'DCcutru/ct26': 'Phường Sơn Tây', 'ct28': 'a@example.invalid'}
 _DK05_B = {'recordID': '2', 'ct08': 'NGUOI LAO DONG GIA LAP B', 'ct09': '1985-01-01', 'ct10_ma': '1', 'ct10': 'Nữ', 'ct11_ma': 'VN', 'ct11': 'Việt Nam',
-           'songNuocNgoai': 'false', 'cmndKeKhaiSai': 'true', 'soDinhDanh': '999085000002', 'ct13': '999085000002',
+           'songNuocNgoai': 'false', 'cmndKeKhaiSai': 'true', 'soDinhDanh': '999085000002', 'ct12_ma': '2080', 'ct12_ten': 'Thẻ CCCD', 'ct13': '999085000002',
            'DChokhau/ct18': 'SO 2 DUONG GIA LAP', 'DChokhau/ct19_ma': '103', 'DChokhau/ct19': 'Thành phố Hải Phòng', 'DChokhau/ct21_ma': '10309019',
            'DChokhau/ct21': 'Phường Đồ Sơn', 'DChokhau/ct22_ma': 'VN', 'DChokhau/ct22': 'Việt Nam', 'DCcutru/ct23': 'SO 3 DUONG GIA LAP', 'DCcutru/ct24_ma': '101',
            'DCcutru/ct24': 'Thành phố Hà Nội', 'DCcutru/ct26_ma': '10129088', 'DCcutru/ct26': 'Phường Tùng Thiện'}
 _DK05_JP = {'recordID': '1', 'ct08': 'NGUOI NUOC NGOAI GIA LAP', 'ct09': '1980-06-20', 'ct10_ma': '2', 'ct10': 'Nam', 'ct11_ma': 'JP', 'ct11': 'Nhật',
-            'songNuocNgoai': 'false', 'cmndKeKhaiSai': 'false', 'ct13': 'TZ0000001', 'ct14': '2020-02-01', 'ct15_ma': 'JP', 'ct15_ten': 'Nhật',
+            'songNuocNgoai': 'false', 'cmndKeKhaiSai': 'false', 'ct12_ma': '1020', 'ct12_ten': 'Hộ chiếu', 'ct13': 'TZ0000001', 'ct14': '2020-02-01', 'ct15_ma': 'JP', 'ct15_ten': 'Nhật',
             'DChokhau/ct18': '1 CHOME GIA LAP', 'DChokhau/ct22_ma': 'JP', 'DChokhau/ct22': 'Nhật', 'DCcutru/ct23': 'SO 4 DUONG GIA LAP', 'DCcutru/ct24_ma': '101',
             'DCcutru/ct24': 'Thành phố Hà Nội', 'DCcutru/ct26_ma': '10129089', 'DCcutru/ct26': 'Xã Đoài Phương'}
 _DK05_C1 = {'recordID': '1', 'ct07': '9999999901', 'ct09': '1990-04-15', 'ct10_ma': '2', 'ct10': 'Nam', 'ct11_ma': 'VN', 'ct11': 'Việt Nam',
-            'songNuocNgoai': 'false', 'cmndKeKhaiSai': 'false', 'soDinhDanh': '999099000001', 'ct13': '999099000001',
+            'songNuocNgoai': 'false', 'cmndKeKhaiSai': 'false', 'soDinhDanh': '999099000001', 'ct12_ma': '2080', 'ct12_ten': 'Thẻ CCCD', 'ct13': '999099000001',
             'DCcutru/ct23': 'SO 5 DUONG GIA LAP', 'DCcutru/ct24_ma': '101', 'DCcutru/ct24': 'Thành phố Hà Nội', 'DCcutru/ct26_ma': '10131090', 'DCcutru/ct26': 'Xã Phúc Thọ'}
 _DK05_C2 = {'recordID': '2', 'ct07': '9999999919', 'ct09': '1985-01-01', 'ct10_ma': '1', 'ct10': 'Nữ', 'ct11_ma': 'VN', 'ct11': 'Việt Nam',
-            'songNuocNgoai': 'false', 'cmndKeKhaiSai': 'false', 'soDinhDanh': '999085000002', 'ct13': '999085000002',
+            'songNuocNgoai': 'false', 'cmndKeKhaiSai': 'false', 'soDinhDanh': '999085000002', 'ct12_ma': '2080', 'ct12_ten': 'Thẻ CCCD', 'ct13': '999085000002',
             'DChokhau/ct18': 'SO 6 DUONG GIA LAP', 'DChokhau/ct19_ma': '101', 'DChokhau/ct19': 'Thành phố Hà Nội', 'DChokhau/ct21_ma': '10131091',
             'DChokhau/ct21': 'Xã Phúc Lộc', 'DChokhau/ct22_ma': 'VN', 'DChokhau/ct22': 'Việt Nam'}
 # case -> (dangKyThue, thayDoiTTin, rows). 'Đăng ký thuế' or 'Thay đổi thông tin' (static check boxes written 1 / 0 by the web; the
@@ -446,26 +449,28 @@ DK20_TEMPLATE = '(Kèm theo Thông tư số 86/2024/TT-BTC ngày 23/12/2024 củ
 DK20_SCHEMA = 'Validate/20_TH_DK_TCT_TT86_283.xsd'
 # Synthetic dependants: 'GIA LAP' names and streets, MSTs 99999999xx with the HTKK check digit, số định danh 999… (no province code
 # 999), passport TZ0000002; catalogue names of HTKK 5.8.5 (Catalogue_Quoc_Gia_full, Dia_Ban_*_Moi, the M6 QHNNT relation list).
+# CT6/ct6_ma / ct6_ten are the hidden formulas AC40 / AN40 of 20_TH_DK_TCT_TT86_283.xls (as B2 ct12_ma / ct12_ten; release 47245010494,
+# runs 47249890769, 47249893075, 47249895829). The mục II row's recordID is 1 on the web (ProcessXMLNode numbers the STT column).
 _DK20_A = {'recordID': '1', 'ct2': 'NGUOI PHU THUOC GIA LAP A', 'ct3': '2015-04-15', 'ct5_ma': 'VN', 'ct5': 'Việt Nam', 'songNuocNgoai': 'false',
-           'cmndKeKhaiSai': 'false', 'soDinhDanh': '999015000001', 'CT6/ct6_soGiayTo': '999015000001',
+           'cmndKeKhaiSai': 'false', 'soDinhDanh': '999015000001', 'CT6/ct6_ma': '2080', 'CT6/ct6_ten': 'Thẻ CCCD', 'CT6/ct6_soGiayTo': '999015000001',
            'DCThuongTru/ct25': 'SO 1 DUONG GIA LAP', 'DCThuongTru/ct26_ma': '101', 'DCThuongTru/ct26': 'Thành phố Hà Nội', 'DCThuongTru/ct28_ma': '10129087',
            'DCThuongTru/ct28': 'Phường Sơn Tây', 'DCHienTai/ct29': 'SO 1 DUONG GIA LAP', 'DCHienTai/ct30_ma': '101', 'DCHienTai/ct30': 'Thành phố Hà Nội',
            'DCHienTai/ct32_ma': '10129087', 'DCHienTai/ct32': 'Phường Sơn Tây', 'ct7_ma': '01', 'ct7': 'Con', 'ct8': 'NGUOI LAO DONG GIA LAP A',
            'ct9': '9999999901', 'tuThangGiamTru': '01/2026'}
 _DK20_B = {'recordID': '2', 'ct2': 'NGUOI PHU THUOC GIA LAP B', 'ct3': '1988-01-01', 'ct5_ma': 'VN', 'ct5': 'Việt Nam', 'songNuocNgoai': 'false',
-           'cmndKeKhaiSai': 'false', 'soDinhDanh': '999088000002', 'CT6/ct6_soGiayTo': '999088000002',
+           'cmndKeKhaiSai': 'false', 'soDinhDanh': '999088000002', 'CT6/ct6_ma': '2080', 'CT6/ct6_ten': 'Thẻ CCCD', 'CT6/ct6_soGiayTo': '999088000002',
            'DCThuongTru/ct25': 'SO 2 DUONG GIA LAP', 'DCThuongTru/ct26_ma': '103', 'DCThuongTru/ct26': 'Thành phố Hải Phòng', 'DCThuongTru/ct28_ma': '10309019',
            'DCThuongTru/ct28': 'Phường Đồ Sơn', 'DCHienTai/ct29': 'SO 3 DUONG GIA LAP', 'DCHienTai/ct30_ma': '101', 'DCHienTai/ct30': 'Thành phố Hà Nội',
            'DCHienTai/ct32_ma': '10129088', 'DCHienTai/ct32': 'Phường Tùng Thiện', 'ct7_ma': '02', 'ct7': 'Vợ/chồng', 'ct8': 'NGUOI LAO DONG GIA LAP A',
            'ct9': '9999999901', 'tuThangGiamTru': '03/2026', 'denThangGiamTru': '12/2026'}
 _DK20_JP = {'recordID': '1', 'ct2': 'NGUOI PHU THUOC NUOC NGOAI GIA LAP', 'ct3': '1960-06-20', 'ct5_ma': 'JP', 'ct5': 'Nhật', 'songNuocNgoai': 'false',
-            'cmndKeKhaiSai': 'false', 'CT6/ct6_soGiayTo': 'TZ0000002', 'CT6/ct6_ngayCap': '2020-02-01', 'CT6/ct6_noiCap_ma': 'JP', 'CT6/ct6_noiCap_ten': 'Nhật',
+            'cmndKeKhaiSai': 'false', 'CT6/ct6_ma': '1020', 'CT6/ct6_ten': 'Hộ chiếu', 'CT6/ct6_soGiayTo': 'TZ0000002', 'CT6/ct6_ngayCap': '2020-02-01', 'CT6/ct6_noiCap_ma': 'JP', 'CT6/ct6_noiCap_ten': 'Nhật',
             'DCThuongTru/ct25': 'SO 4 DUONG GIA LAP', 'DCThuongTru/ct26_ma': '101', 'DCThuongTru/ct26': 'Thành phố Hà Nội', 'DCThuongTru/ct28_ma': '10129089',
             'DCThuongTru/ct28': 'Xã Đoài Phương', 'DCHienTai/ct29': 'SO 4 DUONG GIA LAP', 'DCHienTai/ct30_ma': '101', 'DCHienTai/ct30': 'Thành phố Hà Nội',
             'DCHienTai/ct32_ma': '10129089', 'DCHienTai/ct32': 'Xã Đoài Phương', 'ct7_ma': '03', 'ct7': 'Cha/mẹ', 'ct8': 'NGUOI LAO DONG GIA LAP B',
             'ct9': '9999999919', 'tuThangGiamTru': '06/2026'}
 _DK20_C = {'recordID': '1', 'ct3': '2015-04-15', 'ct4': '9999999926', 'ct5_ma': 'VN', 'ct5': 'Việt Nam', 'songNuocNgoai': 'false', 'cmndKeKhaiSai': 'false',
-           'soDinhDanh': '999015000001', 'CT6/ct6_soGiayTo': '999015000001', 'DCHienTai/ct29': 'SO 5 DUONG GIA LAP', 'DCHienTai/ct30_ma': '101',
+           'soDinhDanh': '999015000001', 'CT6/ct6_ma': '2080', 'CT6/ct6_ten': 'Thẻ CCCD', 'CT6/ct6_soGiayTo': '999015000001', 'DCHienTai/ct29': 'SO 5 DUONG GIA LAP', 'DCHienTai/ct30_ma': '101',
            'DCHienTai/ct30': 'Thành phố Hà Nội', 'DCHienTai/ct32_ma': '10131090', 'DCHienTai/ct32': 'Xã Phúc Thọ', 'ct9': '9999999901', 'denThangGiamTru': '12/2026'}
 # case -> (dangKyThue, thayDoiTTin, rows), as DK05_ROWS.
 DK20_ROWS = {
