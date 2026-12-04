@@ -136,6 +136,35 @@ class WorkbookNativeCases(unittest.TestCase):
         with self.assertRaises(ValueError): w.validate(json.dumps(value, ensure_ascii=False).encode(), '5.8.5', 'tt99')
         with self.assertRaises(ValueError): w.validate(w.PLAN_TT99_FILE.read_bytes(), '5.8.5', 'tt99klt')
 
+    def test_tt133_plan_copy_is_the_reviewed_web_plan_on_the_585_oracle(self):
+        # Pinned to htkk_web data/htkk-workbook-native-cases-tt133-b01b-klt.json (work/w24): BCTC TT133 B01b-DNN (A5) and B01-DNNKLT (A6),
+        # XML 2.3.2, năm 2026; the năm 2026 synthetic header.
+        self.assertEqual(hashlib.sha256(w.PLAN_TT133_FILE.read_bytes()).hexdigest(), '61f8393709958aa98caa928ac4022f8bd56f601d077adde4284dc583c14f9533')
+        self.assertEqual([(c['caseId'], c['menuId'], c['selected']) for c in w.PLAN_TT133['cases']], [('BCTC133-B01b-basic-Y2026', 'A5', ['01-1', '01-4']), ('BCTC133-B01b-direct-Y2026', 'A5', ['01-1', '01-2', '01-4']), ('BCTC133-KLT-basic-Y2026', 'A6', ['01-1', '01-3']), ('BCTC133-KLT-direct-Y2026', 'A6', ['01-1', '01-2'])])
+        self.assertEqual(w.PLAN_TT133['header'], w.Y2026['header']); self.assertEqual(w.PLAN_TT133['createdDate'], w.Y2026['createdDate'])
+        for c in w.PLAN_TT133['cases']:
+            case = c['caseId']
+            self.assertEqual(registry.htkk_version(case), '5.8.5'); self.assertEqual(registry.driver(case), 'declaration-web-import-inspect')
+            self.assertIs(registry.CASES[case]['releaseGate'], False); self.assertEqual(registry.CASES[case]['unit']['menuId'], c['menuId'])
+            self.assertEqual(registry.CASES[case]['unit']['annexes'], c['selected'])
+        raw = w.PLAN_TT133_FILE.read_bytes()
+        def rejects(mutate, reason):
+            value = json.loads(raw); mutate(value)
+            with self.assertRaises(ValueError) as caught: w.validate(json.dumps(value, ensure_ascii=False).encode(), '5.8.5', 'tt133')
+            self.assertEqual(str(caught.exception), reason)
+        # CheckChonPlBctc: A5 needs BCKQHĐKD and BCĐTK (0485), A6 BCKQHĐKD (0486) and exactly one LCTT (0478, 0395).
+        rejects(lambda v: v['cases'][0].update(selected=['01-1']), 'WORKBOOK_CASE_0485')
+        rejects(lambda v: v['cases'][1].update(selected=['01-1', '01-2', '01-3', '01-4']), 'WORKBOOK_CASE_0485')
+        rejects(lambda v: v['cases'][2].update(selected=['01-1']), 'WORKBOOK_CASE_0486')
+        rejects(lambda v: v['cases'][3].update(selected=['01-2']), 'WORKBOOK_CASE_0486')
+        # A6 has no BCĐTK sheet.
+        rejects(lambda v: v['cases'][2].update(selected=['01-1', '01-3', '01-4']), 'WORKBOOK_CASE_POLICY')
+        rejects(lambda v: v['cases'][0].update(menuId='A2'), 'WORKBOOK_CASE_MENU')
+        rejects(lambda v: v['cases'].pop(), 'WORKBOOK_CASE_COVERAGE')
+        rejects(lambda v: v['header'].update(taxId='0100109106'), 'WORKBOOK_CASE_PRIVACY')
+        rejects(lambda v: v['cases'][0]['overrides']['01'].update(R41='12.5'), 'WORKBOOK_CASE_PRIVACY')
+        with self.assertRaises(ValueError): w.validate(w.PLAN_Y2026_FILE.read_bytes(), '5.8.5', 'tt133')
+
     def test_units_follow_menu_xml(self):
         self.assertEqual({k: (u['maTKhai'], u['xmlVersion'], u['kieuKy']) for k, u in w.UNITS.items()}, {'N8': ('892', '2.9.4', '11'), 'A2': ('683', '2.3.2', '26'), '78': ('402', '2.2.6', '26')})
         self.assertEqual(w.UNITS['N8']['menuChain'], ['101', '101_2', 'N8'])

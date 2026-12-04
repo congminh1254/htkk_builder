@@ -14,6 +14,8 @@ release/Pages/cohort/scoped evidence vẫn chỉ chờ 13 ca gate D1.
 | `BCTC200-LT-basic-Y2025` | `101 → 101_6 → 78` (TT200 2.2.6) | 26 | năm 2025, hoạt động liên tục | 01-1 (KQHĐSXKD), 01-3 (LCTTGT; HTKK 0478 cần đúng một LCTT) | 566 |
 | `BCTC99-LT-basic-Y2026`, `BCTC99-LT-direct-Y2026`, `BCTC99-LT-capital-Y2026` | `101 → 101_6 → U9` (BCTC TT99/2025 **3.0.5**, oracle **HTKK 5.8.5**) | 26 | năm 2026, hoạt động liên tục | 01-1 (KQHĐKD) và đúng một LCTT: 01-3 (LCTTGT) / 01-2 (LCTTTT) / 01-3 | 810 / 780 / 810 |
 | `BCTC99-KLT-basic-Y2026`, `BCTC99-KLT-direct-Y2026`, `BCTC99-KLT-capital-Y2026` | `101 → 101_6 → U9` (BCTC TT99/2025 **3.0.5**, oracle **HTKK 5.8.5**) | 26 | năm 2026, **không** đáp ứng giả định hoạt động liên tục | 01-1 (KQHĐKD) và đúng một LCTT: 01-3 / 01-2 / 01-3 | 810 / 780 / 810 |
+| `BCTC133-B01b-basic-Y2026`, `BCTC133-B01b-direct-Y2026` | `101 → 101_6 → A5` (BCTC B01b-DNN TT133 **2.3.2**, oracle **HTKK 5.8.5**) | 26 | năm 2026 | 01-1 (BCKQHĐKD), 01-4 (BCĐTK); ca direct thêm 01-2 (LCTTTT) | 1029 / 1101 |
+| `BCTC133-KLT-basic-Y2026`, `BCTC133-KLT-direct-Y2026` | `101 → 101_6 → A6` (BCTC B01-DNNKLT TT133 **2.3.2**, oracle **HTKK 5.8.5**) | 26 | năm 2026 | 01-1 (BCKQHĐKD) và đúng một LCTT: 01-3 / 01-2 | 309 / 276 |
 | `05KK-withheld-Q3-2026` | `101 → 101_11 → L7` (05/KK 2.9.3) | 19 | quý 3/2026 (tháng bị HTKK từ chối từ 4/2026, 0682) | — | 52 |
 | `05QTT-two-employees-Y2025` | `101 → 101_11 → B9` (05/QTT 2.9.3) | 12 | năm 2025 | 05-1, 05-3 | 145 |
 | `01CNKD-TT50-revenue-two-groups-Q3-2026` | `101 → 101_37 → U5` (01/CNKD 2.9.8) | 21 | quý 3/2026 | — | 257 |
@@ -77,6 +79,21 @@ ca chờ hai cờ false/true (`htkk_workbook_native_cases.TT99_KLT`). Driver (`H
 `chkQTNamDau_KhongHoatDongLienTuc` cho ca có `NotGoingConcern` và đòi ô đó hiện, đã tích, ô LT không tích. Chỉ lần chạy native mới
 trả lời được: HTKK có nhận nhập với ô KL tích không; V354 sau nhập (lệnh nhập không chạy `CellChange_0`) giữ số của tệp hay không;
 HTKK có ghi đúng cả hai báo cáo cùng cờ false/true không. Chưa chạy trên Windows.
+
+BCTC TT133 B01b-DNN (A5) và B01-DNNKLT (A6), W24 (`BCTC133-B01b-basic-Y2026`, `BCTC133-B01b-direct-Y2026`, `BCTC133-KLT-basic-Y2026`,
+`BCTC133-KLT-direct-Y2026`, non-gating, `htkkVersion` 5.8.5; adapter `133-b01b-dnn-2.3.2`, `133-b01b-dnn-2.3.2-lctttt`,
+`133-b01-dnnklt-2.3.2-lcttgt`, `133-b01-dnnklt-2.3.2-lctttt`; producer htkk_web `bctc133-b01b-*-y2026`, `bctc133-klt-*-y2026`; plan
+`scripts/htkk-workbook-native-cases-tt133-b01b-klt.json` = bản ghim của htkk_web `data/htkk-workbook-native-cases-tt133-b01b-klt.json`,
+sha256 `61f83937…`). Đọc tĩnh HTKK 5.8.5 (htkk_web `scripts/import-htkk-bctc133-b01b-klt-contract.py`): A5 là menu `BctcB01bTt133`
+(MaToKhai 684), A6 là menu `BctcB01KltTt133` (MaToKhai 685), cả hai XML 2.3.2, KieuKy 26, workbook, controls, mẫu `_xml_` và XSD giống
+5.8.1. Lớp `BctcB01bTt133Nckt232` / `BctcB01KltTt133Nckt232` là lớp của A2 với CellID khác; không có `ExportXML_n` nên `ngayKy` là
+ngày kết xuất (`EXPORT_DATES`). A6 là menu riêng: hộp kỳ không có ô hoạt động liên tục cho A6 (`SetLayoutToKhaiNamTuNgayDenNgayBCTC`
+chỉ hiện ô đó cho 78, 58, U9), nên driver đi đường A2 (`ContinuousOperation` false). `CheckChonPlBctc`: A5 thuộc nhánh "A2,A5"
+(0395, 0485: cần BCKQHĐKD và BCĐTK); A6 có nhánh riêng (0395, rồi 0486 thiếu BCKQHĐKD, rồi 0478 thiếu LCTT). A6 không có sheet
+BCĐTK. Không ô nào trong danh sách đổi dấu của `CellChange_0/2/3` giữ số dương (lệnh sửa ô của HTKK đổi số dương thành âm; lệnh
+nhập không chạy nó). Chỉ lần chạy native mới trả lời được: HTKK có nhận tệp và ghi lại đúng mọi lá của A5/A6 không (đặc biệt cây
+`PL_CDTK` của A5 và bảng B01-DNNKLT của A6), và hộp kỳ của A6 có nhận bộ phụ lục 01-1 + một LCTT như đọc tĩnh không. Chưa chạy
+trên Windows.
 
 N8 thuế suất C7 15% / 17% (`03TNDN-rate15-Y2025`, `03TNDN-rate17-Y2025`, non-gating, `htkkVersion` 5.8.2, adapter
 `03-tndn-2.9.4` như ca profit20; producer htkk_web `tndn03-rate15-y2025` / `tndn03-rate17-y2025`, plan

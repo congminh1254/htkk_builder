@@ -1,0 +1,253 @@
+{
+ "format": "htkk-workbook-native-case-plan-v1",
+ "htkkVersion": "5.8.5",
+ "nativeQualified": false,
+ "filingEnabled": false,
+ "driverImplemented": false,
+ "scope": "Synthetic web→HTKK cases for the BCTC TT133/2016 sets B01b-DNN (menu A5, BctcB01bTt133Nckt232) and B01-DNNKLT (menu A6, BctcB01KltTt133Nckt232, the set of a doanh nghiệp không đáp ứng giả định hoạt động liên tục), XML 2.3.2, năm tài chính 01/01/2026–31/12/2026, on the HTKK 5.8.5 oracle. Workbooks, controls, _xml_ templates and XSDs are the 5.8.1 files of data/htkk-workbook-xml-contracts.json (data/htkk-bctc133-b01b-klt-contract.json, scripts/import-htkk-bctc133-b01b-klt-contract.py). A6 is its own menu: the period dialog has no going-concern choice for it. A5 needs BCKQHĐKD and BCĐTK (0485), A6 BCKQHĐKD (0486) and exactly one LCTT (0478); at most one LCTT (0395). Cells of the CellChange_n sign-flip lists hold no positive number (HTKK negates one typed there). Only synthetic MST 9999999997. Expected values are the web engine result from source formulas; native evidence does not exist until the builder imports the draft XML into HTKK 5.8.5 and re-exports it. BCTC_TT133_B01B_RELEASED and BCTC_TT133_KLT_RELEASED stay false until they match.",
+ "header": {
+  "taxId": "9999999997",
+  "taxpayerName": "DỮ LIỆU GIẢ LẬP — KHÔNG NỘP THUẾ",
+  "signer": "Người thử nghiệm",
+  "signDate": "27/11/2026"
+ },
+ "createdDate": "2026-11-27",
+ "cases": [
+  {
+   "caseId": "BCTC133-B01b-basic-Y2026",
+   "menuId": "A5",
+   "xmlVersion": "2.3.2",
+   "period": {
+    "year": 2026,
+    "fromDate": "01/01/2026",
+    "toDate": "31/12/2026"
+   },
+   "selected": [
+    "01-1",
+    "01-4"
+   ],
+   "overrides": {
+    "01": {
+     "R41": "500000000",
+     "R43": "200000000",
+     "R47": "300000000",
+     "R66": "400000000",
+     "R81": "400000000",
+     "R98": "1000000000"
+    },
+    "01-1": {
+     "J22": "2000000000",
+     "J23": "50000000",
+     "J25": "1200000000"
+    },
+    "01-4": {
+     "P41": "100000000",
+     "X41": "50000000",
+     "T139": "100000000",
+     "AB139": "50000000"
+    }
+   },
+   "expected": {
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/SoCuoiNam/ct100": "1000000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/SoCuoiNam/ct110": "500000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/SoCuoiNam/ct120": "200000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/SoCuoiNam/ct200": "400000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/SoCuoiNam/ct220": "400000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/SoCuoiNam/ct300": "1400000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/SoCuoiNam/ct400": "400000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/SoCuoiNam/ct411": "400000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/SoCuoiNam/ct500": "1000000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/SoCuoiNam/ct600": "1400000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PL_KQHDSXKD/NamNay/ct10": "1950000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PL_KQHDSXKD/NamNay/ct20": "750000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PL_KQHDSXKD/NamNay/ct30": "750000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PL_KQHDSXKD/NamNay/ct60": "750000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PL_CDTK/SoDuCuoiKy/No/tongCong": "150000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PL_CDTK/SoDuCuoiKy/Co/ct411": "150000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PL_CDTK/SoDuCuoiKy/Co/tongCong": "150000000"
+   }
+  },
+  {
+   "caseId": "BCTC133-B01b-direct-Y2026",
+   "menuId": "A5",
+   "xmlVersion": "2.3.2",
+   "period": {
+    "year": 2026,
+    "fromDate": "01/01/2026",
+    "toDate": "31/12/2026"
+   },
+   "selected": [
+    "01-1",
+    "01-2",
+    "01-4"
+   ],
+   "overrides": {
+    "01": {
+     "R41": "900000000",
+     "W41": "100000000",
+     "R43": "200000000",
+     "R44": "-10000000",
+     "R66": "500000000",
+     "R67": "-100000000",
+     "W66": "500000000",
+     "W67": "-50000000",
+     "R82": "190000000",
+     "W82": "50000000",
+     "R98": "1000000000",
+     "W98": "500000000",
+     "R104": "300000000"
+    },
+    "01-1": {
+     "J22": "2000000000",
+     "J25": "1200000000",
+     "J28": "50000000",
+     "J29": "40000000",
+     "K22": "1500000000",
+     "K25": "1000000000"
+    },
+    "01-2": {
+     "R40": "2000000000",
+     "R41": "-1200000000",
+     "R63": "100000000"
+    },
+    "01-4": {
+     "P41": "100000000",
+     "X41": "50000000",
+     "T139": "100000000",
+     "AB139": "50000000"
+    }
+   },
+   "expected": {
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/SoCuoiNam/ct100": "1090000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/SoCuoiNam/ct122": "-10000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/SoCuoiNam/ct200": "400000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/SoCuoiNam/ct220": "400000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/SoCuoiNam/ct222": "-100000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/SoCuoiNam/ct300": "1490000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/SoCuoiNam/ct400": "190000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/SoCuoiNam/ct500": "1300000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/SoCuoiNam/ct600": "1490000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/SoDauNam/ct200": "450000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/SoDauNam/ct300": "550000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/SoDauNam/ct400": "50000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/SoDauNam/ct500": "500000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/SoDauNam/ct600": "550000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PL_KQHDSXKD/NamNay/ct10": "2000000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PL_KQHDSXKD/NamNay/ct20": "800000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PL_KQHDSXKD/NamNay/ct30": "750000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PL_KQHDSXKD/NamNay/ct60": "750000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PL_KQHDSXKD/NamTruoc/ct20": "500000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PL_LCTTTT/NamNay/ct20": "800000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PL_LCTTTT/NamNay/ct60": "100000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PL_LCTTTT/NamNay/ct70": "900000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PL_CDTK/SoDuCuoiKy/Co/ct411": "150000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PL_CDTK/SoDuCuoiKy/Co/tongCong": "150000000"
+   }
+  },
+  {
+   "caseId": "BCTC133-KLT-basic-Y2026",
+   "menuId": "A6",
+   "xmlVersion": "2.3.2",
+   "period": {
+    "year": 2026,
+    "fromDate": "01/01/2026",
+    "toDate": "31/12/2026"
+   },
+   "selected": [
+    "01-1",
+    "01-3"
+   ],
+   "overrides": {
+    "01": {
+     "R40": "600000000",
+     "R46": "300000000",
+     "R51": "100000000",
+     "R61": "200000000",
+     "R71": "800000000"
+    },
+    "01-1": {
+     "J22": "3000000000",
+     "J25": "2000000000"
+    },
+    "01-3": {
+     "R40": "1000000000"
+    }
+   },
+   "expected": {
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/SoCuoiNam/ct110": "600000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/SoCuoiNam/ct200": "1000000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/SoCuoiNam/ct300": "200000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/SoCuoiNam/ct400": "800000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/SoCuoiNam/ct411": "800000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/SoCuoiNam/ct500": "1000000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PL_KQHDSXKD/NamNay/ct10": "3000000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PL_KQHDSXKD/NamNay/ct20": "1000000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PL_KQHDSXKD/NamNay/ct30": "1000000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PL_KQHDSXKD/NamNay/ct60": "1000000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PL_LCTTGT/NamNay/ct20": "1000000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PL_LCTTGT/NamNay/ct70": "1000000000"
+   }
+  },
+  {
+   "caseId": "BCTC133-KLT-direct-Y2026",
+   "menuId": "A6",
+   "xmlVersion": "2.3.2",
+   "period": {
+    "year": 2026,
+    "fromDate": "01/01/2026",
+    "toDate": "31/12/2026"
+   },
+   "selected": [
+    "01-1",
+    "01-2"
+   ],
+   "overrides": {
+    "01": {
+     "R40": "700000000",
+     "W40": "200000000",
+     "R42": "100000000",
+     "R55": "300000000",
+     "W55": "300000000",
+     "R60": "150000000",
+     "W60": "100000000",
+     "R71": "800000000",
+     "W71": "400000000",
+     "R77": "150000000"
+    },
+    "01-1": {
+     "J22": "2500000000",
+     "J25": "2000000000",
+     "K22": "1000000000",
+     "K25": "800000000"
+    },
+    "01-2": {
+     "R40": "2500000000",
+     "R41": "-2000000000",
+     "R63": "200000000"
+    }
+   },
+   "expected": {
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/SoCuoiNam/ct110": "700000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/SoCuoiNam/ct120": "100000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/SoCuoiNam/ct200": "1100000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/SoCuoiNam/ct300": "150000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/SoCuoiNam/ct400": "950000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/SoCuoiNam/ct411": "800000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/SoCuoiNam/ct417": "150000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/SoCuoiNam/ct500": "1100000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/SoDauNam/ct200": "500000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/SoDauNam/ct300": "100000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/SoDauNam/ct400": "400000000",
+    "HSoThueDTu/HSoKhaiThue/CTieuTKhaiChinh/SoDauNam/ct500": "500000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PL_KQHDSXKD/NamNay/ct10": "2500000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PL_KQHDSXKD/NamNay/ct20": "500000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PL_KQHDSXKD/NamNay/ct30": "500000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PL_KQHDSXKD/NamNay/ct60": "500000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PL_KQHDSXKD/NamTruoc/ct20": "200000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PL_LCTTTT/NamNay/ct20": "500000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PL_LCTTTT/NamNay/ct60": "200000000",
+    "HSoThueDTu/HSoKhaiThue/PLuc/PL_LCTTTT/NamNay/ct70": "700000000"
+   }
+  }
+ ]
+}
