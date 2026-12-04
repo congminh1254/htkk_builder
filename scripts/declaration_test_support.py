@@ -81,7 +81,10 @@ def _tree(case_id, native=False, created=None):
     nnt = _add(tt, 'NNT'); _add(nnt, 'mst', d.MST); _add(nnt, 'tenNNT', d.NAME)
     main = _add(hs, 'CTieuTKhaiChinh')
     family = spec['family']
-    if family == 'workbook':
+    if family == 'tdktt':  # M1 01/DK-TĐKTT: the eight reviewed leaves in template order (the shared Filler pads the rest)
+        for name in d.TDKTT_ORDER:
+            _add(main, name, d.TDKTT_ROWS[case_id][name])
+    elif family == 'workbook':
         for path, value in d._workbook_expected[case_id].items():
             _path(root, path).text = value
     elif family == 'descriptor':
@@ -306,7 +309,7 @@ def declaration_fixture(case_id, native=False, created=None):
 def declaration_manifest(body, case_id, producer_sha=None, source='a' * 40):
     spec = d.case(case_id); c = registry.CASES[case_id]
     return {'format': c['format'], 'sourceRepository': 'htkk-net/htkk_web', 'sourceCommit': source, 'sourceVersion': '0.9.2', 'caseId': case_id,
-            'menuId': spec['menuId'], 'engine': spec['family'], 'xmlVersion': spec['xmlVersion'], 'schemaId': spec['schemaId'], 'annexes': c['unit']['annexes'],
+            'menuId': spec['menuId'], 'engine': spec.get('manifestEngine', spec['family']), 'xmlVersion': spec['xmlVersion'], 'schemaId': spec['schemaId'], 'annexes': c['unit']['annexes'],
             'inputsSynthetic': True, 'exporter': 'lib/htkk-declaration-engines.ts', 'producer': 'scripts/generate-htkk-declaration-reference.mjs',
             'producerSha256': producer_sha or hashlib.sha256(PRODUCER).hexdigest(), 'xmlSha256': hashlib.sha256(body).hexdigest(), 'bytes': len(body),
             'leafCount': spec['leafCount'], 'nativeQualified': False, 'filingEnabled': False,

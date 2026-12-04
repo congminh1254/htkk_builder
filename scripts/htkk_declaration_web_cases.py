@@ -496,6 +496,34 @@ def _dk20_case(producer, leaves, case_id):
     return _case(producer, 'M6', '1137', '2.8.3', DK20_SCHEMA, ('', '', '', ''), None, '2026-12-03', '2026-12-03', leaves, [], WORKBOOK_SERVICE, _dk20_texts(case_id))
 
 
+# 01/DK-TĐKTT (M1, văn bản đề nghị thay đổi kỳ tính thuế từ tháng sang quý; Menu.xml Class DkTdKtt01TT80, XML 3.0.8, MaToKhai 997,
+# KieuKy 24; W26, HTKK 5.8.5 oracle, non-gating; htkk_web DK_TDKTT01_RELEASED off): the standard TKhaiThue/NNT header with a KieuKy Y
+# period of the year (frmHTKKPeriod.GetPeriodInfo, KieuKy "24": kyKKhai = năm, 01/01 to 31/12) and eight CTieuTKhaiChinh leaves.
+# Independent oracle: the reviewed leaves below. mst_cu = NNT/mst (ExportXML_0 → FillDataMstCu); cqt_ma / cqt_ten are the hidden
+# formulas AE6 = TRIM(Header!V36), H6 = TRIM(Header!V37) of 01_DK_TDKTT_TT80_308.xls (the profile CQT 10129); ma_NganhNghe /
+# ten_NganhNghe a code and its name in Catalogue_nganhnghe.xml (codes end in "."; the name is "<code>-<tên>"); thue_GTGT / thue_TNCN
+# the static check boxes I26 / I28 (the web writes 1 / 0; the native run decides HTKK's spelling, so the native output is compared,
+# not validated against them); nam the cell J33. HTKK opens M1 only from 01/01 to 31/01 of the run day's year (Message.xml 0633) and
+# refuses a year before it (0638): the cases (năm 2027, ngày lập and ngày ký 01/01/2027) reach the sheet only in January 2027.
+TDKTT_NAME = 'VĂN BẢN ĐỀ NGHỊ THAY ĐỔI KỲ TÍNH THUẾ TỪ THÁNG SANG QUÝ (01/DK-TĐKTT)'
+TDKTT_SCHEMA = 'Validate/01_DK_TDKTT_TT80_308.xsd'
+_TDKTT = {'mst_cu': MST, 'cqt_ma': '10129', 'cqt_ten': 'Thuế cơ sở 16 Thành phố Hà Nội', 'nam': '2027'}
+TDKTT_ROWS = {
+    '01DKTDKTT-vat-Y2027': {**_TDKTT, 'ma_NganhNghe': 'A01110.', 'ten_NganhNghe': 'A01110.-Trồng lúa', 'thue_GTGT': '1', 'thue_TNCN': '0'},
+    '01DKTDKTT-pit-Y2027': {**_TDKTT, 'ma_NganhNghe': 'C10101.', 'ten_NganhNghe': 'C10101.-Giết mổ gia súc, gia cầm', 'thue_GTGT': '0', 'thue_TNCN': '1'},
+    '01DKTDKTT-vat-pit-Y2027': {**_TDKTT, 'ma_NganhNghe': 'C10500.', 'ten_NganhNghe': 'C10500.-Chế biến sữa và các sản phẩm từ sữa', 'thue_GTGT': '1', 'thue_TNCN': '1'},
+}
+TDKTT_ORDER = ('mst_cu', 'cqt_ma', 'cqt_ten', 'ma_NganhNghe', 'ten_NganhNghe', 'thue_GTGT', 'thue_TNCN', 'nam')
+
+
+def _tdktt_case(producer, case_id):
+    # 43 leaves: 4 service, 21 TKhaiThue (no DLyThue without an agent), 11 NNT, 8 CTieuTKhaiChinh (no PLuc: removed when empty).
+    # The web engine is 'dkthue' (htkk_web lib/htkk-declaration-dkthue.ts): the manifest names it; the oracle family here is 'tdktt'.
+    row = TDKTT_ROWS[case_id]
+    return {**_case(producer, 'M1', '997', '3.0.8', TDKTT_SCHEMA, ('Y', '2027', '01/01/2027', '31/12/2027'), None, '2027-01-01', '2027-01-01', 43, [], WORKBOOK_SERVICE,
+                    [TDKTT_NAME, TEMPLATE_TT89, ADDRESS, row['cqt_ten'], row['ma_NganhNghe'], row['ten_NganhNghe']]), 'manifestEngine': 'dkthue'}
+
+
 CASES = {
     '03TNDN-profit20-Y2025': _case('tndn03-profit20-y2025', 'N8', '892', '2.9.4', 'Validate/03_TNDN_TT80_294.xsd', ('Y', '2025', '01/01/2025', '31/12/2025'), None, '2026-03-20', '2026-03-20', 147, ['PLuc_03_1A_TNDN'], WORKBOOK_SERVICE,
                                    # Period default settlement case (AutoBindData_0) and the reviewed industry code (Header B25/B26).
@@ -927,6 +955,10 @@ CASES = {
     '20DKTH-TT86-register-two-dependants': _dk20_case('dk20-register-two-dependants', 117, '20DKTH-TT86-register-two-dependants'),
     '20DKTH-TT86-register-foreign-dependant': _dk20_case('dk20-register-foreign-dependant', 82, '20DKTH-TT86-register-foreign-dependant'),
     '20DKTH-TT86-change-one': _dk20_case('dk20-change-one', 82, '20DKTH-TT86-change-one'),
+    # W26 01/DK-TĐKTT (M1, htkk_web DK_TDKTT01_RELEASED off; non-gating, HTKK 5.8.5): Giá trị gia tăng, Thu nhập cá nhân, both.
+    '01DKTDKTT-vat-Y2027': _tdktt_case('dktdktt01-vat-y2027', '01DKTDKTT-vat-Y2027'),
+    '01DKTDKTT-pit-Y2027': _tdktt_case('dktdktt01-pit-y2027', '01DKTDKTT-pit-Y2027'),
+    '01DKTDKTT-vat-pit-Y2027': _tdktt_case('dktdktt01-vat-pit-y2027', '01DKTDKTT-vat-pit-Y2027'),
     # W24 BCTC TT133 B01b-DNN (A5, BctcB01bTt133Nckt232) and B01-DNNKLT (A6, BctcB01KltTt133Nckt232), XML 2.3.2 (htkk_web
     # data/htkk-workbook-native-cases-tt133-b01b-klt.json; BCTC_TT133_B01B_RELEASED / BCTC_TT133_KLT_RELEASED off; non-gating, HTKK 5.8.5).
     # As A2: no ExportXML_n, no control on TKhaiThue/ngayKy, so ngayKy is the export day (EXPORT_DATES). A6 has no PL_CDTK.
@@ -956,14 +988,14 @@ EXPORT_DATES.update({_id: (TK + 'ngayKy',) for _id in ('BCTC133-B01b-basic-Y2026
 for _id, _c in CASES.items():
     _c['caseId'] = _id
     _c['exportDates'] = EXPORT_DATES.get(_id, ())
-    _c['family'] = 'cnkd' if _id in hkd_design.CASES else 'descriptor' if _id in _descriptor_expected else 'dkthue' if _id in DKTHUE_ROWS else 'workbook'
+    _c['family'] = 'cnkd' if _id in hkd_design.CASES else 'descriptor' if _id in _descriptor_expected else 'dkthue' if _id in DKTHUE_ROWS else 'tdktt' if _id in TDKTT_ROWS else 'workbook'
     if _c['family'] == 'workbook' and _id not in _workbook_expected:
         raise ValueError('DECLARATION_CASE_POLICY')
 
 
 # Cases whose web manifest names the HTKK oracle ('htkkVersion', htkk_web generate-htkk-declaration-reference.mjs writes
 # it only for a case whose spec carries it). The value must equal the registry case htkkVersion (fetch validate_manifest).
-MANIFEST_HTKK_VERSION_CASES = frozenset({'BCTC133-B01b-basic-Y2026', 'BCTC133-B01b-direct-Y2026', 'BCTC133-KLT-basic-Y2026', 'BCTC133-KLT-direct-Y2026', '20DKTH-TT86-register-two-dependants', '20DKTH-TT86-register-foreign-dependant', '20DKTH-TT86-change-one', '01GTGT-TT89-pl018-5pct-tables-rows-M10-2026', '01GTGT-TT89-pl018-xk-tables-rows-M10-2026', '01GTGT-TT89-pl018-gt-offset-rows-M10-2026', '05DKTH-TT90-register-two-residents', '05DKTH-TT90-register-foreigner', '05DKTH-TT90-change-two', '01GTGT-TT89-pl018-5pct-tables-M10-2026', '01GTGT-TT89-pl018-xk-tables-M10-2026', '01GTGT-TT89-pl018-gt-offset-M10-2026', '01GTGT-TT89-pl017-M10-2026', '01GTGT-TT89-pl017-dvvt-M10-2026', '01GTGT-TT89-pl017-one-branch-M10-2026', '05QTT-dissolution-M06-2026', '03TNDN-annex033b-cung-tinh-Y2026', '03TNDN-annex033b-khac-tinh-Y2026', '03TNDN-annex033c-lao-dong-nu-Y2026', '03TNDN-annex033c-khac-tinh-Y2026', '03TNDN-annex033d-chuyen-giao-khcn-Y2026', '03TNDN-annex033d-khac-tinh-Y2026', '03TNDN-annex033a-cung-tinh-Y2026', '03TNDN-annex033a-khac-tinh-Y2026', '03TNDN-annex038-two-sites-Y2026', '03TNDN-annex038-head-office-Y2026', '03TNDN-annex038-rounding-Y2026', '03TNDN-annex034-one-country-Y2026', '03TNDN-annex034-two-countries-Y2026', '03TNDN-annex034-capped-Y2026', '03TNDN-profit20-Y2026', '03TNDN-rate15-Y2026', 'BCTC133-B01a-basic-Y2026', 'BCTC200-LT-basic-Y2026', '05QTT-two-employees-Y2026', 'BCTC99-LT-basic-Y2026', 'BCTC99-LT-direct-Y2026', 'BCTC99-LT-capital-Y2026', 'BCTC99-KLT-basic-Y2026', 'BCTC99-KLT-direct-Y2026', 'BCTC99-KLT-capital-Y2026', '01GTGT-TT89-full-M10-2026', '01GTGT-TT89-pl012-M10-2026', '01GTGT-TT89-pl018-xk-M10-2026', '01GTGT-TT89-pl018-gt-M10-2026', '01GTGT-TT89-pl018-5pct-M10-2026', '01GTGT-TT89-other-province-M10-2026', '01GTGT-TT89-nq204-M10-2026', '01GTGT-TT89-pl016-cssx-M10-2026', '01GTGT-TT89-pl016-cssx-ratio-M10-2026', '01GTGT-TT89-pl016-dtvt-M10-2026', '01GTGT-TT89-nq204-M12-2026', '05KK-TT89-withheld-Q4-2026', '03TNDN-rate15-Y2025', '03TNDN-rate17-Y2025', '05KK-PBT-two-provinces-Q3-2026', '05KK-TT89-PBT-two-provinces-Q4-2026', '02QTT-refund-transfer-Y2025', '02QTT-dependants-Y2026', '02QTT-refund-transfer-Y2026', '01TTS-individual-one-contract-Y2025', '01TTS-individual-two-contracts-Y2025', '01TTS-organization-two-individuals-Q3-2026', '01TTS-organization-monthly-M10-2026', '01TTS-declared-changed-Y2025', '01TTS-organization-declared-M10-2026', '01TTS-partial-months-Y2025', '01TTS-organization-partial-month-M10-2026', '01TTS-mixed-declared-first-Y2025', '01TTS-organization-declared-Q4-2026', '01TTS-organization-partial-months-Q4-2026', '04GTGT-TT80-one-group-M09-2026', '04GTGT-TT80-quarter-Q3-2026', '04GTGT-TT80-four-groups-rounding-M08-2026', '04GTGT-TT80-reduction-annex-Q2-2026', '04GTGT-TT89-one-group-M10-2026', '04GTGT-TT89-quarter-Q4-2026', '04GTGT-TT89-four-groups-rounding-M10-2026', '04GTGT-TT89-reduction-annex-M10-2026', '01GTGT-TT89-zero-M10-2026', '01GTGT-TT89-sale10-M10-2026', '01GTGT-TT89-quarter-Q4-2026', '01GTGT-TT89-no-activity-M11-2026', '01GTGT-TT89-full-M12-2026', '02NTNN-TT89-two-annexes-to-07-10-2026', '04NTNN-TT89-one-subcontractor-to-07-10-2026', '01NTNN-NCCNN-entry-part-II1-M10-2026', '01NTNN-NCCNN-entry-part-II2-M10-2026', '01NTNN-NCCNN-entry-future-contract-M10-2026', '02NTNN-TT80-two-annexes-to-06-10-2026', '04NTNN-TT80-one-subcontractor-to-06-10-2026', '02NTNN-TT89-two-annexes-from-01-06-2026', '04NTNN-TT89-one-subcontractor-from-01-06-2026', '01TCKT-310-hop-tac-kd-two-individuals-Q4-2026', '01TCKT-310-bds-three-lessors-M10-2026', '01TCKT-310-bds-occurrence-D15-10-2026', '01TCKT-310-pl-nq43-hop-tac-kd-Q4-2026', '01TCKT-310-bds-other-province-M10-2026', '01TCKT-310-rates-midpoint-Q4-2026', '01TCKT-310-rate-half-percent-Q4-2026'})
+MANIFEST_HTKK_VERSION_CASES = frozenset({'01DKTDKTT-vat-Y2027', '01DKTDKTT-pit-Y2027', '01DKTDKTT-vat-pit-Y2027', 'BCTC133-B01b-basic-Y2026', 'BCTC133-B01b-direct-Y2026', 'BCTC133-KLT-basic-Y2026', 'BCTC133-KLT-direct-Y2026', '20DKTH-TT86-register-two-dependants', '20DKTH-TT86-register-foreign-dependant', '20DKTH-TT86-change-one', '01GTGT-TT89-pl018-5pct-tables-rows-M10-2026', '01GTGT-TT89-pl018-xk-tables-rows-M10-2026', '01GTGT-TT89-pl018-gt-offset-rows-M10-2026', '05DKTH-TT90-register-two-residents', '05DKTH-TT90-register-foreigner', '05DKTH-TT90-change-two', '01GTGT-TT89-pl018-5pct-tables-M10-2026', '01GTGT-TT89-pl018-xk-tables-M10-2026', '01GTGT-TT89-pl018-gt-offset-M10-2026', '01GTGT-TT89-pl017-M10-2026', '01GTGT-TT89-pl017-dvvt-M10-2026', '01GTGT-TT89-pl017-one-branch-M10-2026', '05QTT-dissolution-M06-2026', '03TNDN-annex033b-cung-tinh-Y2026', '03TNDN-annex033b-khac-tinh-Y2026', '03TNDN-annex033c-lao-dong-nu-Y2026', '03TNDN-annex033c-khac-tinh-Y2026', '03TNDN-annex033d-chuyen-giao-khcn-Y2026', '03TNDN-annex033d-khac-tinh-Y2026', '03TNDN-annex033a-cung-tinh-Y2026', '03TNDN-annex033a-khac-tinh-Y2026', '03TNDN-annex038-two-sites-Y2026', '03TNDN-annex038-head-office-Y2026', '03TNDN-annex038-rounding-Y2026', '03TNDN-annex034-one-country-Y2026', '03TNDN-annex034-two-countries-Y2026', '03TNDN-annex034-capped-Y2026', '03TNDN-profit20-Y2026', '03TNDN-rate15-Y2026', 'BCTC133-B01a-basic-Y2026', 'BCTC200-LT-basic-Y2026', '05QTT-two-employees-Y2026', 'BCTC99-LT-basic-Y2026', 'BCTC99-LT-direct-Y2026', 'BCTC99-LT-capital-Y2026', 'BCTC99-KLT-basic-Y2026', 'BCTC99-KLT-direct-Y2026', 'BCTC99-KLT-capital-Y2026', '01GTGT-TT89-full-M10-2026', '01GTGT-TT89-pl012-M10-2026', '01GTGT-TT89-pl018-xk-M10-2026', '01GTGT-TT89-pl018-gt-M10-2026', '01GTGT-TT89-pl018-5pct-M10-2026', '01GTGT-TT89-other-province-M10-2026', '01GTGT-TT89-nq204-M10-2026', '01GTGT-TT89-pl016-cssx-M10-2026', '01GTGT-TT89-pl016-cssx-ratio-M10-2026', '01GTGT-TT89-pl016-dtvt-M10-2026', '01GTGT-TT89-nq204-M12-2026', '05KK-TT89-withheld-Q4-2026', '03TNDN-rate15-Y2025', '03TNDN-rate17-Y2025', '05KK-PBT-two-provinces-Q3-2026', '05KK-TT89-PBT-two-provinces-Q4-2026', '02QTT-refund-transfer-Y2025', '02QTT-dependants-Y2026', '02QTT-refund-transfer-Y2026', '01TTS-individual-one-contract-Y2025', '01TTS-individual-two-contracts-Y2025', '01TTS-organization-two-individuals-Q3-2026', '01TTS-organization-monthly-M10-2026', '01TTS-declared-changed-Y2025', '01TTS-organization-declared-M10-2026', '01TTS-partial-months-Y2025', '01TTS-organization-partial-month-M10-2026', '01TTS-mixed-declared-first-Y2025', '01TTS-organization-declared-Q4-2026', '01TTS-organization-partial-months-Q4-2026', '04GTGT-TT80-one-group-M09-2026', '04GTGT-TT80-quarter-Q3-2026', '04GTGT-TT80-four-groups-rounding-M08-2026', '04GTGT-TT80-reduction-annex-Q2-2026', '04GTGT-TT89-one-group-M10-2026', '04GTGT-TT89-quarter-Q4-2026', '04GTGT-TT89-four-groups-rounding-M10-2026', '04GTGT-TT89-reduction-annex-M10-2026', '01GTGT-TT89-zero-M10-2026', '01GTGT-TT89-sale10-M10-2026', '01GTGT-TT89-quarter-Q4-2026', '01GTGT-TT89-no-activity-M11-2026', '01GTGT-TT89-full-M12-2026', '02NTNN-TT89-two-annexes-to-07-10-2026', '04NTNN-TT89-one-subcontractor-to-07-10-2026', '01NTNN-NCCNN-entry-part-II1-M10-2026', '01NTNN-NCCNN-entry-part-II2-M10-2026', '01NTNN-NCCNN-entry-future-contract-M10-2026', '02NTNN-TT80-two-annexes-to-06-10-2026', '04NTNN-TT80-one-subcontractor-to-06-10-2026', '02NTNN-TT89-two-annexes-from-01-06-2026', '04NTNN-TT89-one-subcontractor-from-01-06-2026', '01TCKT-310-hop-tac-kd-two-individuals-Q4-2026', '01TCKT-310-bds-three-lessors-M10-2026', '01TCKT-310-bds-occurrence-D15-10-2026', '01TCKT-310-pl-nq43-hop-tac-kd-Q4-2026', '01TCKT-310-bds-other-province-M10-2026', '01TCKT-310-rates-midpoint-Q4-2026', '01TCKT-310-rate-half-percent-Q4-2026'})
 
 
 def is_case(case_id):
@@ -1136,6 +1168,17 @@ def _dkthue(case_id, root):
             reject('VALUE')
     for element in main.findall('{%s}%s' % (NS, hidden)) if hidden else ():
         if any(value != '' and path.split('/', 1)[1] != 'recordID' for path, value in leaves(element)):
+            reject('VALUE')
+
+
+def _tdktt(case_id, root):
+    """M1: each of the eight CTieuTKhaiChinh leaves occurs once, directly under CTieuTKhaiChinh, with the reviewed value (the leaf
+    count of the case bounds the rest)."""
+    main = root.find('./{%s}HSoKhaiThue/{%s}CTieuTKhaiChinh' % (NS, NS))
+    if main is None:
+        reject('STRUCTURE')
+    for name in TDKTT_ORDER:
+        if [leaf_text(n) for n in main.findall('{%s}%s' % (NS, name))] != [TDKTT_ROWS[case_id][name]]:
             reject('VALUE')
 
 
@@ -2257,6 +2300,8 @@ def _expected(case_id, spec, root, items, raw):
             _gtgt01_tt89(case_id, root)
     elif family == 'dkthue':
         _dkthue(case_id, root)
+    elif family == 'tdktt':
+        _tdktt(case_id, root)
     else:
         try:
             hkd_design.validate_case_xml(case_id, raw)

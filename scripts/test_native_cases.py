@@ -5,12 +5,15 @@ ROOT=pathlib.Path(__file__).parent
 def load(name,file):
  spec=importlib.util.spec_from_file_location(name,ROOT/file);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);return module
 d=load('native_dispatch_test','dispatch-native-cases.py');r=load('native_report_test','report-native-case.py')
-def document():return {'format':'htkk-web-input-publication-v2','sourceCommit':'a'*40,'requestId':'4242','planSha256':'f'*64,'cases':[{'caseId':case,'artifactCommit':letter*40} for case,letter in zip(d.CASES,('b','c','d','e','f','1','2','3','4','5','6','7','8','9','0','a','b','c','d','e','f','1','2','3','4','5','6','7','8','9','0','a','b','c','d','e','f','1','2','3','4','5','6','7','f','1','2','3','4','5','6','7','8','9','a','b','c','d','e','f','1','2','3','1','2','3','4','5','6','7','8','9','a','b','c','9','1','2','3','4','5','6','7','a','b','c','d','e','f','1','2','3','8','9','a','b','c','d','e','f','4','5','6','7','8','9','0','8','9','a','b','1','2','3','4','5','6','7','8','9','0','a','b','c','d','e','f','5','6','7','8','9','a','b','6','7','8','9','a','b','c','d','a','b','c','d','2','4','6','8','3','5','7','9','b','d','f','3','4','5','6','7','8','1','2','3','a','b','c','d','e','f','1','1','3','5','7','9','a','c','e','0','2','3','4','5','6','7','8','9','0','a','b','c','d','2','3','4','5','6','7','8','1','2','3','4','5','6','7','8','9','a','b','c','d','e','f','0','1','2','3','4','5','6','7','8','9','a','b','c','d','e','f','1','2','3','4','b','c','d','e','f','1','2','1','2','3','4','5','6','7','8','9','a','b','c','d','e','f','0','1','2','3','a','b','a','b','c','d','e','0','1','2','3','4','5','6','7','8','9','a','b','c','d','e','f','4','5','6','7','8','9','a','b','c','d','e','f','1','2','3','4','5','6','7','8','9','0','a','b','c','d'))]}
+def document():return {'format':'htkk-web-input-publication-v2','sourceCommit':'a'*40,'requestId':'4242','planSha256':'f'*64,'cases':[{'caseId':case,'artifactCommit':letter*40} for case,letter in zip(d.CASES,('b','c','d','e','f','1','2','3','4','5','6','7','8','9','0','a','b','c','d','e','f','1','2','3','4','5','6','7','8','9','0','a','b','c','d','e','f','1','2','3','4','5','6','7','f','1','2','3','4','5','6','7','8','9','a','b','c','d','e','f','1','2','3','1','2','3','4','5','6','7','8','9','a','b','c','9','1','2','3','4','5','6','7','a','b','c','d','e','f','1','2','3','8','9','a','b','c','d','e','f','4','5','6','7','8','9','0','8','9','a','b','1','2','3','4','5','6','7','8','9','0','a','b','c','d','e','f','5','6','7','8','9','a','b','6','7','8','9','a','b','c','d','a','b','c','d','2','4','6','8','3','5','7','9','b','d','f','3','4','5','6','7','8','1','2','3','a','b','c','d','e','f','1','1','3','5','7','9','a','c','e','0','2','3','4','5','6','7','8','9','0','a','b','c','d','2','3','4','5','6','7','8','1','2','3','4','5','6','7','8','9','a','b','c','d','e','f','0','1','2','3','4','5','6','7','8','9','a','b','c','d','e','f','1','2','3','4','b','c','d','e','f','1','2','1','2','3','4','5','6','7','8','9','a','b','c','d','e','f','0','1','2','3','a','b','a','b','c','d','e','0','1','2','3','4','5','6','7','8','9','a','b','c','d','e','f','4','5','6','7','8','9','a','b','c','d','e','f','1','2','3','4','5','6','7','8','9','0','a','b','c','d','e','f','1'))]}
 import datetime
 DECEMBER=datetime.datetime(2026,12,1,0,0,5,tzinfo=datetime.timezone.utc)
 NOVEMBER=datetime.datetime(2026,11,30,23,59,59,tzinfo=datetime.timezone.utc)
 # W9: the năm 2026 03/TNDN bổ sung cases sign on 04/01/2027 (after the year they amend) and wait for that day.
 JANUARY=datetime.datetime(2027,1,4,0,0,5,tzinfo=datetime.timezone.utc)
+# W26: 01/DK-TĐKTT (M1) năm 2027: btnDongY_Click opens M1 only from 01/01 to 31/01 of the run day (0633) and for a year not before
+# the run day's year (0638), so the cases wait for 01/01/2027.
+TDKTT_2027={'01DKTDKTT-vat-Y2027','01DKTDKTT-pit-Y2027','01DKTDKTT-vat-pit-Y2027'}
 KHBS_2027={'03TNDN-khbs-increase-Y2026','03TNDN-khbs-annex-values-Y2026','03TNDN-khbs-rate-change-Y2026','03TNDN-khbs-header-industry-Y2026','03TNDN-khbs-annex034-Y2026',
  # W15: 03/TNDN KHBS with one ưu đãi annex 03-3A…03-3D, the same ngày lập 04/01/2027.
  '03TNDN-khbs-annex033a-Y2026','03TNDN-khbs-annex033b-values-Y2026','03TNDN-khbs-annex033c-Y2026','03TNDN-khbs-annex033d-values-Y2026'}
@@ -29,11 +32,14 @@ class NativeCases(unittest.TestCase):
   deferred={c for c,v in d.case_registry.CASES.items() if 'notBefore' in v}
   # 01/GTGT TT89 tháng 12/2026: frmHTKKPeriod.CheckPeriod refuses a month after DateTime.Today.Month (0044).
   # 05/QTT năm 2026 (B9, KieuKy 12): the same CheckTuThangDenThang 0471 as 02/QTT.
-  self.assertEqual(deferred,{'02QTT-dependants-Y2026','02QTT-refund-transfer-Y2026','01GTGT-TT89-full-M12-2026','01GTGT-TT89-nq204-M12-2026','05QTT-two-employees-Y2026'}|KHBS_2027)
+  self.assertEqual(deferred,{'02QTT-dependants-Y2026','02QTT-refund-transfer-Y2026','01GTGT-TT89-full-M12-2026','01GTGT-TT89-nq204-M12-2026','05QTT-two-employees-Y2026'}|KHBS_2027|TDKTT_2027)
+  for case in TDKTT_2027:
+   self.assertEqual(d.case_registry.CASES[case]['notBefore'],'2027-01-01');self.assertIs(d.case_registry.CASES[case]['releaseGate'],False)
+   self.assertEqual(d.deferred(case,DECEMBER),'2027-01-01');self.assertIsNone(d.deferred(case,JANUARY))
   for case in KHBS_2027:
    self.assertEqual(d.case_registry.CASES[case]['notBefore'],'2027-01-04');self.assertIs(d.case_registry.CASES[case]['releaseGate'],False)
    self.assertEqual(d.deferred(case,DECEMBER),'2027-01-04');self.assertIsNone(d.deferred(case,JANUARY))
-  for case in deferred-KHBS_2027:
+  for case in deferred-KHBS_2027-TDKTT_2027:
    self.assertEqual(d.case_registry.CASES[case]['notBefore'],'2026-12-01');self.assertIs(d.case_registry.CASES[case]['releaseGate'],False)
    self.assertEqual(d.deferred(case,NOVEMBER),'2026-12-01');self.assertIsNone(d.deferred(case,DECEMBER))
    # The UTC day decides: 01/12 00:30 in Hà Nội is still 30/11 UTC.

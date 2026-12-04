@@ -273,6 +273,11 @@ TRUSTED_ADAPTERS={
  # 20-ĐK-TH-TCT (M6 2.8.3, Tncn20DkThTct, người phụ thuộc; W22, htkk_web DK_TH_TCT20_RELEASED): KieuKy 8 like B2 (SetLayoutToKhaiNamNone,
  # year box only, no KyKKhaiThue); Menu.xml entry and resources identical in 5.8.1 to 5.8.5.
  '20-dk-th-tct-2.8.3':_declaration('M6','2.8.3',{'none':('2026',)},[]),
+ # 01/DK-TĐKTT (M1 3.0.8, DkTdKtt01TT80, đề nghị thay đổi kỳ tính thuế từ tháng sang quý; W26, htkk_web DK_TDKTT01_RELEASED): KieuKy 24 →
+ # SetLayoutToKhaiNamNone (the năm box and, for M1, the Lần đầu/Bổ sung panel); GetPeriodInfo gives KieuKy Y, kyKKhai = năm, 01/01 to
+ # 31/12: period 'year'. btnDongY_Click refuses M1 from 01/02 of the run day (0633) and for a year before its year (0638), so the
+ # year 2027 cases reach the sheet only in January 2027. Menu.xml entry and resources identical in 5.8.1 to 5.8.5.
+ '01-dk-tdktt-3.0.8':{**_declaration('M1','3.0.8',{'year':('2027',)},[]),'htkkVersion':'5.8.5'},
  # The same on HTKK 5.8.5, whose period dialog sets the CQT nơi nộp from the property's xã (web TCKT01_PROPERTY_TAX_OFFICE_RELEASED;
  # registry periodLocation of the case; the Y7 workbook of 5.8.5 is pinned per release in htkk-oracle-baselines.json).
  '01-tckt-tt89-3.1.0-bk2-585':{**_declaration('Y7','3.1.0',{'month':('10/2026',)},['01-2']),'htkkVersion':'5.8.5'},

@@ -173,7 +173,7 @@ def validate_manifest(body):
  variable={'sourceCommit','producerSha256','xmlSha256','bytes'}
  if declaration.is_case(case):
   spec=declaration.case(case);c=case_registry.CASES[case]
-  fixed.update(exporter='lib/htkk-declaration-engines.ts',producer=DECLARATION_PRODUCER,menuId=spec['menuId'],engine=spec['family'],xmlVersion=spec['xmlVersion'],schemaId=spec['schemaId'],annexes=c['unit']['annexes'],leafCount=spec['leafCount'],nativeQualified=False,filingEnabled=False)
+  fixed.update(exporter='lib/htkk-declaration-engines.ts',producer=DECLARATION_PRODUCER,menuId=spec['menuId'],engine=spec.get('manifestEngine',spec['family']),xmlVersion=spec['xmlVersion'],schemaId=spec['schemaId'],annexes=c['unit']['annexes'],leafCount=spec['leafCount'],nativeQualified=False,filingEnabled=False)
   # A per-case oracle the web manifest names must be the registry case version (never the default spelling).
   if case in declaration.MANIFEST_HTKK_VERSION_CASES:fixed['htkkVersion']=case_registry.htkk_version(case)
  if refusal.is_case(case):fixed.update(refusal.manifest_fields(case),htkkVersion=case_registry.htkk_version(case))
