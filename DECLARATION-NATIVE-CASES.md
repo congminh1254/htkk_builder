@@ -1388,3 +1388,33 @@ một ký tự), thuộc tính `id` của dòng `DSachCNDangkyMST`, `ct12_ma`/`c
 mục II. Nguồn: công thức ẩn R43/AT43 (B2) và AC40/AN40 (M6) của XLS ghim (số định danh → 2080 "Thẻ CCCD", hộ chiếu → 1020
 "Hộ chiếu"); mẫu XML `id="String"` của dòng B2; ô tích AS48; ProcessXMLNode đánh số cột STT. htkk_web sửa kết xuất; oracle ở đây
 thêm `ct12_*`/`ct6_*` vào dòng đã duyệt (nên chữ đó qua kiểm riêng tư) và fixture ghi `recordID` 1 cho mục II.
+
+
+## 01/DK-TĐKTT (M1, 3.0.8) — ba ca không chặn phát hành, nguồn HTKK 5.8.5 (`htkkVersion` 5.8.5, chưa chạy)
+
+Văn bản đề nghị thay đổi kỳ tính thuế từ tháng sang quý (Menu.xml Class `DkTdKtt01TT80`, lớp chạy `DkTdKtt01TT80Nckt308`,
+MaToKhai 997, KieuKy 24). Adapter `01-dk-tdktt-3.0.8` (`htkkVersion` 5.8.5). Nhà sản xuất `htkk_web`
+(`scripts/generate-htkk-declaration-reference.mjs`, engine web `dkthue`, bản nháp `lib/htkk-dk-tdktt01-cases.ts`, hợp đồng
+`data/htkk-01-dk-tdktt-contract.json`; cờ `DK_TDKTT01_RELEASED` tắt). Hồ sơ giả lập 9999999997, CQT 10129, không đại lý.
+
+| Ca | Kỳ | Kiểm tra chính |
+|---|---|---|
+| `01DKTDKTT-vat-Y2027` | năm 2027 | Giá trị gia tăng; ngành nghề `A01110.`; ô C24/AE24; 43 lá |
+| `01DKTDKTT-pit-Y2027` | năm 2027 | Thu nhập cá nhân; ngành nghề `C10101.`; 43 lá |
+| `01DKTDKTT-vat-pit-Y2027` | năm 2027 | cả hai loại thuế; ngành nghề `C10500.`; 43 lá |
+
+Hộp chọn kỳ: KieuKy 24 → `SetLayoutToKhaiNamNone` (ô năm, với M1 thêm khung Lần đầu/Bổ sung; driver tích Lần đầu); GetPeriodInfo cho
+KieuKy Y, kyKKhai = năm, 01/01 đến 31/12 (kind `year`, `DeclarationIdentity` kiểm `Y` và năm). Đầu tờ khai là TKhaiThue/NNT thường
+(không `FlatHeader`); ngày lập và ngày ký 01/01/2027. Họ oracle trong builder là `tdktt` (`_tdktt`: tám lá của `CTieuTKhaiChinh`
+bằng `TDKTT_ROWS`), manifest web ghi engine `dkthue` (`manifestEngine`). Chữ ngành nghề (`ten_NganhNghe`, `ma_NganhNghe` có dấu
+chấm cuối) là tên trong `Catalogue_nganhnghe.xml`, nằm trong danh sách chữ đã duyệt của từng ca để kiểm riêng tư nhận cả tệp gốc.
+
+**Ngày chạy.** `frmHTKKPeriod.btnDongY_Click`, nhánh M1: ngày hôm nay (tháng, ngày) từ 01/02 trở đi → Message.xml 0633 "Văn bản này
+chỉ được phép kê khai và nộp đến CQT từ ngày 01/01 đến ngày 31/01 của năm hiện tại"; năm nhỏ hơn năm hiện tại → 0638. Ba ca chỉ tới
+được sheet khi runner chạy trong tháng 1/2027. Registry ghi `notBefore` 2027-01-01 nên dispatcher không gửi ca trước ngày đó
+(không có trạng thái). Không có mốc "sau ngày": gửi sau 31/01/2027, ca dừng ở hộp chọn kỳ với thông báo 0633 (hoặc 0638 từ năm 2028);
+đó không phải lỗi của web.
+
+Chỉ lần chạy native quyết định: `thue_GTGT`/`thue_TNCN` ghi `1`/`0` hay `true`/`false` (không có trong XML checks); `cqt_ma`/`cqt_ten`
+sau khi nhập là giá trị tệp hay công thức H6/AE6 của hồ sơ; `nam` có bị AutoBindData_0 đặt lại theo năm hiện tại không; `ten_NganhNghe`
+giữ chữ của tệp hay chọn lại theo danh mục.
