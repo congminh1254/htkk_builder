@@ -962,6 +962,46 @@
       "profilePolicy": "synthetic-9999999997-v1"
     },
     {
+      "adapterId": "133-b01b-dnn-2.3.2",
+      "htkkVersion": "5.8.5",
+      "menuId": "A5",
+      "xmlVersion": "2.3.2",
+      "producer": "scripts/generate-htkk-declaration-reference.mjs",
+      "driver": "declaration-web-import-inspect",
+      "privacyValidator": "declaration-v1",
+      "profilePolicy": "synthetic-9999999997-v1"
+    },
+    {
+      "adapterId": "133-b01b-dnn-2.3.2-lctttt",
+      "htkkVersion": "5.8.5",
+      "menuId": "A5",
+      "xmlVersion": "2.3.2",
+      "producer": "scripts/generate-htkk-declaration-reference.mjs",
+      "driver": "declaration-web-import-inspect",
+      "privacyValidator": "declaration-v1",
+      "profilePolicy": "synthetic-9999999997-v1"
+    },
+    {
+      "adapterId": "133-b01-dnnklt-2.3.2-lcttgt",
+      "htkkVersion": "5.8.5",
+      "menuId": "A6",
+      "xmlVersion": "2.3.2",
+      "producer": "scripts/generate-htkk-declaration-reference.mjs",
+      "driver": "declaration-web-import-inspect",
+      "privacyValidator": "declaration-v1",
+      "profilePolicy": "synthetic-9999999997-v1"
+    },
+    {
+      "adapterId": "133-b01-dnnklt-2.3.2-lctttt",
+      "htkkVersion": "5.8.5",
+      "menuId": "A6",
+      "xmlVersion": "2.3.2",
+      "producer": "scripts/generate-htkk-declaration-reference.mjs",
+      "driver": "declaration-web-import-inspect",
+      "privacyValidator": "declaration-v1",
+      "profilePolicy": "synthetic-9999999997-v1"
+    },
+    {
       "adapterId": "01-gtgt-tt89-3.0.9-khbs-nq204",
       "htkkVersion": "5.8.4",
       "menuId": "Z5",
@@ -7744,6 +7784,90 @@
         "periodValue": "2026",
         "activityCode": "00",
         "annexes": [],
+        "amendmentOrder": 0
+      }
+    },
+    {
+      "caseId": "BCTC133-B01b-basic-Y2026",
+      "producerCase": "bctc133-b01b-basic-y2026",
+      "adapterId": "133-b01b-dnn-2.3.2",
+      "htkkVersion": "5.8.5",
+      "format": "htkk-web-bctc133-b01b-basic-y2026-input-v1",
+      "stagingDirectory": "htkk-web-reference-bctc133-b01b-basic-y2026-input",
+      "inputBranch": "declaration-web-reference-bctc133-b01b-basic-y2026-input",
+      "outputBranch": "declaration-web-native-bctc133-b01b-basic-y2026-output",
+      "statusContext": "htkk-native/bctc133-b01b-basic-y2026",
+      "releaseGate": false,
+      "unit": {
+        "menuId": "A5",
+        "adapterVersion": "2.3.2",
+        "periodType": "year",
+        "periodValue": "2026",
+        "activityCode": "00",
+        "annexes": ["01-1", "01-4"],
+        "amendmentOrder": 0
+      }
+    },
+    {
+      "caseId": "BCTC133-B01b-direct-Y2026",
+      "producerCase": "bctc133-b01b-direct-y2026",
+      "adapterId": "133-b01b-dnn-2.3.2-lctttt",
+      "htkkVersion": "5.8.5",
+      "format": "htkk-web-bctc133-b01b-direct-y2026-input-v1",
+      "stagingDirectory": "htkk-web-reference-bctc133-b01b-direct-y2026-input",
+      "inputBranch": "declaration-web-reference-bctc133-b01b-direct-y2026-input",
+      "outputBranch": "declaration-web-native-bctc133-b01b-direct-y2026-output",
+      "statusContext": "htkk-native/bctc133-b01b-direct-y2026",
+      "releaseGate": false,
+      "unit": {
+        "menuId": "A5",
+        "adapterVersion": "2.3.2",
+        "periodType": "year",
+        "periodValue": "2026",
+        "activityCode": "00",
+        "annexes": ["01-1", "01-2", "01-4"],
+        "amendmentOrder": 0
+      }
+    },
+    {
+      "caseId": "BCTC133-KLT-basic-Y2026",
+      "producerCase": "bctc133-klt-basic-y2026",
+      "adapterId": "133-b01-dnnklt-2.3.2-lcttgt",
+      "htkkVersion": "5.8.5",
+      "format": "htkk-web-bctc133-klt-basic-y2026-input-v1",
+      "stagingDirectory": "htkk-web-reference-bctc133-klt-basic-y2026-input",
+      "inputBranch": "declaration-web-reference-bctc133-klt-basic-y2026-input",
+      "outputBranch": "declaration-web-native-bctc133-klt-basic-y2026-output",
+      "statusContext": "htkk-native/bctc133-klt-basic-y2026",
+      "releaseGate": false,
+      "unit": {
+        "menuId": "A6",
+        "adapterVersion": "2.3.2",
+        "periodType": "year",
+        "periodValue": "2026",
+        "activityCode": "00",
+        "annexes": ["01-1", "01-3"],
+        "amendmentOrder": 0
+      }
+    },
+    {
+      "caseId": "BCTC133-KLT-direct-Y2026",
+      "producerCase": "bctc133-klt-direct-y2026",
+      "adapterId": "133-b01-dnnklt-2.3.2-lctttt",
+      "htkkVersion": "5.8.5",
+      "format": "htkk-web-bctc133-klt-direct-y2026-input-v1",
+      "stagingDirectory": "htkk-web-reference-bctc133-klt-direct-y2026-input",
+      "inputBranch": "declaration-web-reference-bctc133-klt-direct-y2026-input",
+      "outputBranch": "declaration-web-native-bctc133-klt-direct-y2026-output",
+      "statusContext": "htkk-native/bctc133-klt-direct-y2026",
+      "releaseGate": false,
+      "unit": {
+        "menuId": "A6",
+        "adapterVersion": "2.3.2",
+        "periodType": "year",
+        "periodValue": "2026",
+        "activityCode": "00",
+        "annexes": ["01-1", "01-2"],
         "amendmentOrder": 0
       }
     }

@@ -3661,7 +3661,11 @@
         "05DKTH-TT90-change-two",
         "20DKTH-TT86-register-two-dependants",
         "20DKTH-TT86-register-foreign-dependant",
-        "20DKTH-TT86-change-one"
+        "20DKTH-TT86-change-one",
+        "BCTC133-B01b-basic-Y2026",
+        "BCTC133-B01b-direct-Y2026",
+        "BCTC133-KLT-basic-Y2026",
+        "BCTC133-KLT-direct-Y2026"
       ]
     },
     "webCaseEditCount": {

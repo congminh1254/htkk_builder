@@ -362,6 +362,13 @@ TRUSTED_ADAPTERS={
  # 'U9'; CheckChonPlBctc (0395, 0475) and cmdExport_Click (0478) need KQHĐKD and exactly one LCTT. Menu.xml sheet IDs 01-1..01-3.
  '99-bctc-3.0.5-lcttgt':{**_declaration('U9','3.0.5',{'year':('2026',)},['01-1','01-3']),'htkkVersion':'5.8.5'},
  '99-bctc-3.0.5-lctttt':{**_declaration('U9','3.0.5',{'year':('2026',)},['01-1','01-2']),'htkkVersion':'5.8.5'},
+ # W24 BCTC TT133 B01b-DNN (A5, BctcB01bTt133Nckt232) and B01-DNNKLT (A6, BctcB01KltTt133Nckt232), XML 2.3.2 (non-gating, HTKK 5.8.5;
+ # sources the same in 5.8.1 to 5.8.5). KieuKy 26 as A2, no going-concern box (A6 is its own menu). CheckChonPlBctc: A5 in "A2,A5"
+ # (0395, 0485: BCKQHĐKD and BCĐTK), A6 alone (0395, 0486, 0478: BCKQHĐKD and one LCTT). Menu.xml sheet IDs 01-1..01-4.
+ '133-b01b-dnn-2.3.2':{**_declaration('A5','2.3.2',{'year':('2026',)},['01-1','01-4']),'htkkVersion':'5.8.5'},
+ '133-b01b-dnn-2.3.2-lctttt':{**_declaration('A5','2.3.2',{'year':('2026',)},['01-1','01-2','01-4']),'htkkVersion':'5.8.5'},
+ '133-b01-dnnklt-2.3.2-lcttgt':{**_declaration('A6','2.3.2',{'year':('2026',)},['01-1','01-3']),'htkkVersion':'5.8.5'},
+ '133-b01-dnnklt-2.3.2-lctttt':{**_declaration('A6','2.3.2',{'year':('2026',)},['01-1','01-2']),'htkkVersion':'5.8.5'},
  # The xuất khẩu (Menu 01_8 = workbook 01_8_1) and giải thể (Menu 01_10 = workbook 01_8_3) sheets, the same driver and oracle.
  '01-gtgt-tt89-3.0.9-pl018-xk':{**_declaration('Z5','3.0.9',{'month':('10/2026',)},['01_8']),'htkkVersion':'5.8.5'},
  '01-gtgt-tt89-3.0.9-pl018-gt':{**_declaration('Z5','3.0.9',{'month':('10/2026',)},['01_10']),'htkkVersion':'5.8.5'},
