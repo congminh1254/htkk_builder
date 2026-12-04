@@ -3665,7 +3665,11 @@
         "BCTC133-B01b-basic-Y2026",
         "BCTC133-B01b-direct-Y2026",
         "BCTC133-KLT-basic-Y2026",
-        "BCTC133-KLT-direct-Y2026"
+        "BCTC133-KLT-direct-Y2026",
+        "02NTNN-TT80-khbs-increase-to-31-08-2026",
+        "02NTNN-TT89-khbs-decrease-to-07-10-2026",
+        "04NTNN-TT80-khbs-increase-to-31-08-2026",
+        "04NTNN-TT89-khbs-decrease-to-07-10-2026"
       ]
     },
     "webCaseEditCount": {

@@ -25,7 +25,8 @@ KieuKHBS 3 like I9, no annex; every import completed by the rates typed again) f
 KHBS cases (Y7, KieuKHBS 3, its bảng kê before the two fragments, ngayKy compared as an export date) from htkk_tckt01_khbs_web_cases.py;
 the 01/GTGT TT89/2026 KHBS cases (Z5, KieuKHBS 3, no phụ lục, the HTKK 5.8.4 oracle named by the case's ``htkkVersion``) from
 htkk_gtgt01_tt89_khbs_web_cases.py; the 04/GTGT KHBS cases (D4 2.7.4, Z3 3.0.9, KieuKHBS 3, HTKK 5.8.5; Z3 also with PL 01-1/GTGT
-before the two fragments) from htkk_gtgt04_khbs_web_cases.py."""
+before the two fragments) from htkk_gtgt04_khbs_web_cases.py; the 02/NTNN, 04/NTNN quyết toán KHBS cases (C9, X9, D6, Y1, KieuKHBS 3,
+KieuKy 22, HTKK 5.8.5; 02-1/NTNN and 02-2/NTNN before the two fragments) from htkk_ntnn_qt_khbs_web_cases.py."""
 import hashlib
 import importlib.util
 import io
@@ -218,6 +219,16 @@ CASES.update(gtgt04.CASES)
 MENUS.update(gtgt04.MENUS)
 PERIODS.update(gtgt04.PERIODS)
 GTGT04_CASES = tuple(gtgt04.CASES)
+# 02/NTNN, 04/NTNN quyết toán (C9, X9, D6, Y1) on this driver (htkk_ntnn_qt_khbs_web_cases.py; HTKK 5.8.5).
+_ntnn_qt_spec = importlib.util.spec_from_file_location('htkk_ntnn_qt_khbs_web_cases_data', pathlib.Path(__file__).with_name('htkk_ntnn_qt_khbs_web_cases.py'))
+ntnn_qt = importlib.util.module_from_spec(_ntnn_qt_spec)
+_ntnn_qt_spec.loader.exec_module(ntnn_qt)
+if set(ntnn_qt.CASES) & set(CASES) or set(ntnn_qt.MENUS) & set(MENUS):
+    raise ValueError('CASE_POLICY')
+CASES.update(ntnn_qt.CASES)
+MENUS.update(ntnn_qt.MENUS)
+PERIODS.update(ntnn_qt.PERIODS)
+NTNN_QT_CASES = tuple(ntnn_qt.CASES)
 KHBS_FRAGMENTS = ('PL01_KHBS', 'PL01_1_KHBS')
 for _spec in CASES.values():
     _spec.setdefault('khbsParts', KHBS_FRAGMENTS)
@@ -460,7 +471,7 @@ KEY_PATH_SUFFIX = 'PL01_1_KHBS/Muc_A/DSachHSo/BKeHSo/CTietHSo/ChiTiet/ct3_2_ten'
 
 
 def catalogue_texts(case_id, items, allowed):
-    """Extra texts a case's native export may carry (02/QTT-TNCN, 05/QTT-TNCN, 03/TNDN, 03/NTNN, 01/TCKT, 01/GTGT TT89, 04/GTGT and the HTKK 5.8.5 Y8 cases and the W4 Z8 05-1/PBT case only, ``catalogueTexts``): the public HTKK catalogue texts of the
+    """Extra texts a case's native export may carry (02/QTT-TNCN, 05/QTT-TNCN, 03/TNDN, 03/NTNN, 01/TCKT, 01/GTGT TT89, 04/GTGT, 02/NTNN, 04/NTNN and the HTKK 5.8.5 Y8 cases and the W4 Z8 05-1/PBT case only, ``catalogueTexts``): the public HTKK catalogue texts of the
     menu, and on the 01-1/KHBS row key leaf a ' - '-joined key whose every piece is empty, a text of the case's files or a bounded
     number/code/date shape. Every other case gets none."""
     spec = case(case_id)
