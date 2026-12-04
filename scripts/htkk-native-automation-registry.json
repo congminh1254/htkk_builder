@@ -3669,7 +3669,11 @@
         "02NTNN-TT80-khbs-increase-to-31-08-2026",
         "02NTNN-TT89-khbs-decrease-to-07-10-2026",
         "04NTNN-TT80-khbs-increase-to-31-08-2026",
-        "04NTNN-TT89-khbs-decrease-to-07-10-2026"
+        "04NTNN-TT89-khbs-decrease-to-07-10-2026",
+        "01TTS-khbs-increase-Y2025",
+        "01TTS-khbs-decrease-Y2025",
+        "01TTS-organization-khbs-increase-Q3-2026",
+        "01TTS-organization-khbs-increase-M10-2026"
       ]
     },
     "webCaseEditCount": {

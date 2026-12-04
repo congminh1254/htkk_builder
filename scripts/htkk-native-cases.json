@@ -1292,6 +1292,26 @@
       "profilePolicy": "synthetic-9999999997-v1"
     },
     {
+      "adapterId": "01-tts-tt40-2.8.3-khbs-bk1",
+      "htkkVersion": "5.8.5",
+      "menuId": "G7",
+      "xmlVersion": "2.8.3",
+      "producer": "scripts/generate-htkk-web-tts01-khbs-reference.mjs",
+      "driver": "declaration-amendment-khbs-inspect",
+      "privacyValidator": "ntnn-khbs-v1",
+      "profilePolicy": "synthetic-9999999997-v1"
+    },
+    {
+      "adapterId": "01-tts-tt40-2.8.3-khbs-bk2",
+      "htkkVersion": "5.8.5",
+      "menuId": "G7",
+      "xmlVersion": "2.8.3",
+      "producer": "scripts/generate-htkk-web-tts01-khbs-reference.mjs",
+      "driver": "declaration-amendment-khbs-inspect",
+      "privacyValidator": "ntnn-khbs-v1",
+      "profilePolicy": "synthetic-9999999997-v1"
+    },
+    {
       "adapterId": "01-gtgt-tt89-3.0.9-pl017",
       "htkkVersion": "5.8.5",
       "menuId": "Z5",
@@ -7992,6 +8012,90 @@
         "periodValue": "01/07/2026-07/10/2026",
         "activityCode": "00",
         "annexes": ["01-1"],
+        "amendmentOrder": 1
+      }
+    },
+    {
+      "caseId": "01TTS-khbs-increase-Y2025",
+      "producerCase": "tts01-khbs-increase-y2025",
+      "adapterId": "01-tts-tt40-2.8.3-khbs-bk1",
+      "htkkVersion": "5.8.5",
+      "format": "htkk-web-tts01-khbs-increase-y2025-input-v1",
+      "stagingDirectory": "htkk-web-reference-tts01-khbs-increase-y2025-input",
+      "inputBranch": "declaration-web-reference-tts01-khbs-increase-y2025-input",
+      "outputBranch": "declaration-web-native-tts01-khbs-increase-y2025-output",
+      "statusContext": "htkk-native/tts01-khbs-increase-y2025",
+      "releaseGate": false,
+      "unit": {
+        "menuId": "G7",
+        "adapterVersion": "2.8.3",
+        "periodType": "year",
+        "periodValue": "2025",
+        "activityCode": "00",
+        "annexes": ["01-1"],
+        "amendmentOrder": 1
+      }
+    },
+    {
+      "caseId": "01TTS-khbs-decrease-Y2025",
+      "producerCase": "tts01-khbs-decrease-y2025",
+      "adapterId": "01-tts-tt40-2.8.3-khbs-bk1",
+      "htkkVersion": "5.8.5",
+      "format": "htkk-web-tts01-khbs-decrease-y2025-input-v1",
+      "stagingDirectory": "htkk-web-reference-tts01-khbs-decrease-y2025-input",
+      "inputBranch": "declaration-web-reference-tts01-khbs-decrease-y2025-input",
+      "outputBranch": "declaration-web-native-tts01-khbs-decrease-y2025-output",
+      "statusContext": "htkk-native/tts01-khbs-decrease-y2025",
+      "releaseGate": false,
+      "unit": {
+        "menuId": "G7",
+        "adapterVersion": "2.8.3",
+        "periodType": "year",
+        "periodValue": "2025",
+        "activityCode": "00",
+        "annexes": ["01-1"],
+        "amendmentOrder": 1
+      }
+    },
+    {
+      "caseId": "01TTS-organization-khbs-increase-Q3-2026",
+      "producerCase": "tts01-organization-khbs-increase-q3-2026",
+      "adapterId": "01-tts-tt40-2.8.3-khbs-bk2",
+      "htkkVersion": "5.8.5",
+      "format": "htkk-web-tts01-organization-khbs-increase-q3-2026-input-v1",
+      "stagingDirectory": "htkk-web-reference-tts01-organization-khbs-increase-q3-2026-input",
+      "inputBranch": "declaration-web-reference-tts01-organization-khbs-increase-q3-2026-input",
+      "outputBranch": "declaration-web-native-tts01-organization-khbs-increase-q3-2026-output",
+      "statusContext": "htkk-native/tts01-organization-khbs-increase-q3-2026",
+      "releaseGate": false,
+      "unit": {
+        "menuId": "G7",
+        "adapterVersion": "2.8.3",
+        "periodType": "quarter",
+        "periodValue": "3/2026",
+        "activityCode": "00",
+        "annexes": ["01-2"],
+        "amendmentOrder": 1
+      }
+    },
+    {
+      "caseId": "01TTS-organization-khbs-increase-M10-2026",
+      "producerCase": "tts01-organization-khbs-increase-m10-2026",
+      "adapterId": "01-tts-tt40-2.8.3-khbs-bk2",
+      "htkkVersion": "5.8.5",
+      "format": "htkk-web-tts01-organization-khbs-increase-m10-2026-input-v1",
+      "stagingDirectory": "htkk-web-reference-tts01-organization-khbs-increase-m10-2026-input",
+      "inputBranch": "declaration-web-reference-tts01-organization-khbs-increase-m10-2026-input",
+      "outputBranch": "declaration-web-native-tts01-organization-khbs-increase-m10-2026-output",
+      "statusContext": "htkk-native/tts01-organization-khbs-increase-m10-2026",
+      "releaseGate": false,
+      "unit": {
+        "menuId": "G7",
+        "adapterVersion": "2.8.3",
+        "periodType": "month",
+        "periodValue": "10/2026",
+        "activityCode": "00",
+        "annexes": ["01-2"],
         "amendmentOrder": 1
       }
     }
