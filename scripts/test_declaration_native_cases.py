@@ -842,7 +842,11 @@ class NativeOutput(unittest.TestCase):
         # The web draft side must carry its own creation date too.
         self.assertEqual(d.compare_tree(web.replace(b'<ngayKy>2026-03-20<', b'<ngayKy>2026-03-21<', 1), exported, dates)['mismatchSectionMask'], 2)
         plans = (ROOT / 'HtkkDeclarationCasePlans.cs').read_text(encoding='utf-8')
-        self.assertIn('(plan.MenuId=="A2"||plan.MenuId=="Y7"||plan.MenuId=="U9")?new string[]{"HSoThueDTu/HSoKhaiThue/TTinChung/TTinTKhaiThue/TKhaiThue/ngayKy"}:new string[0]', plans)
+        self.assertIn('(plan.MenuId=="A2"||plan.MenuId=="Y7"||plan.MenuId=="U9"||plan.MenuId=="A5"||plan.MenuId=="A6")?new string[]{"HSoThueDTu/HSoKhaiThue/TTinChung/TTinTKhaiThue/TKhaiThue/ngayKy"}:new string[0]', plans)
+        # The compiled comparator (ExportDatePaths) and the publisher (EXPORT_DATES) must name the same menus: release 47295374152 failed
+        # the four A5/A6 cases at declaration-export-not-matched (ngayKy only) because EXPORT_DATES had them and ExportDatePaths did not.
+        body = plans[plans.index('internal static string[] ExportDatePaths('):]; body = body[:body.index('\n')]
+        self.assertEqual(set(re.findall(r'plan\.MenuId=="([A-Z0-9]{2})"', body)), {d.case(c)['menuId'] for c in CASES if d.case(c)['exportDates']})
         self.assertIn('HtkkDeclarationCasePlans.ExportDatePaths(declarationPlan),out leaves,out mask', (ROOT / 'HtkkDeclarationWebImport.cs').read_text(encoding='utf-8'))
         self.assertIn("declaration.case(metadata['caseId'])['exportDates']", (ROOT / 'publish-htkk-declaration-native-output.py').read_text(encoding='utf-8'))
 

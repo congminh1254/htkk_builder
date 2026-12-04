@@ -180,7 +180,10 @@ internal static class HtkkDeclarationCasePlans {
  // TKhaiDkyThue.xsd (B2 05-ĐK-TH-TCT, M6 20-ĐK-TH-TCT): TTinTKhaiThue holds maTKhai, mst, tenNNT, ngayKy, nguoiKy, … directly (no TKhaiThue, NNT or
  // ngayLapTKhai).
  internal static bool FlatHeader(HtkkDeclarationCasePlan plan){return plan!=null&&(plan.MenuId=="B2"||plan.MenuId=="M6");}
- internal static string[] ExportDatePaths(HtkkDeclarationCasePlan plan){return plan!=null&&(plan.MenuId=="A2"||plan.MenuId=="Y7"||plan.MenuId=="U9")?new string[]{"HSoThueDTu/HSoKhaiThue/TTinChung/TTinTKhaiThue/TKhaiThue/ngayKy"}:new string[0];}
+ // A5 / A6 (BCTC TT133 B01b-DNN, B01-DNNKLT; W24b): as A2, BctcB01bTt133Nckt232 / BctcB01KltTt133Nckt232 have no ExportXML_n and no control
+ // bound to ngayKy, so the original export writes the export day. Release 47295374152 (runs 47300827890, 47300830688, 47300833830,
+ // 47300837207) stopped at declaration-export-not-matched with only that leaf different (tree mask 2, ordinal 31) while A5/A6 were missing here.
+ internal static string[] ExportDatePaths(HtkkDeclarationCasePlan plan){return plan!=null&&(plan.MenuId=="A2"||plan.MenuId=="Y7"||plan.MenuId=="U9"||plan.MenuId=="A5"||plan.MenuId=="A6")?new string[]{"HSoThueDTu/HSoKhaiThue/TTinChung/TTinTKhaiThue/TKhaiThue/ngayKy"}:new string[0];}
  internal static bool ImportAddsAllAnnexes(HtkkDeclarationCasePlan plan){return plan!=null&&"~B8~37~33~B9~N7~W1~".IndexOf("~"+plan.MenuId+"~",StringComparison.Ordinal)>=0;}
  // Kê khai bổ sung (KHBS) of 01/NTNN I9 and 01/NTNN, NCCNN Y8 (mode declaration-amendment-khbs-inspect, non-gating; htkk_web
  // docs/KE-KHAI-BO-SUNG-01-NTNN.md, builder KHBS-NATIVE-CASE.md "01/NTNN"). Not lần-đầu declaration cases: CaseIds stays the

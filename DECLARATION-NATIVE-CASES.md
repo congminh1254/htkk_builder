@@ -95,6 +95,15 @@ nhập không chạy nó). Chỉ lần chạy native mới trả lời được:
 `PL_CDTK` của A5 và bảng B01-DNNKLT của A6), và hộp kỳ của A6 có nhận bộ phụ lục 01-1 + một LCTT như đọc tĩnh không. Chưa chạy
 trên Windows.
 
+Lần chạy đầu (đợt phát hành 47295374152, web 4ba562ca5, builder 4ca8225; collector 47300854740): cả bốn ca qua hộp kỳ (A6 nhận
+01-1 + một LCTT, A5 nhận 01-1 + 01-4 và 01-1 + 01-2 + 01-4), nhập tệp, khớp mọi ô kiểm, kết xuất, rồi dừng ở
+`declaration-export-not-matched` với đúng một lá khác (`declarationTreeMismatchMask` 2, lá 31, kind 5): `TKhaiThue/ngayKy` là ngày
+kết xuất 2026-12-04, web ghi ngày lập 2026-11-27. Bản ghi xuất bản cho mọi lá thuế khớp (`allTaxValuesMatched`, `mismatchLeafOrdinals`
+rỗng) vì `EXPORT_DATES` của Python đã có bốn ca; `HtkkDeclarationCasePlans.ExportDatePaths` của bộ so sánh C# chỉ có A2, Y7, U9.
+So cây gốc giữ ở htkk_web (`declaration-native.xml` của các artifact d0f84621, 150cfdeb, e57dd72b, 3476cb22) với cây web: cùng 1029 /
+1101 / 309 / 276 lá, cùng thứ tự, mọi lá thuế trùng; chỉ khác lá nhận dạng dịch vụ, hồ sơ và ngày kết xuất như mọi ca A2. W24b thêm A5,
+A6 vào `ExportDatePaths` và một test giữ hai danh sách bằng nhau. Cần chạy lại bốn ca.
+
 N8 thuế suất C7 15% / 17% (`03TNDN-rate15-Y2025`, `03TNDN-rate17-Y2025`, non-gating, `htkkVersion` 5.8.2, adapter
 `03-tndn-2.9.4` như ca profit20; producer htkk_web `tndn03-rate15-y2025` / `tndn03-rate17-y2025`, plan
 `scripts/htkk-workbook-native-cases-582.json` = bản ghim của htkk_web `data/htkk-workbook-native-cases-582.json`). Đọc tĩnh
