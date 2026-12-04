@@ -5,6 +5,9 @@ log=pathlib.Path(os.environ['RUNNER_TEMP'])/'htkk-builder-log.txt'
 allowed=('PATH','HOME','TMPDIR','RUNNER_TEMP','RUNNER_TOOL_CACHE','LANG')
 env={key:os.environ[key] for key in allowed if key in os.environ}
 env.update(CI='1',NEXT_TELEMETRY_DISABLED='1',NEXT_PUBLIC_ADSENSE_ENABLED='true' if os.environ.get('ADSENSE_ENABLED') == 'true' else 'false')
+# vitest.config.ts of the source adds a JSON reporter writing here when set; read only for numbers (unit_summary).
+UNIT_REPORT=pathlib.Path(os.environ['RUNNER_TEMP'])/'htkk-unit-report.json'
+env['HTKK_UNIT_REPORT']=str(UNIT_REPORT)
 STAGES={'npm ci':'install','npm run typecheck':'typecheck','npm test':'unit','npm run test:schemas':'schemas','npm audit --omit=dev --audit-level=high':'audit','npm run build':'build','npx playwright install --with-deps chromium':'browser-install','npm run test:e2e':'e2e','npm run test:e2e -- --reporter=line,json':'e2e','node scripts/check-htkk-source-cases.mjs':'source-cases'}
 stage='setup';code='none';timings=[]
 def run(command):
@@ -35,6 +38,33 @@ def e2e_failure_locations():
   text=','.join(sorted(set(found))[:20])
   return text if re.fullmatch('[0-9:,@]{0,400}',text) else ''
  except Exception:return ''
+def unit_summary(failed):
+ """Numbers only, pass or fail: tests run and failed, the five slowest test files (index in the sorted list of
+ tests/**/*.test.ts(x) files = seconds) and, on failure, each failing file as index:kind (kind timeout when a test or
+ hook timed out, error when the file itself failed, e.g. its worker crashed or ran out of memory, else fail), or
+ unhandled=1 when vitest failed with no failing file (an error outside any test). No names, titles or output."""
+ try:
+  report=json.loads(UNIT_REPORT.read_text())
+  root=source/'tests'
+  files=sorted(p.relative_to(root).as_posix() for pattern in ('*.test.ts','*.test.tsx') for p in root.rglob(pattern))
+  seconds={};kinds={};count=0;failures=0
+  for result in report.get('testResults',[]):
+   try:rel=pathlib.Path(str(result.get('name',''))).resolve().relative_to(root.resolve()).as_posix()
+   except ValueError:continue
+   if rel not in files:continue
+   index=files.index(rel)
+   tests=[t for t in result.get('assertionResults',[]) if isinstance(t,dict)]
+   seconds[index]=sum(t['duration'] for t in tests if isinstance(t.get('duration'),(int,float)))/1000
+   count+=len(tests)
+   bad=[t for t in tests if t.get('status')=='failed'];failures+=len(bad)
+   if result.get('status')=='failed':
+    messages=[str(m) for t in bad for m in t.get('failureMessages',[])]+[str(result.get('message',''))]
+    kinds[index]='timeout' if any(re.search('(Test|Hook) timed out in',m) for m in messages) else 'fail' if bad else 'error'
+  top=sorted(seconds.items(),key=lambda item:(-item[1],item[0]))[:5]
+  text='tests=%d failed=%d slowest=%s'%(count,failures,','.join('%d=%d'%(k,round(v)) for k,v in top))
+  if failed:text+=' failures=%s'%(','.join('%d:%s'%item for item in sorted(kinds.items())[:20]) if kinds else 'unhandled=1')
+  return text if re.fullmatch('[a-z0-9:,= ]{0,700}',text) else ''
+ except Exception:return 'report=none' if failed else ''
 def e2e_summary():
  """Numbers only, pass or fail: suite seconds, tests run, the five slowest specs (index:line=seconds, same index as the
  failure line) and the specs that hit their timeout. Lets a release compare its e2e time with earlier ones."""
@@ -84,6 +114,8 @@ def e2e_evidence():
 def print_timings():
  text=','.join('%s=%d'%item for item in timings)
  if re.fullmatch('[a-z0-9=,-]{0,400}',text):print('stage seconds: '+text)
+ unit=unit_summary(stage=='unit' and code!='running' and code!='0') if any(name=='unit' for name,_ in timings) else ''
+ if unit:print('unit (test file index) '+unit)
  summary=e2e_summary() if any(name=='e2e' for name,_ in timings) else ''
  if summary:print('e2e '+summary)
  for line in (e2e_evidence() if summary else []):print('e2e evidence (spec index:line): '+line)

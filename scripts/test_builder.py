@@ -66,4 +66,34 @@ class PrivateLogTests(unittest.TestCase):
     self.assertIn('e2e evidence (spec index:line): 0:44 cell=33 step=poll kind=assert expected=len8 digits8 dot0 comma0 space0 paren0 minus0 other0 observed=len10 digits8 dot2 comma0 space0 paren0 minus0 other0 focus=0 matches=1 active=select\n',out)
     self.assertEqual(out.count('e2e evidence'),1);self.assertNotIn('11.000.000',out);self.assertNotIn('/src',out)
     self.assertNotIn('PRIVATE',out)
+ @unittest.skipIf(os.name == 'nt', 'POSIX build subprocess fixture; exercised by Linux build workflow')
+ def test_unit_summary_is_numbers_only(self):
+  import json
+  def report(root,outcome):
+   tests=lambda *items:[{'title':'PRIVATE TITLE','status':status,'duration':ms,'failureMessages':messages} for status,ms,messages in items]
+   results={'pass':[('a.test.ts','passed','',tests(('passed',4000,[]))),('sub/c.test.tsx','passed','',tests(('passed',61000,[]),('passed',2000,[])))],
+    'timeout':[('a.test.ts','failed','',tests(('failed',15000,['Error: Test timed out in 15000ms. PRIVATE /src/tests/a.test.ts']))),('sub/c.test.tsx','passed','',tests(('passed',61000,[])))],
+    'error':[('a.test.ts','passed','',tests(('passed',4000,[]))),('b.test.ts','failed','PRIVATE Worker exited unexpectedly',[]),('sub/c.test.tsx','failed','',tests(('failed',10,['AssertionError: PRIVATE 11.000.000'])))],
+    'unhandled':[('a.test.ts','passed','',tests(('passed',4000,[])))]}[outcome]
+   return {'testResults':[{'name':str(root/'source/tests'/name),'status':status,'message':message,'assertionResults':items} for name,status,message,items in results]+[{'name':'/elsewhere/PRIVATE.test.ts','status':'failed','message':'x','assertionResults':[]}]}
+  expected={'pass':'unit (test file index) tests=3 failed=0 slowest=2=63,0=4\n',
+   'timeout':'unit (test file index) tests=2 failed=1 slowest=2=61,0=15 failures=0:timeout\n',
+   'error':'unit (test file index) tests=2 failed=1 slowest=0=4,2=0,1=0 failures=1:error,2:fail\n',
+   'unhandled':'unit (test file index) tests=1 failed=0 slowest=0=4 failures=unhandled=1\n',
+   'missing':'unit (test file index) report=none\n'}
+  for outcome,line in expected.items():
+   with self.subTest(outcome=outcome),tempfile.TemporaryDirectory() as temporary:
+    root=pathlib.Path(temporary);(root/'source/tests/sub').mkdir(parents=True);(root/'bin').mkdir()
+    for name in ('a.test.ts','b.test.ts','sub/c.test.tsx','helper.ts'):(root/'source/tests'/name).write_text('')
+    if outcome!='missing':(root/'report.json').write_text(json.dumps(report(root,outcome)))
+    npm=root/'bin/npm'
+    npm.write_text('#!/bin/sh\necho "PRIVATE SOURCE DIAGNOSTIC"\nif [ "$1" = "test" ]; then [ -f "%s" ] && cp "%s" "$HTKK_UNIT_REPORT"; exit %d; fi\nexit 0\n'%(root/'report.json',root/'report.json',0 if outcome=='pass' else 1));npm.chmod(0o700)
+    chrome=root/'bin/google-chrome';chrome.write_text('#!/bin/sh\nexit 0\n');chrome.chmod(0o700)
+    env={'PATH':str(root/'bin')+':/usr/bin:/bin','HOME':temporary,'RUNNER_TEMP':temporary,'BUILD_MODE':'ci'}
+    result=subprocess.run([sys.executable,str(pathlib.Path(__file__).with_name('build.py').resolve())],cwd=root,env=env,text=True,capture_output=True)
+    out=result.stdout+result.stderr
+    self.assertEqual(result.returncode!=0,outcome!='pass')
+    self.assertIn(line,out)
+    if outcome!='pass':self.assertIn('stage=unit code=1',out)
+    self.assertNotIn('PRIVATE',out);self.assertNotIn('11.000.000',out);self.assertNotIn('test.ts',out)
 if __name__=='__main__':unittest.main()
