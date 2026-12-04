@@ -1576,3 +1576,29 @@ The lần đầu inputs are those of the matched 02NTNN-TT80-two-annexes-2026, 0
 notBefore. What only these runs decide: that the unchanged phụ lục rows give no 01-1/KHBS row (their dynamic items include dates and
 an empty MST read back from the saved lần trước), the fragment Headers' kieuKy / kyKKhai, the D_D hạn nộp and the bổ sung period dialog
 of a KieuKy 22 menu on this driver.
+
+### W27: 01/TTS (G7), bổ sung lần 1 khi chỉ sửa tờ khai (htkk_web flag off)
+
+htkk_web reads the KHBS of 01/TTS TT40/2021 statically from HTKK 5.8.5 (scripts/import-htkk-tts01-khbs-rules.py there,
+lib/htkk-tts01-khbs.ts; the same G7 Menu.xml / MapMCT / MapMCT_TieuMuc entries, control files, KHBS workbook, templates and schema in
+5.8.2 and 5.8.4). KieuKHBS 3 with VersionKHBS = VersionXML 2.8.3, KieuKy 42 (năm, quý, tháng, kỳ thanh toán); no DVT, DIA_BAN or
+"Z5,Z6," list, so the generic KHBS_01_TT80_xml.xml / KHBS_01_1_TT80_xml.xml and the sổ KHBS_TT80_283.xls (D1 formulas); the tờ khai
+items [23]-[29] static (CollectionStatic01_1_KHBS), LoaiThue 0 on [25] and [29], tiểu mục 1701 / 1014; one hồ sơ group 0133 "01/TTS".
+Every MapMCT item of the bảng kê 01-1/BK-TTS and 01-2/BK-TTS has Manual 1: TongHopKhbsMoi skips Manual items, and
+CheckNeuNhapThuCong_01_1_KHBS only opens their groups' rows for typing. GetHanNopToKhai has no G7 branch (năm: 31/12 + 90 days; quý as
+01/GTGT; tháng the 20th); xmlExportTTinChungKHBS rewrites kieuKy only for G7 D_D. htkk_web flag KHBS_01TTS_RELEASED. Four non-gating
+cases on HTKK 5.8.5 (htkk_tts01_khbs_web_cases.py, merged by htkk_ntnn_khbs_web_cases.py; Tts01KhbsPlan with the lần đầu plans'
+workbook, layout and bảng kê ticks and the KHBS schema KHBS_01_TTS_TT40_283.xsd):
+
+| Case | Kỳ, bảng kê | Change | Expected |
+|---|---|---|---|
+| `01TTS-khbs-increase-Y2025` | năm 2025, 01-1 | [27] 10.000.010 → 20.000.000 | [27], [28], [29]; 1014 +499.999; hạn 31/03/2026, 227 days, ct3b 34.050 |
+| `01TTS-khbs-decrease-Y2025` | năm 2025, 01-1 | [27] 10.000.010 → 0 | [27], [28], [29]; 1014 −500.001; 227 days, ct3b −34.050 |
+| `01TTS-organization-khbs-increase-Q3-2026` | quý 3/2026, 01-2 | [27] 0 → 4.000.000 | [27], [28], [29]; 1014 +200.000; hạn 30/10/2026, 14 days, ct3b 840 |
+| `01TTS-organization-khbs-increase-M10-2026` | tháng 10/2026, 01-2 | [27] 0 → 1.000.010 | [27], [28], [29]; 1014 +50.001; hạn 20/11/2026, 0 days |
+
+The lần đầu inputs are those of the matched 5.8.2 cases 01TTS-individual-one-contract-Y2025, 01TTS-organization-two-individuals-Q3-2026
+and 01TTS-organization-monthly-M10-2026 (01_TTS_TT40_283.xls / .xml have the same bytes in 5.8.5); the three kỳ are accepted today: no
+notBefore. What only these runs decide: whether the Manual groups of the unchanged bảng kê stay out of the exported 01-1/KHBS, the
+năm hạn nộp of 90 days, the fragment Headers' kieuKy, whether the import into the bổ sung recomputes anything in the bảng kê, and that
+[27] can be imported in tổ chức khai thay mode.

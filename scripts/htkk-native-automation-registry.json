@@ -3672,7 +3672,11 @@
         "04NTNN-TT89-khbs-decrease-to-07-10-2026",
         "01DKTDKTT-vat-Y2027",
         "01DKTDKTT-pit-Y2027",
-        "01DKTDKTT-vat-pit-Y2027"
+        "01DKTDKTT-vat-pit-Y2027",
+        "01TTS-khbs-increase-Y2025",
+        "01TTS-khbs-decrease-Y2025",
+        "01TTS-organization-khbs-increase-Q3-2026",
+        "01TTS-organization-khbs-increase-M10-2026"
       ]
     },
     "webCaseEditCount": {
