@@ -190,8 +190,13 @@ public sealed partial class HtkkGuiReferenceAutomation {
   exportFileExists=File.Exists(exportPath);if(!exportFileExists)throw new InvalidOperationException();FileInfo file=new FileInfo(exportPath);if((file.Attributes&FileAttributes.ReparsePoint)!=0||file.Length<1||file.Length>262144)throw new InvalidOperationException();exportBytes=(int)file.Length;
   XmlReaderSettings settings=new XmlReaderSettings();settings.ProhibitDtd=true;settings.XmlResolver=null;XmlDocument document=new XmlDocument();document.XmlResolver=null;using(XmlReader reader=XmlReader.Create(exportPath,settings))document.Load(reader);
   exportXmlRootMatched=document.DocumentElement!=null&&document.DocumentElement.LocalName=="HSoThueDTu"&&document.DocumentElement.NamespaceURI=="http://kekhaithue.gdt.gov.vn/TKhaiThue";
-  XmlNode mst=document.SelectSingleNode("/*[local-name()='HSoThueDTu']/*[local-name()='HSoKhaiThue']/*[local-name()='TTinChung']/*[local-name()='TTinTKhaiThue']/*[local-name()='NNT']/*[local-name()='mst']");
-  XmlNode name=document.SelectSingleNode("/*[local-name()='HSoThueDTu']/*[local-name()='HSoKhaiThue']/*[local-name()='TTinChung']/*[local-name()='TTinTKhaiThue']/*[local-name()='NNT']/*[local-name()='tenNNT']");
+  // TKhaiDkyThue (B2 05-ĐK-TH-TCT, M6 20-ĐK-TH-TCT; HtkkDeclarationCasePlans.FlatHeader) has mst and tenNNT directly under
+  // TTinTKhaiThue, with no NNT element. Release 47217673819 (runs 47228335271…47228353751): all six cases imported, matched
+  // every sheet cell and exported a schema-valid file, then stopped here with exportSyntheticIdentityMatched false because
+  // only the NNT path was read. Every other plan and every GTGT mode keeps the NNT path.
+  string header="/*[local-name()='HSoThueDTu']/*[local-name()='HSoKhaiThue']/*[local-name()='TTinChung']/*[local-name()='TTinTKhaiThue']/"+(HtkkDeclarationCasePlans.FlatHeader(declarationPlan)?"":"*[local-name()='NNT']/");
+  XmlNode mst=document.SelectSingleNode(header+"*[local-name()='mst']");
+  XmlNode name=document.SelectSingleNode(header+"*[local-name()='tenNNT']");
   exportSyntheticIdentityMatched=mst!=null&&mst.InnerText==Mst&&name!=null&&name.InnerText==FakeName;if(!exportXmlRootMatched||!exportSyntheticIdentityMatched)throw new InvalidOperationException();exportSha256=Hash(exportPath);
  }
 }

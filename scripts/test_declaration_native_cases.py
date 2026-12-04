@@ -673,6 +673,26 @@ class NativeOutput(unittest.TestCase):
             raise AssertionError('Unexpected fixed API path')
         return fetch, calls
 
+    def test_original_export_reads_the_synthetic_identity_where_the_header_puts_it(self):
+        # Release 47217673819 (runs 47228335271, 47228339406, 47228342742, 47228346316, 47228350108, 47228353751): the six
+        # ĐK-TH-TCT cases imported, matched every sheet cell and exported a schema-valid file, then stopped at
+        # gtgt-export-original-writing with exportSyntheticIdentityMatched false: ReadOriginalExport read only
+        # TTinTKhaiThue/NNT/mst and NNT/tenNNT, which TKhaiDkyThue does not have. The driver picks the flat header by FlatHeader.
+        export = (ROOT / 'HtkkGtgtExportInspection.cs').read_text(encoding='utf-8')
+        core = (ROOT / 'HtkkGuiReferenceAutomation.cs').read_text(encoding='utf-8')
+        mst, name = re.search(r'const string Mst="([^"]+)"', core)[1], re.search(r'const string FakeName="([^"]+)"', core)[1]
+        self.assertIn("(HtkkDeclarationCasePlans.FlatHeader(declarationPlan)?\"\":\"*[local-name()='NNT']/\")", export)
+        flat_menus = set(re.findall(r'plan\.MenuId=="([A-Z0-9]+)"', re.search(r'static bool FlatHeader\(HtkkDeclarationCasePlan plan\)\{([^}]*)\}', PLANS)[1]))
+        self.assertEqual(flat_menus, {'B2', 'M6'})
+        cases = [c for c in CASES if d.CASES[c]['menuId'] in flat_menus]
+        self.assertEqual(len(cases), 6)
+        for case in CASES:
+            native = native_of(dfx.declaration_fixture(case), case)
+            leaves = dict(d.leaves(d._parse(native, False)))
+            header = 'HSoThueDTu/HSoKhaiThue/TTinChung/TTinTKhaiThue/' + ('' if case in cases else 'NNT/')
+            with self.subTest(case=case):
+                self.assertEqual((leaves.get(header + 'mst'), leaves.get(header + 'tenNNT')), (mst, name))
+
     def test_native_identity_fresh_date_and_synthetic_texts_required(self):
         for case in CASES:
             web = dfx.declaration_fixture(case); native = native_of(web, case)

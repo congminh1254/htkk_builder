@@ -1325,6 +1325,13 @@ tạo lớp Class + `Nckt` + số phiên bản XML, như mọi plan khác (D1 `G
 `<Class>Nckt<số phiên bản>`. Driver ghi thêm `declarationIdentityMask` (1 thiếu đối tượng, 2 MenuID, 4 VersionXML, 8 lớp, 16 các lá
 TTPeriodInfo), để lần sau biết phần nào lệch. M6 (20-ĐK-TH-TCT, 2.8.3) cần `Tncn20DkThTctNckt283`.
 
+Release 47217673819 (web 2accff94c, builder 9df7b12, có sửa lớp trên và lớp M6 `Tncn20DkThTctNckt283`): cả sáu ca B2, M6 qua
+danh tính, kỳ, sheet và nhập (`declarationImportSheetMatched` true, mọi ô kiểm khớp), kết xuất được tệp đúng XSD (`exportSchemaPinnedVerified`
+true), rồi dừng ở `gtgt-export-original-writing` (`operation-not-established`) với `exportSyntheticIdentityMatched` false. Các cờ
+`declarationEntry*` false chỉ vì đây là ca nhập XML, không có plan nhập tay. Nguyên nhân: `ReadOriginalExport` chỉ đọc
+`TTinTKhaiThue/NNT/mst` và `NNT/tenNNT`; `TKhaiDkyThue` để hai lá này thẳng dưới `TTinTKhaiThue`. Sửa: đọc header phẳng khi
+`FlatHeader(declarationPlan)` (B2, M6); các mẫu khác và các chế độ GTGT giữ đường NNT.
+
 ## 20-ĐK-TH-TCT TT86/2024 (M6, 2.8.3) — ba ca không chặn phát hành, nguồn HTKK 5.8.5 (`htkkVersion` 5.8.5, chưa chạy)
 
 Tờ khai đăng ký thuế tổng hợp người phụ thuộc của cá nhân có thu nhập từ tiền lương, tiền công (Class `Tncn20DkThTct`, lớp HTKK `Tncn20DkThTctNckt283`, MaToKhai
